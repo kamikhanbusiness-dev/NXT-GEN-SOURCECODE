@@ -29,7 +29,7 @@ export async function Footer() {
   const info = site.menus.footer ?? [];
   const social = Object.entries(site.social ?? {}).filter(([, href]) => !!href) as [string, string][];
   return (
-    <footer className="relative overflow-hidden bg-navy-950 pb-14 text-white sm:pb-0">
+    <footer className="relative overflow-hidden bg-navy-950 pb-20 text-white sm:pb-0">
       {/* Red & blue swooshes behind the map card */}
       <div className="absolute -top-24 -left-24 h-72 w-[60%] rotate-[-6deg] rounded-[50%] bg-accent-600/90" aria-hidden="true" />
       <div className="absolute -top-28 -right-24 h-64 w-[50%] rotate-[8deg] rounded-[50%] bg-brand-400/80" aria-hidden="true" />

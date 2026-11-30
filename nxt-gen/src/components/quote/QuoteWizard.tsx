@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 import {
   keysOf,
@@ -17,7 +17,7 @@ import { useSite } from "@/components/site/SiteProvider";
 import { calculateEstimate, formatRange, fromMetres, toMetres, type LengthUnit } from "@/lib/quote/calc";
 import { Icon, isIconName, type IconName } from "@/components/ui/icon";
 import { contactNeedsEither, splitEmphasis } from "@/lib/nxtgen-api/nxtgen-api";
-import { Button } from "@/components/ui/primitives";
+import { Button, Stars } from "@/components/ui/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox as UiCheckbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
@@ -53,7 +53,78 @@ const newRoom = (patch: Partial<RoomState> = {}): RoomState => ({
 
 type Contact = { firstName: string; lastName: string; email: string; phone: string; postcode: string; callbackTime: string; notes: string; consent: boolean };
 
+const emptyContact: Contact = { firstName: "", lastName: "", email: "", phone: "", postcode: "", callbackTime: "", notes: "", consent: false };
+
+/* ── Saved progress ─────────────────────────────────────────────────
+ * Answers are kept in this browser for a week, so someone who leaves to measure a room
+ * (or just gets interrupted) comes back to the step they were on. Consent is never saved.
+ */
+const STORAGE_KEY = "nxtgen-quote-v1";
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+type Saved = {
+  savedAt: number;
+  step: number;
+  propertyType: PropertyType;
+  buildingType: string;
+  propertySize: string;
+  unit: LengthUnit;
+  rooms: RoomState[];
+  unitType: UnitType;
+  installType: InstallType;
+  pipework: PipeworkBand;
+  outdoorMounting: OutdoorMounting;
+  floorLevel: FloorLevel;
+  electrics: Electrics;
+  addOns: AddOn[];
+  contact: Omit<Contact, "consent">;
+};
+const loadSaved = (): Saved | null => {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Saved | null;
+    return s && Date.now() - s.savedAt < MAX_AGE_MS && Array.isArray(s.rooms) && s.rooms.length ? s : null;
+  } catch {
+    return null;
+  }
+};
+const clearSaved = () => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage unavailable (private mode) — nothing to clear */
+  }
+};
+
+/** Rough time left, shown next to the step number. */
+const timeLeft = ["About 2 minutes", "About 1 minute", "Nearly there", "Last step"];
+
+/* Saved answers are read through useSyncExternalStore: nothing on the server (so hydration matches),
+ * the stored answers in the browser. The wizard mounts again once on the client with them as initial state. */
+const noSubscribe = () => () => {};
+let cachedRaw: string | null | undefined;
+let cachedSaved: Saved | null = null;
+const savedSnapshot = () => {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedSaved = loadSaved();
+  }
+  return cachedSaved;
+};
+
 export function QuoteWizard({ initialSize }: { initialSize?: string }) {
+  const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // A quick-start link (?size=) starts fresh: the visitor chose a new starting point.
+  const saved = useSyncExternalStore(noSubscribe, () => (initialSize ? null : savedSnapshot()), () => null);
+  // The key changes once (server render → client), never again, so later saves don't remount the wizard.
+  return <Wizard key={isClient ? "client" : "server"} initialSize={initialSize} saved={isClient ? saved : null} persist={isClient} />;
+}
+
+function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: Saved | null; persist: boolean }) {
   const site = useSite();
   const P = usePricing();
   const F = P.form;
@@ -73,7 +144,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   const eitherHint = "We need at least one: phone or email";
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<{ reference: string; title: string; message: string } | null>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => (saved ? Math.min(Math.max(0, saved.step), 3) : 0));
   const [attempted, setAttempted] = useState<boolean[]>([false, false, false, false]);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const [extrasOpen, setExtrasOpen] = useState(false);
@@ -86,33 +157,63 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   const topRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const [propertyType, setPropertyType] = useState<PropertyType>("domestic");
-  const [buildingType, setBuildingType] = useState("");
-  const [propertySize, setPropertySize] = useState("");
-  const [unit, setUnit] = useState<LengthUnit>("m");
+  const [propertyType, setPropertyType] = useState<PropertyType>(saved?.propertyType ?? "domestic");
+  const [buildingType, setBuildingType] = useState(saved?.buildingType ?? "");
+  const [propertySize, setPropertySize] = useState(saved?.propertySize ?? "");
+  const [unit, setUnit] = useState<LengthUnit>(saved?.unit ?? "m");
   const [rooms, setRooms] = useState<RoomState[]>(() => {
+    if (saved) {
+      // Keep new room ids unique after restoring.
+      roomSeq = Math.max(roomSeq, ...saved.rooms.map((r) => Number(r.id.replace(/\D/g, "")) || 0));
+      return saved.rooms;
+    }
     // Pre-fill the first room when arriving from the home page quick-start card.
     const preset = initialSize ? heroSizes[initialSize] : undefined;
     const fits = preset && ROOM_SIZES[preset].dims[0] <= F.maxRoomLengthM;
     return [fits ? newRoom({ type: "living", size: preset, ...presetDims(preset, "m") }) : newRoom()];
   });
-  const [unitType, setUnitType] = useState<UnitType>("wallSplit");
-  const [installType, setInstallType] = useState<InstallType>("new");
-  const [pipework, setPipework] = useState<PipeworkBand>("upTo5");
-  const [outdoorMounting, setOutdoorMounting] = useState<OutdoorMounting>("wallLow");
-  const [floorLevel, setFloorLevel] = useState<FloorLevel>("ground");
-  const [electrics, setElectrics] = useState<Electrics>("existing");
-  const [addOns, setAddOns] = useState<AddOn[]>([]);
-  const [contact, setContact] = useState<Contact>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    postcode: "",
-    callbackTime: "",
-    notes: "",
-    consent: false,
-  });
+  const [unitType, setUnitType] = useState<UnitType>(saved?.unitType ?? "wallSplit");
+  const [installType, setInstallType] = useState<InstallType>(saved?.installType ?? "new");
+  const [pipework, setPipework] = useState<PipeworkBand>(saved?.pipework ?? "upTo5");
+  const [outdoorMounting, setOutdoorMounting] = useState<OutdoorMounting>(saved?.outdoorMounting ?? "wallLow");
+  const [floorLevel, setFloorLevel] = useState<FloorLevel>(saved?.floorLevel ?? "ground");
+  const [electrics, setElectrics] = useState<Electrics>(saved?.electrics ?? "existing");
+  const [addOns, setAddOns] = useState<AddOn[]>(saved?.addOns ?? []);
+  const [contact, setContact] = useState<Contact>(() => (saved ? { ...emptyContact, ...saved.contact } : emptyContact));
+  const [touched, setTouched] = useState<Partial<Record<keyof Contact, boolean>>>({});
+  const [restored, setRestored] = useState(!!saved);
+  useEffect(() => {
+    if (!persist || status === "success") return;
+    const rest: Omit<Contact, "consent"> & { consent?: boolean } = { ...contact };
+    delete rest.consent; // never remember consent
+    const saved: Saved = { savedAt: Date.now(), step, propertyType, buildingType, propertySize, unit, rooms, unitType, installType, pipework, outdoorMounting, floorLevel, electrics, addOns, contact: rest };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch {
+      /* storage full or blocked — progress just isn't kept */
+    }
+  }, [persist, step, propertyType, buildingType, propertySize, unit, rooms, unitType, installType, pipework, outdoorMounting, floorLevel, electrics, addOns, contact, status]);
+
+  const startOver = () => {
+    clearSaved();
+    setPropertyType("domestic");
+    setBuildingType("");
+    setPropertySize("");
+    setUnit("m");
+    setRooms([newRoom()]);
+    setUnitType("wallSplit");
+    setInstallType("new");
+    setPipework("upTo5");
+    setOutdoorMounting("wallLow");
+    setFloorLevel("ground");
+    setElectrics("existing");
+    setAddOns([]);
+    setContact(emptyContact);
+    setTouched({});
+    setAttempted([false, false, false, false]);
+    setRestored(false);
+    goTo(0);
+  };
 
 
   const estimate = useMemo(
@@ -188,6 +289,10 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   }, [buildingType, propertySize, rooms, unit, contact, mode, either, F.maxRoomLengthM, serverErrors]);
 
   const shown = <T,>(i: number, v: T) => (attempted[i] ? v : undefined);
+  /** Contact fields check themselves as soon as the visitor leaves a filled-in field (empty ones wait for "submit"). */
+  const contactErr = (k: "firstName" | "lastName" | "email" | "phone" | "postcode") =>
+    attempted[3] || (touched[k] && contact[k].trim()) ? errors.s4[k] : undefined;
+  const touch = (k: keyof Contact) => setTouched((t) => (t[k] ? t : { ...t, [k]: true }));
 
   /* ── Navigation ───────────────────────────────────────────────────── */
   const goTo = (i: number) => {
@@ -256,6 +361,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
     }
     setReceipt({ reference: result.reference, title: result.title, message: result.message });
     setStatus("success");
+    clearSaved();
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth" }));
   }
 
@@ -344,7 +450,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
       value={contact.callbackTime}
       onChange={(v) => setC("callbackTime", v)}
       options={callbackTimes.map((c) => ({ ...c, icon: "clock" as const }))}
-      columns={4}
+      columns={2}
       size="sm"
       error={shown(3, errors.s4.callbackTime)}
     />
@@ -361,8 +467,18 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
         <form onSubmit={next} noValidate className="min-w-0">
           <Card key={step} className="animate-fade-up gap-0 rounded-3xl p-4 text-base shadow-xl shadow-navy-900/5 ring-black/5 sm:p-8">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-accent-600">
+            {restored && (
+              <p role="status" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <Icon name="checkCircle" className="size-4 shrink-0 text-emerald-600" />
+                <span className="flex-1">Welcome back. We&apos;ve kept your answers so you can carry on where you left off.</span>
+                <button type="button" onClick={startOver} className="font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950">
+                  Start over
+                </button>
+              </p>
+            )}
+            <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold uppercase tracking-[0.16em] text-accent-600">
               Step {step + 1} of {steps.length}
+              <span className="font-medium normal-case tracking-normal text-slate-500">· {timeLeft[step] ?? ""}</span>
             </p>
 
             {step === 0 && (
@@ -575,34 +691,34 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
 
                 <StepHeading as="h3" title={<Emphasis text={F.steps.details.heading} />} intro={F.steps.details.intro} />
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="First name" required error={shown(3, errors.s4.firstName)}>
-                    {(a) => <TextInput {...a} autoComplete="given-name" value={contact.firstName} invalid={!!shown(3, errors.s4.firstName)} onChange={(e) => setC("firstName", e.target.value)} />}
+                  <Field label="First name" required error={contactErr("firstName")}>
+                    {(a) => <TextInput {...a} autoComplete="given-name" value={contact.firstName} invalid={!!contactErr("firstName")} onBlur={() => touch("firstName")} onChange={(e) => setC("firstName", e.target.value)} />}
                   </Field>
                   {mode.lastName === "required" && (
-                  <Field label="Last name" required error={shown(3, errors.s4.lastName)}>
-                    {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!shown(3, errors.s4.lastName)} onChange={(e) => setC("lastName", e.target.value)} />}
+                  <Field label="Last name" required error={contactErr("lastName")}>
+                    {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!contactErr("lastName")} onBlur={() => touch("lastName")} onChange={(e) => setC("lastName", e.target.value)} />}
                   </Field>
                   )}
                   {mode.email !== "hidden" && (
-                  <Field label="Email address" required={mode.email === "required"} error={shown(3, errors.s4.email)} hint={either ? eitherHint : undefined}>
-                    {(a) => <TextInput {...a} type="email" autoComplete="email" value={contact.email} invalid={!!shown(3, errors.s4.email)} onChange={(e) => setC("email", e.target.value)} />}
+                  <Field label="Email address" required={mode.email === "required"} error={contactErr("email")} hint={either ? eitherHint : undefined}>
+                    {(a) => <TextInput {...a} type="email" autoComplete="email" value={contact.email} invalid={!!contactErr("email")} onBlur={() => touch("email")} onChange={(e) => setC("email", e.target.value)} />}
                   </Field>
                   )}
                   {mode.phone !== "hidden" && (
-                  <Field label="Phone number" required={mode.phone === "required"} error={shown(3, errors.s4.phone)} hint={either ? eitherHint : undefined}>
-                    {(a) => <TextInput {...a} type="tel" autoComplete="tel" value={contact.phone} invalid={!!shown(3, errors.s4.phone)} onChange={(e) => setC("phone", e.target.value)} />}
+                  <Field label="Phone number" required={mode.phone === "required"} error={contactErr("phone")} hint={either ? eitherHint : undefined}>
+                    {(a) => <TextInput {...a} type="tel" autoComplete="tel" value={contact.phone} invalid={!!contactErr("phone")} onBlur={() => touch("phone")} onChange={(e) => setC("phone", e.target.value)} />}
                   </Field>
                   )}
                   {mode.postcode !== "hidden" && (
-                  <Field label="Postcode" required={mode.postcode === "required"} error={shown(3, errors.s4.postcode)} hint="So we can check you're in our service area">
+                  <Field label="Postcode" required={mode.postcode === "required"} error={contactErr("postcode")} hint="So we can check you're in our service area">
                     {(a) => (
                       <TextInput
                         {...a}
                         autoComplete="postal-code"
                         placeholder="e.g. NG1 5FS"
                         value={contact.postcode}
-                        invalid={!!shown(3, errors.s4.postcode)}
-                        onChange={(e) => setC("postcode", e.target.value.toUpperCase())}
+                        invalid={!!contactErr("postcode")}
+                        onBlur={() => touch("postcode")} onChange={(e) => setC("postcode", e.target.value.toUpperCase())}
                       />
                     )}
                   </Field>
@@ -628,8 +744,8 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
                     </button>
                     <div id="quote-extras" hidden={!extrasShown} className="space-y-6 border-t border-slate-200 p-4">
                       {mode.lastName === "optional" && (
-                        <Field label="Last name" error={shown(3, errors.s4.lastName)}>
-                          {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!shown(3, errors.s4.lastName)} onChange={(e) => setC("lastName", e.target.value)} />}
+                        <Field label="Last name" error={contactErr("lastName")}>
+                          {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!contactErr("lastName")} onBlur={() => touch("lastName")} onChange={(e) => setC("lastName", e.target.value)} />}
                         </Field>
                       )}
                       {mode.callbackTime === "optional" && callbackField}
@@ -676,6 +792,28 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
               <p role="alert" className="mt-8 flex items-center gap-2 rounded-xl bg-accent-600/10 px-4 py-3 text-sm font-medium text-accent-700">
                 <Icon name="info" className="size-5 shrink-0" /> {failure}
               </p>
+            )}
+
+            {/* Reassurance right where the visitor decides to hand over their details. */}
+            {step === steps.length - 1 && (
+              <ul aria-label="Why customers trust us" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-600">
+                {site.rating && (
+                  <li className="flex items-center gap-2">
+                    <Stars className="size-4" />
+                    <span>
+                      <strong className="font-semibold text-navy-900">{site.rating.value}/5</strong> from {site.rating.count} reviews
+                    </span>
+                  </li>
+                )}
+                {site.content.quotePage.highlights.slice(0, 2).map((h) => (
+                  <li key={h.text} className="flex items-center gap-2">
+                    <Icon name={isIconName(h.icon) ? h.icon : "shield"} className="size-4 text-brand-600" /> {h.text}
+                  </li>
+                ))}
+                <li className="flex items-center gap-2">
+                  <Icon name="checkCircle" className="size-4 text-brand-600" /> No obligation, no hard sell
+                </li>
+              </ul>
             )}
 
             <div className="mt-10 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">

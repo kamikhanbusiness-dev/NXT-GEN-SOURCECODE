@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Montserrat, Roboto } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { getAreas, getSite } from "@/lib/cms/queries";
 import { SiteProvider } from "@/components/site/SiteProvider";
 import { Header, MobileCtaBar } from "@/components/layout/Header";
@@ -13,8 +13,10 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const roboto = Roboto({ variable: "--font-roboto", subsets: ["latin"], weight: ["400", "500", "700"] });
-const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
+// Variable fonts: one file each covers every weight. Inter (body) uses its optical-size axis so
+// small text stays crisp; Plus Jakarta Sans (headings) is a sleek geometric display face.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], axes: ["opsz"], display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
 
 /** Site-wide defaults from Website → Settings → SEO; each page overrides title/description/canonical. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,7 +77,7 @@ async function businessJsonLd() {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [site, jsonLd] = await Promise.all([getSite(), businessJsonLd()]);
   return (
-    <html lang="en-GB" className={cn(roboto.variable, montserrat.variable)}>
+    <html lang="en-GB" className={cn(inter.variable, jakarta.variable)}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

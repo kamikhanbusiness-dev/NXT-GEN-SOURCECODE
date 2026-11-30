@@ -253,10 +253,13 @@ function HeaderView({ pathname }: { pathname: string }) {
           </ul>
         </nav>
         <div className="mt-8 grid gap-3">
-          <Link href="/get-a-quote" className="flex min-h-14 items-center justify-center rounded-full bg-accent-600 text-lg font-bold uppercase">
-            Get a quote
+          <Link href="/get-a-quote" className="flex min-h-14 flex-col items-center justify-center rounded-full bg-accent-600 text-lg font-bold uppercase">
+            <span className="flex items-center gap-2">
+              Get my price <Icon name="arrowRight" className="size-5" />
+            </span>
+            <span className="text-xs font-medium normal-case text-white/80">Instant online estimate · 2 minutes</span>
           </Link>
-          <a href={site.phoneHref} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-brand-600 text-lg font-bold">
+          <a href={site.phoneHref} className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-white/25 text-lg font-bold hover:bg-white/10">
             <Icon name="phone" className="size-5" /> {site.phone}
           </a>
         </div>
@@ -411,12 +414,15 @@ function MobileCtaBarView({ pathname }: { pathname: string }) {
   const site = useSite();
   if (pathname === "/get-a-quote") return null; // the wizard has its own sticky price bar
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 sm:hidden">
-      <a href={site.phoneHref} className="flex min-h-14 items-center justify-center gap-2 bg-brand-600 font-bold text-white">
+    <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[2fr_3fr] gap-2 border-t border-black/5 bg-white/90 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+      <a href={site.phoneHref} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-brand-600 font-semibold text-brand-700 active:bg-brand-50">
         <Icon name="phone" className="size-5" /> Call us
       </a>
-      <Link href="/get-a-quote" className="flex min-h-14 items-center justify-center gap-2 bg-accent-600 font-bold text-white uppercase">
-        Get a quote
+      <Link
+        href="/get-a-quote"
+        className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-600 font-bold text-white uppercase shadow-lg shadow-accent-600/25 active:bg-accent-700"
+      >
+        Get my price <Icon name="arrowRight" className="size-5 transition-transform group-active:translate-x-0.5" />
       </Link>
     </div>
   );
