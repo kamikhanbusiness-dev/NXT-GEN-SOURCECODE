@@ -84,3 +84,21 @@ export async function submitQuoteRequest(body: Record<string, unknown>): Promise
     return { ok: false, error: "Sorry, we couldn't send your request just now. Please check your connection and try again, or call us.", fields: {} };
   }
 }
+
+/** "Email me my estimate" from the quote wizard (the API re-prices the answers and sends a fixed email). */
+export type EmailEstimateResult = { ok: true } | { ok: false; error: string; fields: Record<string, string[]> };
+
+export async function emailEstimate(body: Record<string, unknown>): Promise<EmailEstimateResult> {
+  const baseUrl = process.env.NEXT_PUBLIC_NXTGEN_API_URL;
+  if (!baseUrl) return { ok: false, error: "Emailing estimates is unavailable right now. Please call us instead.", fields: {} };
+  try {
+    await createLandingClient({ baseUrl }).emailEstimate({ ...body, website: body.website ?? "", attribution: attribution() });
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof NxtgenApiError) {
+      if (e.status === 429) return { ok: false, error: "Too many attempts. Please wait a minute and try again, or call us.", fields: {} };
+      if (e.code === "VALIDATION_FAILED") return { ok: false, error: "Please check the highlighted fields.", fields: e.fieldErrors };
+    }
+    return { ok: false, error: "Sorry, we couldn't send that just now. Please check your connection and try again.", fields: {} };
+  }
+}

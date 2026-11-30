@@ -1418,9 +1418,8 @@ function calculateEstimate(P, input) {
 var UK_POSTCODE_RE2 = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
 var keys = (o) => Object.keys(o);
 var oneOf = (values, message) => z.string({ error: message }).refine((v) => values.includes(v), { message });
-function buildQuoteRequestSchema(cfg) {
+function quoteParts(cfg) {
   const f = cfg.form;
-  const text = (max, mode, missing) => mode === "required" ? z.string({ error: missing }).trim().min(1, missing).max(max, `At most ${max} characters`) : z.string().trim().max(max, `At most ${max} characters`).optional().default("");
   const allBuildings = [...f.buildingTypes.domestic, ...f.buildingTypes.commercial].map((b) => b.value);
   const allSizes = [...f.propertySizes.domestic, ...f.propertySizes.commercial].map((x) => x.value);
   const maxFt = f.maxRoomLengthM / 0.3048;
@@ -1435,7 +1434,7 @@ function buildQuoteRequestSchema(cfg) {
     sun: z.enum(keys(cfg.cooling.sunExposure)),
     occupants: z.number().int().min(0).max(100)
   });
-  return z.object({
+  const fields = {
     propertyType: z.enum(keys(cfg.propertyMultiplier), { error: "Choose home or business" }),
     building: oneOf(allBuildings, "Choose the type of property"),
     size: oneOf(allSizes, "Choose the property size"),
@@ -1450,29 +1449,15 @@ function buildQuoteRequestSchema(cfg) {
       electrics: z.enum(keys(cfg.electrics)),
       addOns: z.array(z.enum(keys(cfg.addOns))).max(10).default([])
     }),
-    contact: z.object({
-      firstName: z.string({ error: "Enter your first name" }).trim().min(1, "Enter your first name").max(60),
-      lastName: text(60, f.contact.lastName, "Enter your last name"),
-      email: text(160, f.contact.email, "Enter your email address").refine((v) => !v || z.email().safeParse(v).success, "Enter a valid email address, e.g. name@example.com"),
-      phone: text(20, f.contact.phone, "Enter your phone number").refine((v) => !v || UK_PHONE_RE.test(v), "Enter a UK phone number, e.g. 07123 456789"),
-      postcode: text(10, f.contact.postcode, "Enter your postcode").refine((v) => !v || UK_POSTCODE_RE2.test(v), "Enter a valid UK postcode, e.g. NG1 5FS"),
-      callbackTime: f.contact.callbackTime === "required" ? oneOf(f.callbackTimes.map((c) => c.value), "Choose a time for us to call") : z.string().optional().default(""),
-      notes: z.string().trim().max(2e3, "At most 2,000 characters").optional().default(""),
-      consent: z.literal(true, { error: "Please agree so we can contact you about your quote" })
-    }),
     /** Spam traps (same as other website forms) */
     website: z.string().optional(),
     startedAt: z.number().int().optional(),
     attribution: z.record(z.string(), z.string().max(300)).optional()
-  }).superRefine((v, ctx) => {
+  };
+  const refineQuote = (v, ctx) => {
     const pt = v.propertyType;
     if (!f.buildingTypes[pt]?.some((b) => b.value === v.building)) ctx.addIssue({ code: "custom", path: ["building"], message: "Choose the type of property" });
     if (!f.propertySizes[pt]?.some((s) => s.value === v.size)) ctx.addIssue({ code: "custom", path: ["size"], message: "Choose the property size" });
-    if (f.contact.callbackTime === "optional" && v.contact.callbackTime && !f.callbackTimes.some((c) => c.value === v.contact.callbackTime))
-      ctx.addIssue({ code: "custom", path: ["contact", "callbackTime"], message: "Choose a time for us to call" });
-    if (contactNeedsEither(f.contact) && !v.contact.email && !v.contact.phone)
-      for (const k of ["phone", "email"])
-        ctx.addIssue({ code: "custom", path: ["contact", k], message: "Enter a phone number or an email address" });
     const unit = v.unit;
     const max = f.maxRoomLengthM;
     v.rooms.forEach((r, i) => {
@@ -1485,6 +1470,34 @@ function buildQuoteRequestSchema(cfg) {
         if (h < 2 || h > 8) ctx.addIssue({ code: "custom", path: ["rooms", i, "ceilingHeight"], message: "Must be between 2 and 8 m" });
       }
     });
+  };
+  return { fields, refineQuote };
+}
+var firstName = z.string({ error: "Enter your first name" }).trim().min(1, "Enter your first name").max(60);
+var consent = z.literal(true, { error: "Please agree so we can contact you about your quote" });
+function buildQuoteRequestSchema(cfg) {
+  const f = cfg.form;
+  const { fields, refineQuote } = quoteParts(cfg);
+  const text = (max, mode, missing) => mode === "required" ? z.string({ error: missing }).trim().min(1, missing).max(max, `At most ${max} characters`) : z.string().trim().max(max, `At most ${max} characters`).optional().default("");
+  return z.object({
+    ...fields,
+    contact: z.object({
+      firstName,
+      lastName: text(60, f.contact.lastName, "Enter your last name"),
+      email: text(160, f.contact.email, "Enter your email address").refine((v) => !v || z.email().safeParse(v).success, "Enter a valid email address, e.g. name@example.com"),
+      phone: text(20, f.contact.phone, "Enter your phone number").refine((v) => !v || UK_PHONE_RE.test(v), "Enter a UK phone number, e.g. 07123 456789"),
+      postcode: text(10, f.contact.postcode, "Enter your postcode").refine((v) => !v || UK_POSTCODE_RE2.test(v), "Enter a valid UK postcode, e.g. NG1 5FS"),
+      callbackTime: f.contact.callbackTime === "required" ? oneOf(f.callbackTimes.map((c) => c.value), "Choose a time for us to call") : z.string().optional().default(""),
+      notes: z.string().trim().max(2e3, "At most 2,000 characters").optional().default(""),
+      consent
+    })
+  }).superRefine((v, ctx) => {
+    refineQuote(v, ctx);
+    if (f.contact.callbackTime === "optional" && v.contact.callbackTime && !f.callbackTimes.some((c) => c.value === v.contact.callbackTime))
+      ctx.addIssue({ code: "custom", path: ["contact", "callbackTime"], message: "Choose a time for us to call" });
+    if (contactNeedsEither(f.contact) && !v.contact.email && !v.contact.phone)
+      for (const k of ["phone", "email"])
+        ctx.addIssue({ code: "custom", path: ["contact", k], message: "Enter a phone number or an email address" });
   });
 }
 
@@ -1541,6 +1554,8 @@ function createLandingClient(opts) {
     /** Online quote estimator: labels, £ price ranges and cooling-load rules (QuoteEstimator) */
     /** Website instant quote → quotation (validated + priced on the server). Throws NxtgenApiError with field errors. */
     submitQuoteRequest: (body) => unwrap(raw.POST("/public/v1/quote-requests", { body })),
+    /** "Email me my estimate": server re-prices the answers and emails the visitor a fixed template. */
+    emailEstimate: (body) => unwrap(raw.POST("/public/v1/quote-requests/email-estimate", { body })),
     quoteEstimator: async () => (await unwrap(raw.GET("/public/v1/quote-estimator"))).data,
     form: (key) => unwrap(raw.GET("/public/v1/forms/{key}", { params: { path: { key } } })),
     /** Validate client-side first with `validateSubmission(form.schema, answers)` for instant feedback. */

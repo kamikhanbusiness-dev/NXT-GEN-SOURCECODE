@@ -148,6 +148,8 @@ export function createLandingClient(opts: LandingClientOptions) {
     /** Online quote estimator: labels, £ price ranges and cooling-load rules (QuoteEstimator) */
     /** Website instant quote → quotation (validated + priced on the server). Throws NxtgenApiError with field errors. */
     submitQuoteRequest: (body: Record<string, unknown>) => unwrap(raw.POST('/public/v1/quote-requests', { body })),
+    /** "Email me my estimate": server re-prices the answers and emails the visitor a fixed template. */
+    emailEstimate: (body: Record<string, unknown>) => unwrap(raw.POST('/public/v1/quote-requests/email-estimate', { body })),
     quoteEstimator: async () => (await unwrap(raw.GET('/public/v1/quote-estimator'))).data as unknown as QuoteEstimatorData,
     form: (key: string) => unwrap(raw.GET('/public/v1/forms/{key}', { params: { path: { key } } })),
 

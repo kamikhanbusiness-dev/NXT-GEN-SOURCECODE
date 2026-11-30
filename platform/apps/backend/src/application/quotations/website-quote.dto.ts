@@ -15,3 +15,8 @@ export class QuoteRequestReceipt {
   /** Server-calculated estimate in £ (null when the request was dropped as spam) */
   @ApiProperty({ type: QuoteEstimateRange, nullable: true }) estimate!: QuoteEstimateRange | null;
 }
+
+export class EstimateEmailReceipt {
+  /** Always true once accepted; the email itself is sent by the outbox (retried on failure). */
+  sent!: boolean;
+}

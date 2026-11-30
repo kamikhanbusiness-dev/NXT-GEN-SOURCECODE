@@ -1,6 +1,7 @@
 export interface DomainEvent {
   topic:
     | 'quotation.submitted'
+    | 'estimate.emailed'
     | 'quotation.status_changed'
     | 'quotation.assigned'
     | 'lead.created'

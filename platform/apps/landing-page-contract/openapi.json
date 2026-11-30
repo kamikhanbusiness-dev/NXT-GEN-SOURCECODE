@@ -7900,6 +7900,43 @@
         ]
       }
     },
+    "/public/v1/quote-requests/email-estimate": {
+      "post": {
+        "description": "Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.",
+        "operationId": "PublicQuoteRequests_sendEstimate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateEmailReceipt"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template",
+        "tags": [
+          "public: quotes"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "Health_health",
@@ -14119,6 +14156,18 @@
           "reference",
           "title",
           "message"
+        ]
+      },
+      "EstimateEmailReceipt": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "description": "Always true once accepted; the email itself is sent by the outbox (retried on failure)."
+          }
+        },
+        "required": [
+          "sent"
         ]
       },
       "UpdateAdminUserDto": {

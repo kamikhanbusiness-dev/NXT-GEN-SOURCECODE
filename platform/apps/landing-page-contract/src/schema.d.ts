@@ -2031,6 +2031,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/v1/quote-requests/email-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template
+         * @description Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.
+         */
+        post: operations["PublicQuoteRequests_sendEstimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3762,6 +3782,10 @@ export interface components {
             reference: string;
             title: string;
             message: string;
+        };
+        EstimateEmailReceipt: {
+            /** @description Always true once accepted; the email itself is sent by the outbox (retried on failure). */
+            sent: boolean;
         };
         UpdateAdminUserDto: {
             version: number;
@@ -9284,6 +9308,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuoteRequestReceipt"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicQuoteRequests_sendEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateEmailReceipt"];
                 };
             };
             /** @description RATE_LIMITED */

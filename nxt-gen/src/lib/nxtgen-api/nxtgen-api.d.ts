@@ -151,12 +151,12 @@ type Cta = z.infer<typeof ctaSchema>;
 declare const mediaSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     kind: z.ZodLiteral<"scene">;
     name: z.ZodEnum<{
-        office: "office";
         remote: "remote";
         angled: "angled";
         outdoor: "outdoor";
         service: "service";
         van: "van";
+        office: "office";
     }>;
 }, z.core.$strip>, z.ZodObject<{
     kind: z.ZodLiteral<"map">;
@@ -197,12 +197,12 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     media: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"scene">;
         name: z.ZodEnum<{
-            office: "office";
             remote: "remote";
             angled: "angled";
             outdoor: "outdoor";
             service: "service";
             van: "van";
+            office: "office";
         }>;
     }, z.core.$strip>, z.ZodObject<{
         kind: z.ZodLiteral<"map">;
@@ -238,12 +238,12 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     media: z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"scene">;
         name: z.ZodEnum<{
-            office: "office";
             remote: "remote";
             angled: "angled";
             outdoor: "outdoor";
             service: "service";
             van: "van";
+            office: "office";
         }>;
     }, z.core.$strip>, z.ZodObject<{
         kind: z.ZodLiteral<"map">;
@@ -458,12 +458,12 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         photo: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"scene">;
             name: z.ZodEnum<{
-                office: "office";
                 remote: "remote";
                 angled: "angled";
                 outdoor: "outdoor";
                 service: "service";
                 van: "van";
+                office: "office";
             }>;
         }, z.core.$strip>, z.ZodObject<{
             kind: z.ZodLiteral<"map">;
@@ -575,12 +575,12 @@ declare const pageDocumentSchema: z.ZodObject<{
         media: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"scene">;
             name: z.ZodEnum<{
-                office: "office";
                 remote: "remote";
                 angled: "angled";
                 outdoor: "outdoor";
                 service: "service";
                 van: "van";
+                office: "office";
             }>;
         }, z.core.$strip>, z.ZodObject<{
             kind: z.ZodLiteral<"map">;
@@ -616,12 +616,12 @@ declare const pageDocumentSchema: z.ZodObject<{
         media: z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"scene">;
             name: z.ZodEnum<{
-                office: "office";
                 remote: "remote";
                 angled: "angled";
                 outdoor: "outdoor";
                 service: "service";
                 van: "van";
+                office: "office";
             }>;
         }, z.core.$strip>, z.ZodObject<{
             kind: z.ZodLiteral<"map">;
@@ -836,12 +836,12 @@ declare const pageDocumentSchema: z.ZodObject<{
             photo: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
                 kind: z.ZodLiteral<"scene">;
                 name: z.ZodEnum<{
-                    office: "office";
                     remote: "remote";
                     angled: "angled";
                     outdoor: "outdoor";
                     service: "service";
                     van: "van";
+                    office: "office";
                 }>;
             }, z.core.$strip>, z.ZodObject<{
                 kind: z.ZodLiteral<"map">;
@@ -1497,28 +1497,28 @@ declare const quoteFormSchema: z.ZodObject<{
     contact: z.ZodObject<{
         lastName: z.ZodEnum<{
             optional: "optional";
-            required: "required";
             hidden: "hidden";
+            required: "required";
         }>;
         email: z.ZodEnum<{
             optional: "optional";
-            required: "required";
             hidden: "hidden";
+            required: "required";
         }>;
         phone: z.ZodEnum<{
             optional: "optional";
-            required: "required";
             hidden: "hidden";
+            required: "required";
         }>;
         postcode: z.ZodEnum<{
             optional: "optional";
-            required: "required";
             hidden: "hidden";
+            required: "required";
         }>;
         callbackTime: z.ZodEnum<{
             optional: "optional";
-            required: "required";
             hidden: "hidden";
+            required: "required";
         }>;
         notes: z.ZodEnum<{
             optional: "optional";
@@ -1915,28 +1915,28 @@ declare const quoteEstimatorSchema: z.ZodObject<{
         contact: z.ZodObject<{
             lastName: z.ZodEnum<{
                 optional: "optional";
-                required: "required";
                 hidden: "hidden";
+                required: "required";
             }>;
             email: z.ZodEnum<{
                 optional: "optional";
-                required: "required";
                 hidden: "hidden";
+                required: "required";
             }>;
             phone: z.ZodEnum<{
                 optional: "optional";
-                required: "required";
                 hidden: "hidden";
+                required: "required";
             }>;
             postcode: z.ZodEnum<{
                 optional: "optional";
-                required: "required";
                 hidden: "hidden";
+                required: "required";
             }>;
             callbackTime: z.ZodEnum<{
                 optional: "optional";
-                required: "required";
                 hidden: "hidden";
+                required: "required";
             }>;
             notes: z.ZodEnum<{
                 optional: "optional";
@@ -2056,6 +2056,16 @@ declare function calculateEstimate(P: C, input: EstimateInput): Estimate;
  */
 
 declare function buildQuoteRequestSchema(cfg: QuoteEstimator): z.ZodObject<{
+    contact: z.ZodObject<{
+        firstName: z.ZodString;
+        lastName: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        email: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        phone: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        postcode: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        callbackTime: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        notes: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        consent: z.ZodLiteral<true>;
+    }, z.core.$strip>;
     propertyType: z.ZodEnum<{
         domestic: "domestic";
         commercial: "commercial";
@@ -2136,16 +2146,6 @@ declare function buildQuoteRequestSchema(cfg: QuoteEstimator): z.ZodObject<{
             extendedWarranty: "extendedWarranty";
             maintenancePlan: "maintenancePlan";
         }>>>;
-    }, z.core.$strip>;
-    contact: z.ZodObject<{
-        firstName: z.ZodString;
-        lastName: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        email: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        phone: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        postcode: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        callbackTime: z.ZodString | z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        notes: z.ZodDefault<z.ZodOptional<z.ZodString>>;
-        consent: z.ZodLiteral<true>;
     }, z.core.$strip>;
     website: z.ZodOptional<z.ZodString>;
     startedAt: z.ZodOptional<z.ZodNumber>;
@@ -4186,6 +4186,26 @@ interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/v1/quote-requests/email-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template
+         * @description Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.
+         */
+        post: operations["PublicQuoteRequests_sendEstimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -5916,6 +5936,10 @@ interface components {
             reference: string;
             title: string;
             message: string;
+        };
+        EstimateEmailReceipt: {
+            /** @description Always true once accepted; the email itself is sent by the outbox (retried on failure). */
+            sent: boolean;
         };
         UpdateAdminUserDto: {
             version: number;
@@ -11448,6 +11472,38 @@ interface operations {
             };
         };
     };
+    PublicQuoteRequests_sendEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateEmailReceipt"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Health_health: {
         parameters: {
             query?: never;
@@ -12075,6 +12131,10 @@ declare function createLandingClient(opts: LandingClientOptions): {
         title: string;
         message: string;
     }>;
+    /** "Email me my estimate": server re-prices the answers and emails the visitor a fixed template. */
+    emailEstimate: (body: Record<string, unknown>) => Promise<{
+        sent: boolean;
+    }>;
     quoteEstimator: () => Promise<{
         currency: "GBP";
         pricesIncludeVat: boolean;
@@ -12356,11 +12416,11 @@ declare function createLandingClient(opts: LandingClientOptions): {
             maxRooms: number;
             maxRoomLengthM: number;
             contact: {
-                lastName: "optional" | "required" | "hidden";
-                email: "optional" | "required" | "hidden";
-                phone: "optional" | "required" | "hidden";
-                postcode: "optional" | "required" | "hidden";
-                callbackTime: "optional" | "required" | "hidden";
+                lastName: "optional" | "hidden" | "required";
+                email: "optional" | "hidden" | "required";
+                phone: "optional" | "hidden" | "required";
+                postcode: "optional" | "hidden" | "required";
+                callbackTime: "optional" | "hidden" | "required";
                 notes: "optional" | "hidden";
             };
             callbackTimes: {

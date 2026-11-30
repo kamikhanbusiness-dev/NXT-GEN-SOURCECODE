@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { quoteEstimatorSchema, type QuoteEstimator } from '../content/quote';
 import defaults from '../content/__fixtures__/quote-estimator.default.json';
 import { calculateEstimate } from './estimate';
-import { buildQuoteRequestSchema } from './request';
+import { buildEstimateEmailSchema, buildQuoteRequestSchema } from './request';
 
 const cfg = (patch?: (c: QuoteEstimator) => void): QuoteEstimator => {
   const c = quoteEstimatorSchema.parse(JSON.parse(JSON.stringify(defaults)));
@@ -97,5 +97,34 @@ describe('quote request validation (built from admin settings)', () => {
     expect(neither['contact.email']).toBe('Enter a phone number or an email address');
     // a bad value is still reported as bad, not as missing
     expect(errorsOf(either, { ...valid, contact: { ...valid.contact, email: '', phone: '123' } })['contact.phone']).toMatch(/UK phone/);
+  });
+});
+
+describe('"email me my estimate" request', () => {
+  const body = { ...valid, contact: { firstName: 'Sarah', email: 'sarah@example.com', consent: true } };
+  const errs = (input: unknown) => {
+    const r = buildEstimateEmailSchema(cfg()).safeParse(input);
+    return r.success ? {} : Object.fromEntries(r.error.issues.map((i) => [i.path.join('.'), i.message]));
+  };
+
+  it('needs only a first name, an email address and consent, whatever the contact settings', () => {
+    expect(errs(body)).toEqual({});
+  });
+
+  it('always requires a valid email and consent', () => {
+    expect(errs({ ...body, contact: { ...body.contact, email: '' } })['contact.email']).toBe('Enter your email address');
+    expect(errs({ ...body, contact: { ...body.contact, email: 'nope' } })['contact.email']).toMatch(/valid email/);
+    expect(errs({ ...body, contact: { ...body.contact, consent: false } })['contact.consent']).toMatch(/agree/);
+  });
+
+  it('applies the same property and room checks as a full request', () => {
+    expect(errs({ ...body, building: 'castle' }).building).toBe('Choose the type of property');
+    expect(errs({ ...body, rooms: [{ ...valid.rooms[0], length: 500 }] })['rooms.0.length']).toBeDefined();
+  });
+
+  it('drops anything else the visitor sends (no free text reaches the email)', () => {
+    const r = buildEstimateEmailSchema(cfg()).parse({ ...body, contact: { ...body.contact, notes: 'buy cheap pills' }, message: 'spam' });
+    expect(r.contact).toEqual({ firstName: 'Sarah', email: 'sarah@example.com', consent: true });
+    expect('message' in r).toBe(false);
   });
 });

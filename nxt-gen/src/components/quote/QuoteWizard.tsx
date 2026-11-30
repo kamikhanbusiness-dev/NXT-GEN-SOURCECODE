@@ -26,6 +26,7 @@ import { submitQuoteRequest } from "@/lib/leads";
 import { OptionCards, Segmented, type Option } from "./OptionCards";
 import { ROOM_SIZES, RoomCard, parseRoom, presetDims, type RoomErrors, type RoomSize, type RoomState } from "./RoomCard";
 import { MobilePriceBar, PriceSummary } from "./PriceSummary";
+import { EmailEstimateDialog } from "./EmailEstimateDialog";
 import { usePricing } from "./PricingProvider";
 
 /* Step options, labels, contact fields and messages come from the admin portal (Quote estimator → Quote form). */
@@ -93,6 +94,8 @@ const clearSaved = () => {
     /* storage unavailable (private mode) — nothing to clear */
   }
 };
+
+const EXIT_PROMPT_KEY = "nxtgen-quote-exit-prompt";
 
 /** Rough time left, shown next to the step number. */
 const timeLeft = ["About 2 minutes", "About 1 minute", "Nearly there", "Last step"];
@@ -314,6 +317,43 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
     else submit();
   };
 
+  /** The answers every request shares (the API re-validates them and recalculates the price). */
+  const quoteBody = () => ({
+    propertyType,
+    building: buildingType,
+    size: propertySize,
+    unit,
+    rooms: rooms.map((r) => {
+      const x = parseRoom(r);
+      return { name: r.name, type: r.type, length: x.length, width: x.width, ceilingHeight: x.ceilingHeight, insulation: r.insulation, sun: r.sun, occupants: r.occupants };
+    }),
+    options: { unitType, installType, pipework, outdoorMounting, floorLevel, electrics, addOns },
+    startedAt: startedAt.current,
+  });
+
+  /* ── "Email me my estimate" ───────────────────────────────────────── */
+  // Offered once the property and rooms are answered (so there's a real price) and before the
+  // contact step, which already asks for an email.
+  const canEmail = errors.valid[0] && errors.valid[1] && !!estimate.installRange && step >= 1 && step < steps.length - 1 && status === "idle";
+  const [emailOpen, setEmailOpen] = useState(false);
+  // Desktop exit intent: the pointer leaves through the top of the window (towards the tabs or
+  // close button). Shown at most once per browser session, and never after an estimate was emailed.
+  useEffect(() => {
+    if (!canEmail || !window.matchMedia("(pointer: fine)").matches) return;
+    const onLeave = (e: MouseEvent) => {
+      if (e.relatedTarget || e.clientY > 0) return;
+      try {
+        if (sessionStorage.getItem(EXIT_PROMPT_KEY)) return;
+        sessionStorage.setItem(EXIT_PROMPT_KEY, "1");
+      } catch {
+        return; // can't remember we asked, so don't risk asking repeatedly
+      }
+      setEmailOpen(true);
+    };
+    document.addEventListener("mouseout", onLeave);
+    return () => document.removeEventListener("mouseout", onLeave);
+  }, [canEmail]);
+
   /** Structured request: the API re-validates it against the same settings and recalculates the price. */
   async function submit() {
     setStatus("loading");
@@ -326,15 +366,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
     const userNotes = mode.notes === "hidden" ? "" : contact.notes.trim();
     const notes = [userNotes, estimated.length ? `Room sizes estimated by the customer, not measured: ${estimated.join(", ")}.` : ""].filter(Boolean).join("\n\n");
     const result = await submitQuoteRequest({
-      propertyType,
-      building: buildingType,
-      size: propertySize,
-      unit,
-      rooms: rooms.map((r) => {
-        const x = parseRoom(r);
-        return { name: r.name, type: r.type, length: x.length, width: x.width, ceilingHeight: x.ceilingHeight, insulation: r.insulation, sun: r.sun, occupants: r.occupants };
-      }),
-      options: { unitType, installType, pipework, outdoorMounting, floorLevel, electrics, addOns },
+      ...quoteBody(),
       contact: {
         firstName: contact.firstName,
         lastName: mode.lastName === "hidden" ? "" : contact.lastName,
@@ -345,7 +377,6 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
         notes,
         consent: contact.consent,
       },
-      startedAt: startedAt.current,
     });
     if (!result.ok) {
       const fields = Object.fromEntries(Object.entries(result.fields).map(([k, v]) => [k, v[0] ?? "Check this field"]));
@@ -429,13 +460,23 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 </li>
               ))}
             </ol>
-            <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-8 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-8 sm:flex-row sm:flex-wrap">
               <Link href="/" className="inline-flex min-h-12 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-semibold uppercase tracking-wide text-white hover:bg-navy-800">
                 Back to home
               </Link>
               <a href={site.phoneHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-brand-600 px-6 text-sm font-semibold uppercase tracking-wide text-brand-700 hover:bg-brand-50">
                 <Icon name="phone" className="size-4" /> Can&apos;t wait? Call {site.phone}
               </a>
+              {site.whatsapp && (
+                <a
+                  href={site.whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-emerald-500 px-6 text-sm font-semibold uppercase tracking-wide text-emerald-700 hover:bg-emerald-50"
+                >
+                  <Icon name="chat" className="size-4" /> WhatsApp us
+                </a>
+              )}
             </div>
           </div>
         </Card>
@@ -842,6 +883,14 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 )}
               </Button>
             </div>
+
+            {canEmail && (
+              <p className="mt-4 text-center sm:text-right">
+                <button type="button" onClick={() => setEmailOpen(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
+                  <Icon name="mail" className="size-4" /> Not ready yet? Email me this estimate
+                </button>
+              </p>
+            )}
           </Card>
         </form>
 
@@ -853,6 +902,25 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
       {/* spacer so the fixed mobile price bar never covers the buttons */}
       <div className="h-24 lg:hidden" aria-hidden="true" />
       <MobilePriceBar estimate={estimate} />
+
+      {emailOpen && estimate.installRange && (
+        <EmailEstimateDialog
+          open
+          onClose={() => setEmailOpen(false)}
+          range={formatRange(estimate.installRange)}
+          consentText={F.consentText}
+          initial={{ firstName: contact.firstName, email: contact.email }}
+          buildBody={quoteBody}
+          onSent={(c) => {
+            setContact((x) => ({ ...x, firstName: x.firstName || c.firstName, email: x.email || c.email }));
+            try {
+              sessionStorage.setItem(EXIT_PROMPT_KEY, "1");
+            } catch {
+              /* ignore */
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
