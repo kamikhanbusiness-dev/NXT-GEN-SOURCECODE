@@ -1,0 +1,327 @@
+import { Injectable } from '@nestjs/common';
+import { sql } from 'kysely';
+import type { PublicContentReader } from '../../../application/ports/public-content-reader.port';
+import { Database } from '../database/database';
+
+// ---------------------------------------------------------------------------
+
+const money = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+
+/** Public read models. Runs under `SET ROLE anon`, so RLS already hides drafts/hidden/deleted rows. */
+@Injectable()
+export class KyselyPublicContentReader implements PublicContentReader {
+  constructor(private readonly database: Database) {}
+
+  private async pricingFor(serviceIds: string[]) {
+    if (serviceIds.length === 0) return [];
+    return this.database.db
+      .selectFrom('service_pricing')
+      .select([
+        'service_id',
+        'tier_code',
+        'name',
+        'description',
+        'currency',
+        'unit',
+        'amount_minor',
+        'max_amount_minor',
+        'features',
+        'is_default',
+        'sort_order',
+      ])
+      .where('service_id', 'in', serviceIds)
+      .where('effective_from', '<=', new Date())
+      .orderBy('sort_order')
+      .execute();
+  }
+
+  async services() {
+    const db = this.database.db;
+    const rows = await db
+      .selectFrom('services as s')
+      .leftJoin('service_categories as c', 'c.id', 's.category_id')
+      .select([
+        's.id',
+        's.slug',
+        's.name',
+        's.summary',
+        's.description',
+        's.scene',
+        's.icon',
+        's.media',
+        's.benefits',
+        's.is_featured',
+        's.sort_order',
+        'c.slug as category_slug',
+        'c.name as category_name',
+      ])
+      .orderBy('s.sort_order')
+      .execute();
+    const prices = await this.pricingFor(rows.map((r) => r.id));
+    return rows.map((r) => {
+      const tiers = prices.filter((p) => p.service_id === r.id);
+      const from = tiers.length ? Math.min(...tiers.map((t) => Number(t.amount_minor))) : null;
+      return {
+        slug: r.slug,
+        name: r.name,
+        summary: r.summary,
+        description: r.description,
+        scene: r.scene,
+        icon: r.icon,
+        media: r.media,
+        benefits: r.benefits,
+        isFeatured: r.is_featured,
+        category: r.category_slug ? { slug: r.category_slug, name: r.category_name } : null,
+        fromPriceMinor: from,
+        currency: tiers[0]?.currency ?? 'GBP',
+      };
+    });
+  }
+
+  async service(slug: string) {
+    const db = this.database.db;
+    const s = await db.selectFrom('services').selectAll().where('slug', '=', slug).executeTakeFirst();
+    if (!s) return null;
+    const [tiers, discounts, areas, faqs] = await Promise.all([
+      this.pricingFor([s.id]),
+      db
+        .selectFrom('service_discounts')
+        .select(['name', 'kind', 'value', 'valid_to', 'pricing_id'])
+        .where((eb) => eb.or([eb('service_id', '=', s.id), eb('service_id', 'is', null)]))
+        .execute(),
+      db
+        .selectFrom('service_area_coverage as c')
+        .innerJoin('service_areas as a', 'a.id', 'c.area_id')
+        .select(['a.slug', 'a.name', 'c.lead_time_days'])
+        .where('c.service_id', '=', s.id)
+        .orderBy('a.sort_order')
+        .execute(),
+      db
+        .selectFrom('faqs')
+        .select(['question', 'answer'])
+        .where('service_id', '=', s.id)
+        .orderBy('sort_order')
+        .execute(),
+    ]);
+    return {
+      slug: s.slug,
+      name: s.name,
+      summary: s.summary,
+      description: s.description,
+      icon: s.icon,
+      media: s.media,
+      benefits: s.benefits,
+      seo: s.seo,
+      pricing: tiers.map((t) => ({
+        tierCode: t.tier_code,
+        name: t.name,
+        description: t.description,
+        currency: t.currency,
+        unit: t.unit,
+        amountMinor: money(t.amount_minor),
+        maxAmountMinor: money(t.max_amount_minor),
+        features: t.features,
+        isDefault: t.is_default,
+      })),
+      offers: discounts.map((d) => ({
+        name: d.name,
+        kind: d.kind,
+        value: d.kind === 'fixed' ? Math.round(Number(d.value) * 100) : Number(d.value),
+        validTo: d.valid_to,
+      })),
+      areas: areas.map((a) => ({ slug: a.slug, name: a.name, leadTimeDays: a.lead_time_days })),
+      faqs,
+    };
+  }
+
+  async areas() {
+    const rows = await this.database.db
+      .selectFrom('service_areas')
+      .select(['id', 'parent_id', 'kind', 'name', 'slug', 'postcode_prefixes', 'intro', 'drive_time', 'highlights'])
+      .orderBy('sort_order')
+      .execute();
+    return rows.map((r) => ({
+      id: r.id,
+      parentId: r.parent_id,
+      kind: r.kind,
+      name: r.name,
+      slug: r.slug,
+      postcodePrefixes: r.postcode_prefixes,
+      intro: r.intro,
+      driveTime: r.drive_time,
+      highlights: r.highlights,
+    }));
+  }
+
+  async area(slug: string) {
+    const db = this.database.db;
+    const a = await db.selectFrom('service_areas').selectAll().where('slug', '=', slug).executeTakeFirst();
+    if (!a) return null;
+    const services = await db
+      .selectFrom('service_area_coverage as c')
+      .innerJoin('services as s', 's.id', 'c.service_id')
+      .select(['s.slug', 's.name', 's.summary', 's.icon', 'c.lead_time_days'])
+      .where('c.area_id', '=', a.id)
+      .orderBy('s.sort_order')
+      .execute();
+    return {
+      slug: a.slug,
+      name: a.name,
+      kind: a.kind,
+      intro: a.intro,
+      postcodePrefixes: a.postcode_prefixes,
+      seo: a.seo,
+      services: services.map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        summary: s.summary,
+        icon: s.icon,
+        leadTimeDays: s.lead_time_days,
+      })),
+    };
+  }
+
+  async testimonials(featuredOnly: boolean) {
+    let q = this.database.db
+      .selectFrom('testimonials')
+      .select(['author_name', 'author_title', 'company', 'location', 'avatar_url', 'quote', 'rating', 'is_featured']);
+    if (featuredOnly) q = q.where('is_featured', '=', true);
+    const rows = await q.orderBy('is_featured', 'desc').orderBy('sort_order').limit(50).execute();
+    return rows.map((r) => ({
+      authorName: r.author_name,
+      authorTitle: r.author_title,
+      company: r.company,
+      location: r.location,
+      avatarUrl: r.avatar_url,
+      quote: r.quote,
+      rating: r.rating,
+      isFeatured: r.is_featured,
+    }));
+  }
+
+  async reviews(page: number, pageSize: number, serviceId?: string) {
+    let q = this.database.db.selectFrom('reviews');
+    if (serviceId) q = q.where('service_id', '=', serviceId);
+    const [rows, count] = await Promise.all([
+      q
+        .select(['id', 'author_name', 'author_location', 'rating', 'title', 'body', 'source', 'submitted_at'])
+        .orderBy('submitted_at', 'desc')
+        .limit(pageSize)
+        .offset((page - 1) * pageSize)
+        .execute(),
+      q.select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirstOrThrow(),
+    ]);
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        authorName: r.author_name,
+        authorLocation: r.author_location,
+        rating: r.rating,
+        title: r.title,
+        body: r.body,
+        source: r.source,
+        submittedAt: r.submitted_at,
+      })),
+      total: Number(count.n),
+    };
+  }
+
+  async reviewSummary() {
+    const r = await this.database.db.selectFrom('review_stats').selectAll().executeTakeFirst();
+    return {
+      count: r?.review_count ?? 0,
+      average: r?.average_rating === null || r?.average_rating === undefined ? null : Number(r.average_rating),
+      distribution: {
+        5: r?.five_star ?? 0,
+        4: r?.four_star ?? 0,
+        3: r?.three_star ?? 0,
+        2: r?.two_star ?? 0,
+        1: r?.one_star ?? 0,
+      },
+    };
+  }
+
+  async faqs(q?: string, category?: string) {
+    const db = this.database.db;
+    const cats = await db.selectFrom('faq_categories').select(['id', 'name', 'slug']).orderBy('sort_order').execute();
+    let fq = db.selectFrom('faqs').select(['id', 'category_id', 'question', 'answer']);
+    if (q) fq = fq.where(sql<boolean>`search @@ websearch_to_tsquery('english', ${q})`);
+    if (category) {
+      const c = cats.find((x) => x.slug === category);
+      fq = fq.where('category_id', '=', c?.id ?? '00000000-0000-0000-0000-000000000000');
+    }
+    const faqs = await fq.orderBy('sort_order').limit(200).execute();
+    return {
+      categories: cats
+        .map((c) => ({
+          slug: c.slug,
+          name: c.name,
+          items: faqs
+            .filter((f) => f.category_id === c.id)
+            .map((f) => ({ id: f.id, question: f.question, answer: f.answer })),
+        }))
+        .concat(
+          faqs.some((f) => !f.category_id)
+            ? [
+                {
+                  slug: 'other',
+                  name: 'Other',
+                  items: faqs
+                    .filter((f) => !f.category_id)
+                    .map((f) => ({ id: f.id, question: f.question, answer: f.answer })),
+                },
+              ]
+            : [],
+        )
+        .filter((c) => c.items.length > 0),
+    };
+  }
+
+  async statistics() {
+    const rows = await this.database.db
+      .selectFrom('statistics')
+      .select(['key', 'label', 'value', 'prefix', 'suffix', 'decimals', 'source', 'metric'])
+      .orderBy('sort_order')
+      .execute();
+    return rows.map((r) => ({ ...r, value: r.value === null ? null : Number(r.value) }));
+  }
+
+  /** Aggregates over tables anon cannot read; executed on the root (nxtgen_api) connection. */
+  async metric(
+    kind: 'approved_reviews_count' | 'average_rating' | 'completed_appointments' | 'accepted_quotations',
+  ): Promise<number | null> {
+    const db = this.database.root;
+    switch (kind) {
+      case 'approved_reviews_count':
+      case 'average_rating': {
+        const r = await db.selectFrom('review_stats').selectAll().executeTakeFirst();
+        return kind === 'approved_reviews_count'
+          ? (r?.review_count ?? 0)
+          : r?.average_rating == null
+            ? null
+            : Number(r.average_rating);
+      }
+      case 'completed_appointments': {
+        const r = await db
+          .selectFrom('appointments')
+          .select((eb) => eb.fn.countAll<number>().as('n'))
+          .where('status', '=', 'completed')
+          .executeTakeFirstOrThrow();
+        return Number(r.n);
+      }
+      case 'accepted_quotations': {
+        const r = await db
+          .selectFrom('quotations')
+          .select((eb) => eb.fn.countAll<number>().as('n'))
+          .where('status', '=', 'accepted')
+          .executeTakeFirstOrThrow();
+        return Number(r.n);
+      }
+    }
+  }
+
+  async redirects() {
+    const rows = await this.database.db.selectFrom('redirects').select(['from_path', 'to_path', 'status_code']).orderBy('from_path').execute();
+    return rows.map((r) => ({ from: r.from_path, to: r.to_path, status: r.status_code }));
+  }
+}

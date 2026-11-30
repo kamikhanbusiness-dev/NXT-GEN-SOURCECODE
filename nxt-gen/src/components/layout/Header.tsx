@@ -2,34 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { site } from "@/config/site";
-import { areas } from "@/config/areas";
-import { services } from "@/content";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { Logo } from "@/components/ui/Logo";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import type { MenuItem } from "@/lib/nxtgen-api/nxtgen-api";
+import type { NavArea, NavService, SiteView } from "@/lib/cms/site-view";
+import { useSite } from "@/components/site/SiteProvider";
+import { Icon, isIconName, type IconName } from "@/components/ui/icon";
+import { Logo } from "@/components/ui/logo";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-type MegaKey = "aircon" | "areas";
-type NavItem = { label: string; href: string; mega?: MegaKey; wideOnly?: boolean };
+/** Mega-menu key: the label of a header item that opens a panel (auto services/areas list, or its own children). */
+type MegaKey = string;
+const hasPanel = (item: MenuItem) => !!item.auto || (item.children?.length ?? 0) > 0;
+const shortServiceName = (name: string) => name.replace("Air Conditioning ", "").replace(" Air Conditioning", "");
 
-const navItems: NavItem[] = [
-  { label: "About", href: "/about" },
-  { label: "Air Con", href: "/services", mega: "aircon" },
-  { label: "Servicing", href: "/services#servicing" },
-  { label: "Commercial", href: "/services#commercial", wideOnly: true },
-  { label: "Service Areas", href: "/areas", mega: "areas" },
-  { label: "Advice", href: "/blog" },
-];
-
-const topLinks = [
-  { label: "Reviews", href: "/#reviews", icon: "star" as IconName },
-  { label: "Get a quote", href: "/get-a-quote" },
-  { label: "Contact us", href: "/contact" },
-];
-
+/**
+ * Header driven by Website → Menus (header + topbar) and the live services/areas lists.
+ * The current path is URL data, so it is read inside <Suspense>; the fallback is the same header
+ * without an active item, so prerendered shells (e.g. /services/[slug]) still contain the full nav.
+ */
 export function Header() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<HeaderView pathname="" />}>
+      <HeaderWithPath />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath() {
+  return <HeaderView pathname={usePathname()} />;
+}
+
+function HeaderView({ pathname }: { pathname: string }) {
+  const site = useSite();
+  const navItems = site.menus.header ?? [];
+  const topLinks = site.menus.topbar ?? [];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mega, setMega] = useState<MegaKey | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -82,7 +88,13 @@ export function Header() {
     closeTimer.current = setTimeout(() => setMega(null), 160);
   };
 
+  const megaItem = navItems.find((item, idx) => `${idx}-${item.label}` === mega) ?? null;
   const isActive = (href: string) => !href.includes("#") && pathname === href;
+  // Mobile: header items without in-page anchors, then quick links not already listed (the quote CTA has its own button).
+  const mobileItems = [
+    ...navItems.filter((i) => !i.href.includes("#") || hasPanel(i)),
+    ...topLinks.filter((t) => !t.href.includes("#") && t.href !== "/get-a-quote" && !navItems.some((n) => n.href === t.href)),
+  ];
   const concealed = hidden && !mobileOpen && !mega;
 
   return (
@@ -93,20 +105,20 @@ export function Header() {
     >
       <div className="mx-auto max-w-[1440px] px-2 sm:px-4 lg:px-6">
         {/* Red quick-links tab */}
-        <div className={`hidden justify-end overflow-hidden transition-all duration-300 lg:flex ${scrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100"}`}>
+        {topLinks.length > 0 && <div className={`hidden justify-end overflow-hidden transition-all duration-300 lg:flex ${scrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100"}`}>
           <nav aria-label="Quick links" className="rounded-b-2xl bg-accent-600 px-6 py-1.5 text-white shadow-lg">
             <ul className="flex items-center divide-x divide-white/50 text-base font-medium uppercase">
               {topLinks.map((l) => (
-                <li key={l.href} className="px-4 first:pl-0 last:pr-0">
+                <li key={`${l.label}-${l.href}`} className="px-4 first:pl-0 last:pr-0">
                   <Link href={l.href} className="flex items-center gap-1.5 hover:text-white/80">
-                    {l.icon && <Icon name={l.icon} className="size-4 fill-current" />}
+                    {isIconName(l.icon) && <Icon name={l.icon} className="size-4 fill-current" />}
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-        </div>
+        </div>}
 
         {/* Logo pill overlapping the navy bar */}
         <div className={`relative transition-[margin] duration-300 ${scrolled ? "mt-2" : "mt-2 lg:mt-3"}`}>
@@ -133,20 +145,22 @@ export function Header() {
                     </svg>
                   </Link>
                 </li>
-                {navItems.map((item) => (
-                  <li key={item.label} className={item.wideOnly ? "hidden xl:block" : ""} onMouseEnter={() => (item.mega ? openMega(item.mega) : scheduleClose())}>
-                    {item.mega ? (
+                {navItems.map((item, idx) => {
+                  const key = `${idx}-${item.label}`;
+                  return (
+                  <li key={key} className={item.hideOnNarrow ? "hidden xl:block" : ""} onMouseEnter={() => (hasPanel(item) ? openMega(key) : scheduleClose())}>
+                    {hasPanel(item) ? (
                       <button
                         type="button"
-                        aria-expanded={mega === item.mega}
-                        aria-controls={`mega-${item.mega}`}
-                        onClick={() => setMega((m) => (m === item.mega ? null : item.mega!))}
+                        aria-expanded={mega === key}
+                        aria-controls={`mega-${idx}`}
+                        onClick={() => setMega((m) => (m === key ? null : key))}
                         className={`flex h-[72px] items-center gap-1 px-2.5 text-[0.95rem] font-medium whitespace-nowrap uppercase transition-colors xl:px-4 xl:text-[0.98rem] ${
-                          mega === item.mega ? "bg-navy-950 text-brand-400" : pathname === item.href ? "text-brand-400" : "text-white hover:text-brand-400"
+                          mega === key ? "bg-navy-950 text-brand-400" : pathname === item.href ? "text-brand-400" : "text-white hover:text-brand-400"
                         }`}
                       >
                         {item.label}
-                        <Icon name="chevronDown" className={`size-4 transition-transform duration-300 ${mega === item.mega ? "rotate-180" : ""}`} />
+                        <Icon name="chevronDown" className={`size-4 transition-transform duration-300 ${mega === key ? "rotate-180" : ""}`} />
                       </button>
                     ) : (
                       <Link
@@ -158,7 +172,8 @@ export function Header() {
                       </Link>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </nav>
 
@@ -188,13 +203,19 @@ export function Header() {
           </div>
 
           {/* Desktop mega menus */}
-          {mega && (
+          {megaItem && (
             <div
-              id={`mega-${mega}`}
-              onMouseEnter={() => openMega(mega)}
+              id={`mega-${navItems.indexOf(megaItem)}`}
+              onMouseEnter={() => openMega(mega!)}
               className="absolute inset-x-0 top-full mt-2 hidden animate-[fade-up_0.3s_ease_both] overflow-hidden rounded-3xl bg-navy-950 p-10 text-white shadow-2xl lg:block"
             >
-              {mega === "aircon" ? <AirConMega /> : <AreasMega />}
+              {megaItem.auto === "services" ? (
+                <AirConMega item={megaItem} services={site.nav.services} promos={site.content.servicesMenu.promos} phoneHref={site.phoneHref} />
+              ) : megaItem.auto === "areas" ? (
+                <AreasMega item={megaItem} areas={site.nav.areas} facts={site.content.areasMenu.facts} />
+              ) : (
+                <LinksMega item={megaItem} />
+              )}
             </div>
           )}
         </div>
@@ -205,23 +226,30 @@ export function Header() {
         <nav aria-label="Mobile">
           <ul className="divide-y divide-white/10">
             <MobileLink href="/">Home</MobileLink>
-            <MobileLink href="/about">About</MobileLink>
-            <MobileGroup title="Air Con">
-              {services.map((s) => (
-                <MobileLink key={s.slug} href={`/services#${s.slug}`} small>
-                  {s.title}
+            {mobileItems.map((item, idx) => {
+              const links =
+                item.auto === "services"
+                  ? site.nav.services.map((s) => ({ label: s.name, href: `/services/${s.slug}` }))
+                  : item.auto === "areas"
+                    ? site.nav.areas.map((a) => ({ label: a.name, href: `/areas/${a.slug}` }))
+                    : (item.children ?? []);
+              return links.length ? (
+                <MobileGroup key={idx} title={item.label}>
+                  <MobileLink href={item.href} small>
+                    All {item.label.toLowerCase()}
+                  </MobileLink>
+                  {links.map((l) => (
+                    <MobileLink key={l.href} href={l.href} small>
+                      {l.label}
+                    </MobileLink>
+                  ))}
+                </MobileGroup>
+              ) : (
+                <MobileLink key={idx} href={item.href}>
+                  {item.label}
                 </MobileLink>
-              ))}
-            </MobileGroup>
-            <MobileGroup title="Service Areas">
-              {areas.map((a) => (
-                <MobileLink key={a.slug} href={`/areas#${a.slug}`} small>
-                  {a.name}
-                </MobileLink>
-              ))}
-            </MobileGroup>
-            <MobileLink href="/blog">Advice</MobileLink>
-            <MobileLink href="/contact">Contact</MobileLink>
+              );
+            })}
           </ul>
         </nav>
         <div className="mt-8 grid gap-3">
@@ -246,16 +274,16 @@ function MegaTitle({ children }: { children: ReactNode }) {
   );
 }
 
-function AirConMega() {
+function AirConMega({ item, services, promos, phoneHref }: { item: MenuItem; services: NavService[]; promos: SiteView["content"]["servicesMenu"]["promos"]; phoneHref: string }) {
   return (
     <div className="grid grid-cols-[1fr_1.6fr] gap-10">
       <div>
-        <MegaTitle>Air con services</MegaTitle>
+        <MegaTitle>{item.label === "Air Con" ? "Air con services" : item.label}</MegaTitle>
         <ul className="mt-4">
           {services.map((s, i) => (
             <li key={s.slug} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 40}ms` }}>
-              <Link href={`/services#${s.slug}`} className="group flex items-center justify-between py-3.5 text-lg font-medium uppercase hover:text-brand-400">
-                {s.title.replace("Air Conditioning ", "")}
+              <Link href={`/services/${s.slug}`} className="group flex items-center justify-between py-3.5 text-lg font-medium uppercase hover:text-brand-400">
+                {shortServiceName(s.name)}
                 <Icon name="arrowRight" className="size-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
             </li>
@@ -263,23 +291,23 @@ function AirConMega() {
         </ul>
       </div>
       <div className="grid grid-cols-2 gap-5">
-        <MegaCard title="Need a new air con system?" cta="Get an instant quote" href="/get-a-quote" wide />
-        <MegaCard title="Annual service due?" cta="Book a service" href="/contact" />
-        <MegaCard title="System not cooling?" cta="Book a repair" href="/contact" />
+        {promos.map((p, i) => (
+          <MegaCard key={`${p.title}-${i}`} title={p.title} cta={p.cta} href={p.href === "{phoneHref}" ? phoneHref : p.href} wide={i === 0} />
+        ))}
       </div>
     </div>
   );
 }
 
-function AreasMega() {
+function AreasMega({ item, areas, facts }: { item: MenuItem; areas: NavArea[]; facts: SiteView["content"]["areasMenu"]["facts"] }) {
   return (
     <div className="grid grid-cols-[1fr_1.6fr] gap-10">
       <div>
-        <MegaTitle>Areas we cover</MegaTitle>
+        <MegaTitle>{item.label === "Service Areas" ? "Areas we cover" : item.label}</MegaTitle>
         <ul className="mt-4 grid grid-cols-2 gap-x-8">
           {areas.map((a, i) => (
             <li key={a.slug} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 35}ms` }}>
-              <Link href={`/areas#${a.slug}`} className="block py-3 text-base font-medium uppercase hover:text-brand-400">
+              <Link href={`/areas/${a.slug}`} className="block py-3 text-base font-medium uppercase hover:text-brand-400">
                 {a.name}
               </Link>
             </li>
@@ -287,24 +315,39 @@ function AreasMega() {
         </ul>
       </div>
       <div className="grid grid-cols-3 gap-5">
-        {[
-          { icon: "mapPin" as IconName, big: "25", small: "mile radius", text: "Covering Nottingham & Nottinghamshire" },
-          { icon: "clock" as IconName, big: "48", small: "hour surveys", text: "Fast surveys across our service area" },
-          { icon: "shield" as IconName, big: "£0", small: "call-out fees", text: "Same fixed prices wherever you are" },
-        ].map((c) => (
+        {facts.map((c) => (
           <div key={c.small} className="flex flex-col items-center justify-center rounded-2xl bg-white p-6 text-center text-navy-900">
             <span className="grid size-16 place-items-center rounded-full bg-gradient-to-b from-accent-600 to-brand-400 text-white">
-              <Icon name={c.icon} className="size-8" />
+              <Icon name={c.icon as IconName} className="size-8" />
             </span>
             <p className="mt-4 font-display text-4xl font-extrabold">{c.big}</p>
             <p className="font-semibold uppercase text-brand-600">{c.small}</p>
             <p className="mt-2 text-sm text-ink/70">{c.text}</p>
           </div>
         ))}
-        <Link href="/areas" className="col-span-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 py-3.5 font-bold uppercase hover:bg-accent-700">
+        <Link href={item.href} className="col-span-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 py-3.5 font-bold uppercase hover:bg-accent-700">
           View all areas <Icon name="arrowRight" className="size-5" />
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** Panel for a custom menu item with child links. */
+function LinksMega({ item }: { item: MenuItem }) {
+  return (
+    <div>
+      <MegaTitle>{item.label}</MegaTitle>
+      <ul className="mt-4 grid grid-cols-3 gap-x-8">
+        {(item.children ?? []).map((c, i) => (
+          <li key={`${c.href}-${i}`} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 35}ms` }}>
+            <Link href={c.href} className="group flex items-center justify-between py-3.5 text-lg font-medium uppercase hover:text-brand-400">
+              {c.label}
+              <Icon name="arrowRight" className="size-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -353,7 +396,19 @@ function MobileGroup({ title, children }: { title: string; children: ReactNode }
 
 /** Thumb-friendly call / quote bar fixed to the bottom of small screens. */
 export function MobileCtaBar() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<MobileCtaBarView pathname="" />}>
+      <MobileCtaBarWithPath />
+    </Suspense>
+  );
+}
+
+function MobileCtaBarWithPath() {
+  return <MobileCtaBarView pathname={usePathname()} />;
+}
+
+function MobileCtaBarView({ pathname }: { pathname: string }) {
+  const site = useSite();
   if (pathname === "/get-a-quote") return null; // the wizard has its own sticky price bar
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 sm:hidden">

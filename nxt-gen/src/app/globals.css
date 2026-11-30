@@ -248,3 +248,51 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+/* ---------------------------------------------------------------- CMS rich text
+   HTML from the admin editor (sanitised by the API). .cms-rich: inline copy inside blocks;
+   .cms-prose: long-form pages and blog posts. */
+@layer components {
+  .cms-rich a {
+    @apply font-semibold text-brand-700 underline decoration-brand-400/60 underline-offset-4 hover:decoration-brand-600;
+  }
+  .cms-rich strong {
+    @apply font-bold text-navy-900;
+  }
+  .cms-rich ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .cms-rich ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .cms-prose > * + * {
+    @apply mt-5;
+  }
+  .cms-prose h2 {
+    @apply mt-12 font-display text-3xl leading-tight font-extrabold text-ink;
+  }
+  .cms-prose h3 {
+    @apply mt-9 font-display text-2xl font-bold text-ink;
+  }
+  .cms-prose h4 {
+    @apply mt-7 font-display text-xl font-bold text-ink;
+  }
+  .cms-prose blockquote {
+    @apply border-l-4 border-brand-400 bg-ice py-3 pr-4 pl-5 italic;
+  }
+  .cms-prose img {
+    @apply h-auto max-w-full rounded-2xl;
+  }
+  .cms-prose table {
+    @apply w-full border-collapse text-left text-base;
+  }
+  .cms-prose th,
+  .cms-prose td {
+    @apply border border-black/10 px-3 py-2;
+  }
+  .cms-prose th {
+    @apply bg-ice font-semibold;
+  }
+  .cms-prose hr {
+    @apply my-10 border-black/10;
+  }
+}

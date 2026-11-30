@@ -1,0 +1,40 @@
+{
+  "name": "@nxtgen/landing-page-contract",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenAPI spec + generated types + typed client for any consumer of the NXTGEN API (the landing page first).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./openapi.json": "./openapi.json"
+  },
+  "files": [
+    "dist",
+    "standalone",
+    "openapi.json"
+  ],
+  "scripts": {
+    "generate": "pnpm --filter @nxtgen/backend openapi && pnpm types",
+    "types": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "build": "pnpm types && tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "echo 'contract: verified by typecheck + CI drift check'"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "tsup": "^9.0.0",
+    "typescript": "~5.9.3",
+    "@nxtgen/shared-types": "workspace:*"
+  }
+}

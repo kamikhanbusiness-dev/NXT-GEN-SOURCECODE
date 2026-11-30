@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/icon";
 
 /** Red strip that cycles through short trust messages. */
 export function Ticker({ messages }: { messages: string[] }) {

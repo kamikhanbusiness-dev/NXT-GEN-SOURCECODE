@@ -5,7 +5,16 @@
  * inside the same rounded frame once the client supplies photos.
  */
 import type { ReactNode } from "react";
-import { site } from "@/config/site";
+
+/** Domain painted on the van livery: the live site's host (never "localhost"). */
+const vanDomain = (() => {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "").host.replace(/^www\./, "");
+    return host && !host.startsWith("localhost") ? host : "nxtgenairconltd.com";
+  } catch {
+    return "nxtgenairconltd.com";
+  }
+})();
 
 export type SceneName = "remote" | "angled" | "outdoor" | "service" | "van" | "office";
 
@@ -236,7 +245,7 @@ const scenes: Record<SceneName, { label: string; body: ReactNode }> = {
           AIR CONDITIONING
         </text>
         <text x="62" y="398" fontSize="16" fontWeight="700" fill="#1c2033" fontFamily="var(--font-roboto)">
-          {site.domain}
+          {vanDomain}
         </text>
         {[130, 470].map((cx) => (
           <g key={cx}>

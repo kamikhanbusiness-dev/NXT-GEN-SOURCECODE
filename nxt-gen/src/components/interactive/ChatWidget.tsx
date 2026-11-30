@@ -1,30 +1,54 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { site } from "@/config/site";
-import { Icon } from "@/components/ui/Icon";
-import { isUkPhone, simulateSubmit, Spinner } from "@/components/forms/fields";
+import { useSite } from "@/components/site/SiteProvider";
+import { Icon } from "@/components/ui/icon";
+import { isUkPhone, Spinner } from "@/components/forms/fields";
+import { submitLead } from "@/lib/leads";
 
 /**
  * Floating red chat bubble with a quick-help panel and a "request a
  * callback" mini form. Prototype: the callback request is simulated.
  */
 export function ChatWidget() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<ChatWidgetView pathname="" />}>
+      <ChatWidgetWithPath />
+    </Suspense>
+  );
+}
+
+function ChatWidgetWithPath() {
+  return <ChatWidgetView pathname={usePathname()} />;
+}
+
+function ChatWidgetView({ pathname }: { pathname: string }) {
+  const site = useSite();
+  const chat = site.content.chat;
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<"idle" | "error" | "sending" | "sent">("idle");
+  const [error, setError] = useState("Please enter your name and a UK phone number.");
+  const [startedAt, setStartedAt] = useState(0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !isUkPhone(phone)) return setState("error");
+    if (name.trim().length < 2 || !isUkPhone(phone)) {
+      setError("Please enter your name and a UK phone number.");
+      return setState("error");
+    }
     setState("sending");
-    await simulateSubmit();
-    setState("sent");
+    const result = await submitLead({ kind: "callback", fullName: name, phone, message: "Callback requested from the website chat", startedAt });
+    if (result.ok) return setState("sent");
+    setError(result.fields.phone?.[0] ?? result.fields.fullName?.[0] ?? result.error);
+    setState("error");
   }
+
+  // Switched off in Site settings → Website copy → Chat.
+  if (!chat.enabled) return null;
 
   return (
     // On the quote page the mobile price bar owns the bottom of the screen.
@@ -43,31 +67,48 @@ export function ChatWidget() {
                 <span className="absolute right-0 bottom-0 size-3 rounded-full bg-emerald-400 ring-2 ring-navy-900" />
               </span>
               <div>
-                <p className="font-display font-bold">NXTGEN team</p>
-                <p className="text-sm text-white/70">Typically replies in minutes</p>
+                <p className="font-display font-bold">{chat.teamName || site.shortName}</p>
+                {chat.replyTime && <p className="text-sm text-white/70">{chat.replyTime}</p>}
               </div>
             </div>
           </div>
           <div className="space-y-4 p-5">
-            <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-mist px-4 py-3 text-sm">
-              Hi there 👋 How can we help you stay comfortable today?
-            </p>
+            {chat.greeting && (
+              <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-mist px-4 py-3 text-sm">{chat.greeting}</p>
+            )}
             <div className="grid gap-2">
-              <Link href="/get-a-quote" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition-colors hover:border-brand-400 hover:bg-brand-50">
-                Get an instant quote <Icon name="arrowRight" className="size-4 text-brand-600" />
-              </Link>
-              <a href={site.phoneHref} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition-colors hover:border-brand-400 hover:bg-brand-50">
-                Call {site.phone} <Icon name="phone" className="size-4 text-brand-600" />
-              </a>
+              {chat.quickLinks.map((l) => {
+                const href = l.href === "{phoneHref}" ? site.phoneHref : l.href;
+                const cls = "flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition-colors hover:border-brand-400 hover:bg-brand-50";
+                return href.startsWith("/") ? (
+                  <Link key={`${l.label}-${href}`} href={href} onClick={() => setOpen(false)} className={cls}>
+                    {l.label} <Icon name="arrowRight" className="size-4 text-brand-600" />
+                  </Link>
+                ) : (
+                  <a key={`${l.label}-${href}`} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={cls}>
+                    {l.label} <Icon name="arrowRight" className="size-4 text-brand-600" />
+                  </a>
+                );
+              })}
+              {chat.showCall && (
+                <a href={site.phoneHref} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition-colors hover:border-brand-400 hover:bg-brand-50">
+                  Call {site.phone} <Icon name="phone" className="size-4 text-brand-600" />
+                </a>
+              )}
+              {chat.showWhatsApp && site.whatsapp && (
+                <a href={site.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition-colors hover:border-emerald-400 hover:bg-emerald-50">
+                  Message us on WhatsApp <Icon name="chat" className="size-4 text-emerald-600" />
+                </a>
+              )}
             </div>
 
-            {state === "sent" ? (
+            {!chat.showCallback ? null : state === "sent" ? (
               <p role="status" className="animate-pop-in rounded-2xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-                Thanks {name.split(" ")[0]}! We&apos;ll call you back shortly.
+                Thanks {name.split(" ")[0]}! {chat.thanksMessage}
               </p>
             ) : (
               <form onSubmit={submit} noValidate className="space-y-2 border-t border-slate-100 pt-4">
-                <p className="text-sm font-semibold text-navy-900">Or request a callback</p>
+                {chat.callbackTitle && <p className="text-sm font-semibold text-navy-900">{chat.callbackTitle}</p>}
                 <input
                   aria-label="Your name"
                   placeholder="Your name"
@@ -88,7 +129,11 @@ export function ChatWidget() {
                     {state === "sending" ? <Spinner /> : <Icon name="send" className="size-5" />}
                   </button>
                 </div>
-                {state === "error" && <p className="text-xs font-medium text-accent-700">Please enter your name and a UK phone number.</p>}
+                {state === "error" && (
+                  <p role="alert" className="text-xs font-medium text-accent-700">
+                    {error}
+                  </p>
+                )}
               </form>
             )}
           </div>
@@ -97,7 +142,10 @@ export function ChatWidget() {
 
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) setStartedAt(Date.now()); // spam time-trap starts when the panel opens
+          setOpen((o) => !o);
+        }}
         aria-expanded={open}
         aria-controls="chat-panel"
         aria-label={open ? "Close chat" : "Chat with us"}

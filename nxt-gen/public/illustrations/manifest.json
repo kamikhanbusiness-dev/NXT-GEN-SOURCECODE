@@ -1,0 +1,86 @@
+{
+  "brandColor": "#3592cf",
+  "items": [
+    {
+      "name": "calm-and-quiet",
+      "title": "Calm and quiet",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "coffee-break",
+      "title": "Coffee break",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "cool-and-comfortable",
+      "title": "Cool and comfortable",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "fresh-air-plant",
+      "title": "Fresh air plant",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "happy-pets-at-home",
+      "title": "Happy pets at home",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "reading-a-guide",
+      "title": "Reading a guide",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "reading-advice",
+      "title": "Reading advice",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "reading-in-comfort",
+      "title": "Reading in comfort",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    },
+    {
+      "name": "relaxing-at-home",
+      "title": "Relaxing at home",
+      "source": "Open Doodles",
+      "sourceUrl": "https://opendoodles.com",
+      "license": "CC0",
+      "recoloured": true,
+      "addedAt": "2026-11-30"
+    }
+  ]
+}

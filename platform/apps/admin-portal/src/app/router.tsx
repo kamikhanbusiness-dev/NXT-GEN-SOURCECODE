@@ -1,0 +1,188 @@
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } from 'react-router';
+import { CMS_ENABLED } from './features';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
+import { AppShell } from './layout/AppShell';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { RouteError } from './layout/RouteError';
+
+// Route-level code splitting: each module loads on first visit.
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const ServicesListPage = lazy(() =>
+  import('@/features/services/ServicesListPage').then((m) => ({ default: m.ServicesListPage })),
+);
+const ServiceEditPage = lazy(() =>
+  import('@/features/services/ServiceEditPage').then((m) => ({ default: m.ServiceEditPage })),
+);
+const QuotationsListPage = lazy(() =>
+  import('@/features/quotations/QuotationsListPage').then((m) => ({ default: m.QuotationsListPage })),
+);
+const QuotationDetailPage = lazy(() =>
+  import('@/features/quotations/QuotationDetailPage').then((m) => ({ default: m.QuotationDetailPage })),
+);
+const FormsListPage = lazy(() => import('@/features/forms/FormsListPage').then((m) => ({ default: m.FormsListPage })));
+const FormDesignerPage = lazy(() =>
+  import('@/features/forms/FormDesignerPage').then((m) => ({ default: m.FormDesignerPage })),
+);
+const LeadsPage = lazy(() => import('@/features/leads/LeadsPage').then((m) => ({ default: m.LeadsPage })));
+const AppointmentsPage = lazy(() =>
+  import('@/features/bookings/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })),
+);
+const ReviewsPage = lazy(() => import('@/features/reviews/ReviewsPage').then((m) => ({ default: m.ReviewsPage })));
+const TestimonialsPage = lazy(() =>
+  import('@/features/testimonials/TestimonialsPage').then((m) => ({ default: m.TestimonialsPage })),
+);
+const FaqsPage = lazy(() => import('@/features/faqs/FaqsPage').then((m) => ({ default: m.FaqsPage })));
+const StatisticsPage = lazy(() =>
+  import('@/features/statistics/StatisticsPage').then((m) => ({ default: m.StatisticsPage })),
+);
+const AreasPage = lazy(() => import('@/features/areas/AreasPage').then((m) => ({ default: m.AreasPage })));
+const PagesListPage = lazy(() => import('@/features/pages/PagesListPage').then((m) => ({ default: m.PagesListPage })));
+const PageEditorPage = lazy(() =>
+  import('@/features/pages/PageEditorPage').then((m) => ({ default: m.PageEditorPage })),
+);
+const PostsListPage = lazy(() => import('@/features/posts/PostsPages').then((m) => ({ default: m.PostsListPage })));
+const PostEditorPage = lazy(() => import('@/features/posts/PostsPages').then((m) => ({ default: m.PostEditorPage })));
+const SiteSettingsPage = lazy(() =>
+  import('@/features/site/SiteSettingsPage').then((m) => ({ default: m.SiteSettingsPage })),
+);
+const MenusPage = lazy(() => import('@/features/site/MenusPage').then((m) => ({ default: m.MenusPage })));
+const RedirectsPage = lazy(() =>
+  import('@/features/redirects/RedirectsPage').then((m) => ({ default: m.RedirectsPage })),
+);
+const QuoteEstimatorPage = lazy(() =>
+  import('@/features/estimator/QuoteEstimatorPage').then((m) => ({ default: m.QuoteEstimatorPage })),
+);
+const MediaLibraryPage = lazy(() =>
+  import('@/features/media/MediaLibrary').then((m) => ({ default: m.MediaLibraryPage })),
+);
+const UsersPage = lazy(() => import('@/features/users/UsersPage').then((m) => ({ default: m.UsersPage })));
+const AuditPage = lazy(() => import('@/features/audit/AuditPage').then((m) => ({ default: m.AuditPage })));
+
+const Spinner = () => (
+  <div className="grid min-h-[50vh] place-items-center" role="status" aria-label="Loading">
+    <Loader2 className="size-6 animate-spin text-muted-foreground" />
+  </div>
+);
+
+function NotFound() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center text-center">
+      <div>
+        <p className="font-mono text-sm text-muted-foreground">404</p>
+        <h1 className="mt-1 text-lg font-semibold">This screen doesn’t exist</h1>
+        <p className="mt-1 text-[13.5px] text-muted-foreground">Use the sidebar or press ⌘K to find what you need.</p>
+      </div>
+    </div>
+  );
+}
+
+/** Protected route: redirects to /login and comes back afterwards. */
+function RequireAuth() {
+  const { status } = useAuth();
+  const location = useLocation();
+  if (status === 'loading') return <Spinner />;
+  if (status !== 'ready') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
+/**
+ * Website CMS screens (Pages, Blog, Media library, Menus, Redirects): archived for launch, see
+ * app/features.ts. While switched off their addresses go to the dashboard.
+ */
+const cmsRoutes: RouteObject[] = CMS_ENABLED
+  ? [
+      {
+        path: 'pages',
+        handle: { crumb: 'Pages' },
+        children: [
+          { index: true, element: <PagesListPage /> },
+          { path: ':id', element: <PageEditorPage />, handle: { crumb: 'Edit page' } },
+        ],
+      },
+      {
+        path: 'posts',
+        handle: { crumb: 'Blog' },
+        children: [
+          { index: true, element: <PostsListPage /> },
+          { path: 'new', element: <PostEditorPage />, handle: { crumb: 'New article' } },
+          { path: ':id', element: <PostEditorPage />, handle: { crumb: 'Edit article' } },
+        ],
+      },
+      { path: 'media', element: <MediaLibraryPage />, handle: { crumb: 'Media library' } },
+      { path: 'menus', element: <MenusPage />, handle: { crumb: 'Menus' } },
+      { path: 'redirects', element: <RedirectsPage />, handle: { crumb: 'Redirects' } },
+    ]
+  : ['pages', 'pages/*', 'posts', 'posts/*', 'media', 'menus', 'redirects'].map((path) => ({
+      path,
+      element: <Navigate to="/" replace />,
+    }));
+
+export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage />, errorElement: <RouteError /> },
+  {
+    element: <RequireAuth />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        element: <AppShell />,
+        handle: { crumb: 'Dashboard' },
+        children: [
+          {
+            errorElement: <RouteError />,
+            children: [
+              { index: true, element: <DashboardPage /> },
+              {
+                path: 'quotations',
+                handle: { crumb: 'Quotations' },
+                children: [
+                  { index: true, element: <QuotationsListPage /> },
+                  { path: ':id', element: <QuotationDetailPage />, handle: { crumb: 'Details' } },
+                ],
+              },
+              {
+                path: 'services',
+                handle: { crumb: 'Services' },
+                children: [
+                  { index: true, element: <ServicesListPage /> },
+                  { path: 'new', element: <ServiceEditPage />, handle: { crumb: 'New' } },
+                  { path: ':id', element: <ServiceEditPage />, handle: { crumb: 'Edit' } },
+                ],
+              },
+              {
+                path: 'forms',
+                handle: { crumb: 'Forms' },
+                children: [
+                  { index: true, element: <FormsListPage /> },
+                  { path: ':id', element: <FormDesignerPage />, handle: { crumb: 'Designer' } },
+                ],
+              },
+              { path: 'leads', element: <LeadsPage />, handle: { crumb: 'Leads' } },
+              { path: 'appointments', element: <AppointmentsPage />, handle: { crumb: 'Bookings' } },
+              { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
+              { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },
+              { path: 'faqs', element: <FaqsPage />, handle: { crumb: 'FAQs' } },
+              { path: 'statistics', element: <StatisticsPage />, handle: { crumb: 'Statistics' } },
+              { path: 'areas', element: <AreasPage />, handle: { crumb: 'Areas' } },
+              ...cmsRoutes,
+              { path: 'settings', element: <SiteSettingsPage />, handle: { crumb: 'Site settings' } },
+              { path: 'quote-estimator', element: <QuoteEstimatorPage />, handle: { crumb: 'Quote estimator' } },
+              // The old "Landing page" screen edited tables that no longer exist.
+              { path: 'landing', element: <Navigate to="/settings" replace /> },
+              { path: 'users', element: <UsersPage />, handle: { crumb: 'Team' } },
+              { path: 'audit', element: <AuditPage />, handle: { crumb: 'Audit log' } },
+              { path: '*', element: <NotFound /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);

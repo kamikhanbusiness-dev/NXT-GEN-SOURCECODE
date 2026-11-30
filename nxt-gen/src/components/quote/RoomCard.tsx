@@ -1,8 +1,9 @@
 "use client";
 
-import { pricingConfig as P, keysOf, type InsulationLevel, type RoomType, type SunExposure, type UnitType } from "@/config/pricing";
+import { keysOf, type InsulationLevel, type RoomType, type SunExposure, type UnitType } from "@/config/pricing";
 import { roomLoadWatts, sizeUnits, type LengthUnit } from "@/lib/quote/calc";
-import { Icon } from "@/components/ui/Icon";
+import { usePricing } from "./PricingProvider";
+import { Icon } from "@/components/ui/icon";
 import { Field, TextInput, inputClass } from "@/components/forms/fields";
 import { Segmented } from "./OptionCards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,9 +48,10 @@ export function RoomCard({
   onChange: (patch: Partial<RoomState>) => void;
   onRemove: () => void;
 }) {
-  const load = roomLoadWatts(parseRoom(room), unit);
+  const P = usePricing();
+  const load = roomLoadWatts(parseRoom(room), unit, P);
   const kw = load ? load.watts / 1000 : 0;
-  const units = load ? sizeUnits(kw, unitType) : [];
+  const units = load ? sizeUnits(kw, unitType, P) : [];
   const title = room.name.trim() || `${P.roomTypes[room.type].label} ${index + 1}`;
 
   return (

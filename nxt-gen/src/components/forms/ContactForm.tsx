@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/primitives";
-import { Checkbox, Field, Spinner, TextArea, TextInput, inputClass, isEmail, isUkPhone, simulateSubmit } from "./fields";
+import { submitLead } from "@/lib/leads";
+import { Checkbox, Field, Spinner, TextArea, TextInput, inputClass, isEmail, isUkPhone } from "./fields";
 
 const subjects = ["New installation", "Servicing / maintenance", "Repair / breakdown", "Commercial project", "Something else"];
 const empty = { name: "", email: "", phone: "", subject: "", message: "", consent: false };
@@ -25,9 +26,20 @@ export function ContactForm() {
   const [values, setValues] = useState(empty);
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
-  const errors = submitted ? validate(values) : {};
+  const [failure, setFailure] = useState<string | null>(null);
+  const [serverErrors, setServerErrors] = useState<Partial<Record<keyof Values, string>>>({});
+  // Spam time-trap: when the form was first shown (set after mount, so prerendering stays static).
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+  const honeypot = useRef<HTMLInputElement>(null);
+  const errors = submitted ? { ...serverErrors, ...validate(values) } : {};
 
-  const set = <K extends keyof Values>(k: K, v: Values[K]) => setValues((s) => ({ ...s, [k]: v }));
+  const set = <K extends keyof Values>(k: K, v: Values[K]) => {
+    setValues((s) => ({ ...s, [k]: v }));
+    setServerErrors((e) => ({ ...e, [k]: undefined }));
+  };
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -38,8 +50,23 @@ export function ContactForm() {
       return;
     }
     setStatus("loading");
-    await simulateSubmit();
-    setStatus("success");
+    setFailure(null);
+    const result = await submitLead({
+      kind: "contact_form",
+      fullName: values.name,
+      email: values.email,
+      phone: values.phone,
+      service: values.subject,
+      message: `${values.subject}\n\n${values.message}`,
+      website: honeypot.current?.value,
+      startedAt: startedAt.current,
+    });
+    if (result.ok) return setStatus("success");
+    // Map API field errors onto the form (fullName → name).
+    const f = result.fields;
+    setServerErrors({ name: f.fullName?.[0], email: f.email?.[0], phone: f.phone?.[0], message: f.message?.[0] });
+    setFailure(result.error);
+    setStatus("idle");
   }
 
   if (status === "success") {
@@ -55,6 +82,7 @@ export function ContactForm() {
           onClick={() => {
             setValues(empty);
             setSubmitted(false);
+            setFailure(null);
             setStatus("idle");
           }}
           className="mt-6 font-semibold text-brand-700 underline underline-offset-4"
@@ -118,7 +146,12 @@ export function ContactForm() {
         />
       </div>
       {/* Honeypot for spam bots — hidden from people and assistive tech */}
-      <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+      <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+      {failure && (
+        <p role="alert" className="rounded-xl bg-accent-600/10 px-4 py-3 font-medium text-accent-700 sm:col-span-2">
+          {failure}
+        </p>
+      )}
       <div className="sm:col-span-2">
         <Button type="submit" size="lg" disabled={status === "loading"} className="w-full sm:w-auto" icon={status === "loading" ? undefined : "arrowRight"}>
           {status === "loading" ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { FieldError } from "@/components/forms/fields";
 import { Badge } from "@/components/ui/badge";
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatGBP, formatRange, type Estimate } from "@/lib/quote/calc";
-import { Icon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/icon";
+import { usePricing } from "./PricingProvider";
 
 /** Smoothly tweens a number when it changes (skipped under reduced motion). */
 function useTweened(target: number, ms = 450) {
@@ -92,6 +93,7 @@ function Breakdown({ estimate }: { estimate: Estimate }) {
 
 /** Desktop: sticky sidebar card. */
 export function PriceSummary({ estimate }: { estimate: Estimate }) {
+  const vat = usePricing().pricesIncludeVat;
   return (
     <aside aria-label="Your live estimate" className="sticky top-28 overflow-hidden rounded-3xl bg-navy-900 text-white shadow-2xl shadow-navy-900/20">
       <div className="relative bg-gradient-to-br from-brand-600 to-navy-900 p-6">
@@ -101,7 +103,7 @@ export function PriceSummary({ estimate }: { estimate: Estimate }) {
         </p>
         <div className="relative mt-3" aria-live="polite" aria-atomic="true">
           <RangeDisplay estimate={estimate} large />
-          <p className="mt-1 text-sm text-brand-100">Fully installed, inc. VAT</p>
+          <p className="mt-1 text-sm text-brand-100">Fully installed, {vat ? "inc." : "plus"} VAT</p>
         </div>
       </div>
       <div className="p-6">
