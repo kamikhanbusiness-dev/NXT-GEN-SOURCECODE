@@ -1167,6 +1167,7 @@ var perJob = z.object({ ...labelled, perJob: priceRangeSchema });
 var ADD_ON_UNITS = ["perIndoorUnit", "perSystem", "perJob", "annual"];
 var optionValue = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase words and hyphens").max(40);
 var FIELD_MODES = ["required", "optional", "hidden"];
+var contactNeedsEither = (c) => c.email === "optional" && c.phone === "optional";
 var step = z.object({ title: required3(40, "Step label"), heading: required3(120, "Heading"), intro: trimmed3(200, "Intro") });
 var DEFAULT_QUOTE_FORM = {
   steps: {
@@ -1251,8 +1252,12 @@ var quoteFormSchema = z.object({
   successTitle: required3(80, "Thank-you heading"),
   successMessage: trimmed3(300, "Thank-you message")
 }).superRefine((f, ctx) => {
-  if (f.contact.email !== "required" && f.contact.phone !== "required")
-    ctx.addIssue({ code: "custom", path: ["contact", "phone"], message: "Make email or phone required so you can reply" });
+  if (f.contact.email !== "required" && f.contact.phone !== "required" && !contactNeedsEither(f.contact))
+    ctx.addIssue({
+      code: "custom",
+      path: ["contact", "phone"],
+      message: "Make email or phone required, or set both to optional to ask for either one, so you can reply"
+    });
 });
 var ROUTING_MODES = ["unassigned", "person", "round_robin"];
 var quoteRoutingSchema = z.object({ mode: z.enum(ROUTING_MODES), personId: z.string().uuid().nullable().default(null) }).refine((r) => r.mode !== "person" || !!r.personId, { path: ["personId"], message: "Choose who receives new requests" });
@@ -1416,11 +1421,15 @@ var oneOf = (values, message) => z.string({ error: message }).refine((v) => valu
 function buildQuoteRequestSchema(cfg) {
   const f = cfg.form;
   const text = (max, mode, missing) => mode === "required" ? z.string({ error: missing }).trim().min(1, missing).max(max, `At most ${max} characters`) : z.string().trim().max(max, `At most ${max} characters`).optional().default("");
+  const allBuildings = [...f.buildingTypes.domestic, ...f.buildingTypes.commercial].map((b) => b.value);
+  const allSizes = [...f.propertySizes.domestic, ...f.propertySizes.commercial].map((x) => x.value);
+  const maxFt = f.maxRoomLengthM / 0.3048;
+  const side = (missing) => z.number({ error: missing }).positive("Enter a number greater than 0").max(maxFt, `Must be between 1 and ${f.maxRoomLengthM} m`);
   const room = z.object({
     name: z.string().trim().max(60).optional().default(""),
     type: z.enum(keys(cfg.roomTypes), { error: "Choose the room type" }),
-    length: z.number({ error: "Enter the length" }).positive("Enter a number greater than 0"),
-    width: z.number({ error: "Enter the width" }).positive("Enter a number greater than 0"),
+    length: side("Enter the length"),
+    width: side("Enter the width"),
     ceilingHeight: z.number().positive().optional(),
     insulation: z.enum(keys(cfg.cooling.insulation)),
     sun: z.enum(keys(cfg.cooling.sunExposure)),
@@ -1428,8 +1437,8 @@ function buildQuoteRequestSchema(cfg) {
   });
   return z.object({
     propertyType: z.enum(keys(cfg.propertyMultiplier), { error: "Choose home or business" }),
-    building: z.string({ error: "Choose the type of property" }),
-    size: z.string({ error: "Choose the property size" }),
+    building: oneOf(allBuildings, "Choose the type of property"),
+    size: oneOf(allSizes, "Choose the property size"),
     unit: z.enum(["m", "ft"]).default("m"),
     rooms: z.array(room).min(1, "Add at least one room").max(f.maxRooms, `You can add up to ${f.maxRooms} rooms online; call us for bigger projects`),
     options: z.object({
@@ -1461,6 +1470,9 @@ function buildQuoteRequestSchema(cfg) {
     if (!f.propertySizes[pt]?.some((s) => s.value === v.size)) ctx.addIssue({ code: "custom", path: ["size"], message: "Choose the property size" });
     if (f.contact.callbackTime === "optional" && v.contact.callbackTime && !f.callbackTimes.some((c) => c.value === v.contact.callbackTime))
       ctx.addIssue({ code: "custom", path: ["contact", "callbackTime"], message: "Choose a time for us to call" });
+    if (contactNeedsEither(f.contact) && !v.contact.email && !v.contact.phone)
+      for (const k of ["phone", "email"])
+        ctx.addIssue({ code: "custom", path: ["contact", k], message: "Enter a phone number or an email address" });
     const unit = v.unit;
     const max = f.maxRoomLengthM;
     v.rooms.forEach((r, i) => {
@@ -1583,4 +1595,4 @@ function createLandingClient(opts) {
   };
 }
 
-export { DEFAULT_SITE_CONTENT, NxtgenApiError, UNIT_SIZES_KW, buildQuoteRequestSchema, calculateEstimate, createLandingClient, formatGBP, formatMoney, formatRange, fromMetres, parsePageForRender, phoneHref, quoteEstimatorSchema, readingMinutes, roomLoadWatts, sizeUnits, splitEmphasis, stripEmphasis, toMetres, validateSubmission, visibleFieldKeys, withContentDefaults };
+export { DEFAULT_SITE_CONTENT, NxtgenApiError, UNIT_SIZES_KW, buildQuoteRequestSchema, calculateEstimate, contactNeedsEither, createLandingClient, formatGBP, formatMoney, formatRange, fromMetres, parsePageForRender, phoneHref, quoteEstimatorSchema, readingMinutes, roomLoadWatts, sizeUnits, splitEmphasis, stripEmphasis, toMetres, validateSubmission, visibleFieldKeys, withContentDefaults };

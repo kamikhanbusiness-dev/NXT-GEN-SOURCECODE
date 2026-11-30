@@ -31,6 +31,7 @@ export {
   roomLoadWatts,
   sizeUnits,
   buildQuoteRequestSchema,
+  contactNeedsEither,
   formatRange,
   formatGBP,
   toMetres,

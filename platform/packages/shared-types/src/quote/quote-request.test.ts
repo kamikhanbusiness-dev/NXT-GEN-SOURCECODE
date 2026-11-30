@@ -77,8 +77,25 @@ describe('quote request validation (built from admin settings)', () => {
     expect(errorsOf(cfg(), { ...valid, contact: rest })['contact.lastName']).toBe('Enter your last name');
   });
 
-  it('settings must keep email or phone required', () => {
-    const r = quoteEstimatorSchema.safeParse({ ...cfg(), form: { ...cfg().form, contact: { ...cfg().form.contact, email: 'optional', phone: 'hidden' } } });
-    expect(r.success).toBe(false);
+  it('settings must keep email or phone required (or both optional)', () => {
+    const withContact = (email: string, phone: string) =>
+      quoteEstimatorSchema.safeParse({ ...cfg(), form: { ...cfg().form, contact: { ...cfg().form.contact, email, phone } } }).success;
+    expect(withContact('optional', 'hidden')).toBe(false);
+    expect(withContact('hidden', 'hidden')).toBe(false);
+    expect(withContact('optional', 'optional')).toBe(true);
+  });
+
+  it('both email and phone optional: accepts either one, but not neither', () => {
+    const either = cfg((x) => {
+      x.form.contact.email = 'optional';
+      x.form.contact.phone = 'optional';
+    });
+    expect(errorsOf(either, { ...valid, contact: { ...valid.contact, email: '' } })).toEqual({});
+    expect(errorsOf(either, { ...valid, contact: { ...valid.contact, phone: '' } })).toEqual({});
+    const neither = errorsOf(either, { ...valid, contact: { ...valid.contact, email: '', phone: '' } });
+    expect(neither['contact.phone']).toBe('Enter a phone number or an email address');
+    expect(neither['contact.email']).toBe('Enter a phone number or an email address');
+    // a bad value is still reported as bad, not as missing
+    expect(errorsOf(either, { ...valid, contact: { ...valid.contact, email: '', phone: '123' } })['contact.phone']).toMatch(/UK phone/);
   });
 });

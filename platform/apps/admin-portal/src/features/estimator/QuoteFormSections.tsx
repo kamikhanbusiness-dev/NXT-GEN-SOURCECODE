@@ -378,7 +378,7 @@ export function QuoteFormSections({ d, set, errors }: Props) {
       <Section
         id="form-contact"
         title="Quote form: contact details"
-        description="Which details are asked in the last step. First name and agreement are always required."
+        description="Which details are asked in the last step. First name and agreement are always required. Set both email and phone to Optional to let visitors give either one (at least one is still needed)."
       >
         <ul className="grid gap-1.5">
           {(Object.keys(FIELD_LABELS) as (keyof typeof FIELD_LABELS)[]).map((k) => (

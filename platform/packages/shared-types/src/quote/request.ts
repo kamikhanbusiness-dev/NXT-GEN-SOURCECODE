@@ -4,7 +4,7 @@
  * the error messages all follow the admin portal. The website and the API use the same builder.
  */
 import { z } from 'zod';
-import type { QuoteEstimator } from '../content/quote';
+import { contactNeedsEither, type QuoteEstimator } from '../content/quote';
 import { UK_PHONE_RE } from '../content/site';
 import { toMetres } from './estimate';
 
@@ -81,6 +81,9 @@ export function buildQuoteRequestSchema(cfg: QuoteEstimator) {
       if (!f.propertySizes[pt]?.some((s) => s.value === v.size)) ctx.addIssue({ code: 'custom', path: ['size'], message: 'Choose the property size' });
       if (f.contact.callbackTime === 'optional' && v.contact.callbackTime && !f.callbackTimes.some((c) => c.value === v.contact.callbackTime))
         ctx.addIssue({ code: 'custom', path: ['contact', 'callbackTime'], message: 'Choose a time for us to call' });
+      if (contactNeedsEither(f.contact) && !v.contact.email && !v.contact.phone)
+        for (const k of ['phone', 'email'] as const)
+          ctx.addIssue({ code: 'custom', path: ['contact', k], message: 'Enter a phone number or an email address' });
       const unit = v.unit;
       const max = f.maxRoomLengthM;
       v.rooms.forEach((r, i) => {

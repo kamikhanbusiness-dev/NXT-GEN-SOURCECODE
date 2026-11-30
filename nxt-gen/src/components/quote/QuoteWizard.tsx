@@ -16,7 +16,7 @@ import {
 import { useSite } from "@/components/site/SiteProvider";
 import { calculateEstimate, formatRange, fromMetres, toMetres, type LengthUnit } from "@/lib/quote/calc";
 import { Icon, isIconName, type IconName } from "@/components/ui/icon";
-import { splitEmphasis } from "@/lib/nxtgen-api/nxtgen-api";
+import { contactNeedsEither, splitEmphasis } from "@/lib/nxtgen-api/nxtgen-api";
 import { Button } from "@/components/ui/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox as UiCheckbox } from "@/components/ui/checkbox";
@@ -24,7 +24,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox, Field, Spinner, TextArea, TextInput, isEmail, isUkPhone, isUkPostcode } from "@/components/forms/fields";
 import { submitQuoteRequest } from "@/lib/leads";
 import { OptionCards, Segmented, type Option } from "./OptionCards";
-import { RoomCard, parseRoom, type RoomErrors, type RoomState } from "./RoomCard";
+import { ROOM_SIZES, RoomCard, parseRoom, presetDims, type RoomErrors, type RoomSize, type RoomState } from "./RoomCard";
 import { MobilePriceBar, PriceSummary } from "./PriceSummary";
 import { usePricing } from "./PricingProvider";
 
@@ -32,14 +32,16 @@ import { usePricing } from "./PricingProvider";
 const unitTypeIcons: Record<UnitType, IconName> = { wallSplit: "wind", multiSplit: "snowflake", ducted: "home", cassette: "building" };
 const addOnIcons: Record<AddOn, IconName> = { wifi: "sparkles", condensatePump: "wrench", extendedWarranty: "shield", maintenancePlan: "calendar" };
 
-// Hero "quick start" presets (?size=small|medium|large) → first room dimensions in metres.
-const sizePresets: Record<string, [number, number]> = { small: [3.5, 3.2], medium: [5, 4.5], large: [8, 5.5] };
+// Hero "quick start" links (?size=small|medium|large) → size preset for the first room.
+const heroSizes: Record<string, RoomSize> = { small: "small", medium: "medium", large: "xl" };
 
 let roomSeq = 0;
 const newRoom = (patch: Partial<RoomState> = {}): RoomState => ({
   id: `room-${++roomSeq}`,
   name: "",
   type: "bedroom",
+  size: "",
+  measured: false,
   length: "",
   width: "",
   ceilingHeight: "2.4",
@@ -66,11 +68,15 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   };
   const callbackTimes = F.callbackTimes;
   const mode = F.contact;
+  // Admin set email and phone both to "optional": either will do, but we need one.
+  const either = contactNeedsEither(mode);
+  const eitherHint = "We need at least one: phone or email";
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<{ reference: string; title: string; message: string } | null>(null);
   const [step, setStep] = useState(0);
   const [attempted, setAttempted] = useState<boolean[]>([false, false, false, false]);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [extrasOpen, setExtrasOpen] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   // Spam time-trap: when the wizard was first shown (set after mount, so prerendering stays static).
   const startedAt = useRef(0);
@@ -86,8 +92,9 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   const [unit, setUnit] = useState<LengthUnit>("m");
   const [rooms, setRooms] = useState<RoomState[]>(() => {
     // Pre-fill the first room when arriving from the home page quick-start card.
-    const preset = initialSize ? sizePresets[initialSize] : undefined;
-    return [preset ? newRoom({ type: "living", length: String(preset[0]), width: String(preset[1]) }) : newRoom()];
+    const preset = initialSize ? heroSizes[initialSize] : undefined;
+    const fits = preset && ROOM_SIZES[preset].dims[0] <= F.maxRoomLengthM;
+    return [fits ? newRoom({ type: "living", size: preset, ...presetDims(preset, "m") }) : newRoom()];
   });
   const [unitType, setUnitType] = useState<UnitType>("wallSplit");
   const [installType, setInstallType] = useState<InstallType>("new");
@@ -143,12 +150,15 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
       }
     };
     for (const r of rooms) {
-      const e: RoomErrors = {
-        length: range(r.length, [1, F.maxRoomLengthM], "length"),
-        width: range(r.width, [1, F.maxRoomLengthM], "width"),
-        ceilingHeight: range(r.ceilingHeight, [2, 8], "ceiling height", false),
-      };
-      if (e.length || e.width || e.ceilingHeight) roomErrors[r.id] = e;
+      // Size presets only offer dimensions within the limits, so just check one was picked.
+      const e: RoomErrors = r.measured
+        ? {
+            length: range(r.length, [1, F.maxRoomLengthM], "length"),
+            width: range(r.width, [1, F.maxRoomLengthM], "width"),
+            ceilingHeight: range(r.ceilingHeight, [2, 8], "ceiling height", false),
+          }
+        : { size: r.size ? undefined : "Choose a size, or enter exact measurements" };
+      if (e.size || e.length || e.width || e.ceilingHeight) roomErrors[r.id] = e;
     }
 
     const s4: Partial<Record<keyof Contact, string>> = {};
@@ -164,6 +174,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
     check("email", !!contact.email.trim(), isEmail(contact.email), "Enter your email address", "Enter a valid email address, e.g. name@example.com");
     check("phone", !!contact.phone.trim(), isUkPhone(contact.phone), "Enter your phone number", "Enter a UK phone number, e.g. 07123 456789");
     check("postcode", !!contact.postcode.trim(), isUkPostcode(contact.postcode), "Enter your postcode", "Enter a valid UK postcode, e.g. NG1 5FS");
+    if (either && !contact.email.trim() && !contact.phone.trim()) s4.phone = s4.email = "Enter a phone number or an email address";
     if (mode.callbackTime === "required" && !contact.callbackTime) s4.callbackTime = "Choose a time for us to call";
     if (!contact.consent) s4.consent = "Please agree so we can contact you about your quote";
     // Anything the server rejected (it validates against the same settings).
@@ -174,7 +185,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
     }
 
     return { s1, roomErrors, s4, valid: [!Object.keys(s1).length, !Object.keys(roomErrors).length, true, !Object.keys(s4).length] };
-  }, [buildingType, propertySize, rooms, unit, contact, mode, F.maxRoomLengthM, serverErrors]);
+  }, [buildingType, propertySize, rooms, unit, contact, mode, either, F.maxRoomLengthM, serverErrors]);
 
   const shown = <T,>(i: number, v: T) => (attempted[i] ? v : undefined);
 
@@ -203,6 +214,12 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
     setStatus("loading");
     setFailure(null);
     setServerErrors({});
+    // Tell the team which room sizes were picked from presets rather than measured.
+    const estimated = rooms
+      .map((r, i) => (r.measured || !r.size ? null : `${r.name.trim() || `${P.roomTypes[r.type].label} ${i + 1}`} (${ROOM_SIZES[r.size].label.toLowerCase()})`))
+      .filter(Boolean);
+    const userNotes = mode.notes === "hidden" ? "" : contact.notes.trim();
+    const notes = [userNotes, estimated.length ? `Room sizes estimated by the customer, not measured: ${estimated.join(", ")}.` : ""].filter(Boolean).join("\n\n");
     const result = await submitQuoteRequest({
       propertyType,
       building: buildingType,
@@ -220,7 +237,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
         phone: mode.phone === "hidden" ? "" : contact.phone,
         postcode: mode.postcode === "hidden" ? "" : contact.postcode,
         callbackTime: mode.callbackTime === "hidden" ? "" : contact.callbackTime,
-        notes: mode.notes === "hidden" ? "" : contact.notes,
+        notes,
         consent: contact.consent,
       },
       startedAt: startedAt.current,
@@ -289,7 +306,9 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
             <ol className="mt-6 space-y-5">
               {[
                 ["check", "Request received", "Our team has your estimate and room details, so there's nothing more to fill in."],
-                ["phone", "We'll give you a call", contact.callbackTime ? `An engineer will call you ${callbackTimes.find((c) => c.value === contact.callbackTime)?.label.toLowerCase()} on the next working day.` : "An engineer will call you on the next working day."],
+                contact.phone.trim()
+                  ? ["phone", "We'll give you a call", contact.callbackTime ? `An engineer will call you ${callbackTimes.find((c) => c.value === contact.callbackTime)?.label.toLowerCase()} on the next working day.` : "An engineer will call you on the next working day."]
+                  : ["mail", "We'll email you", "An engineer will email you on the next working day to arrange your survey."],
                 ["calendar", "Free site survey", "We'll visit, confirm the details and give you a fixed, no-obligation price."],
               ].map(([icon, title, text], i) => (
                 <li key={title} className="flex gap-4">
@@ -317,6 +336,22 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
       </div>
     );
   }
+
+  /* ── Contact step pieces ──────────────────────────────────────────── */
+  const callbackField = (
+    <OptionCards
+      legend={`When's the best time to call you?${mode.callbackTime === "optional" ? " (optional)" : ""}`}
+      value={contact.callbackTime}
+      onChange={(v) => setC("callbackTime", v)}
+      options={callbackTimes.map((c) => ({ ...c, icon: "clock" as const }))}
+      columns={4}
+      size="sm"
+      error={shown(3, errors.s4.callbackTime)}
+    />
+  );
+  const hasExtras = mode.lastName === "optional" || mode.callbackTime === "optional" || mode.notes !== "hidden";
+  // Never hide a field the visitor needs to fix.
+  const extrasShown = extrasOpen || !!shown(3, errors.s4.lastName || (mode.callbackTime === "optional" ? errors.s4.callbackTime : undefined));
 
   /* ── Wizard ───────────────────────────────────────────────────────── */
   return (
@@ -420,7 +455,7 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
 
                 <p className="flex gap-2 rounded-2xl bg-brand-50 p-4 text-sm text-brand-900">
                   <Icon name="info" className="size-5 shrink-0 text-brand-600" />
-                  Not sure of exact sizes? A rough measurement is fine — we&apos;ll measure properly at the free survey.
+                  No tape measure needed. A rough size is fine, and we&apos;ll measure properly at the free survey.
                 </p>
               </div>
             )}
@@ -521,27 +556,40 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
 
             {step === 3 && (
               <div className="space-y-8">
-                <StepHeading
-                  ref={headingRef}
-                  title={<Emphasis text={F.steps.details.heading} />}
-                  intro={F.steps.details.intro}
-                />
+                {/* Price first: the visitor sees what they've earned before we ask who they are. */}
+                <section aria-labelledby="estimate-reveal" className="mt-2 animate-fade-up overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-navy-900 p-6 text-white sm:p-8">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-200">
+                    <Icon name="checkCircle" className="size-4 text-emerald-300" /> Your estimate is ready
+                  </p>
+                  <h2 id="estimate-reveal" ref={headingRef} tabIndex={-1} className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white tabular-nums outline-none sm:text-4xl">
+                    {estimate.installRange ? formatRange(estimate.installRange) : "Your price is being worked out"}
+                  </h2>
+                  <p className="mt-1 text-sm text-brand-100">
+                    Fully installed, {P.pricesIncludeVat ? "inc." : "plus"} VAT · {estimate.rooms.length} {estimate.rooms.length === 1 ? "room" : "rooms"} · {P.unitTypes[unitType].label}
+                  </p>
+                  {estimate.annualRange && <p className="mt-1 text-sm text-brand-100">+ maintenance plan {formatRange(estimate.annualRange)} per year</p>}
+                  <p className="mt-5 border-t border-white/15 pt-4 text-sm text-brand-100">
+                    This is an indicative range. Leave your details and an engineer will confirm a fixed, no-obligation price after a free survey.
+                  </p>
+                </section>
+
+                <StepHeading as="h3" title={<Emphasis text={F.steps.details.heading} />} intro={F.steps.details.intro} />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="First name" required error={shown(3, errors.s4.firstName)}>
                     {(a) => <TextInput {...a} autoComplete="given-name" value={contact.firstName} invalid={!!shown(3, errors.s4.firstName)} onChange={(e) => setC("firstName", e.target.value)} />}
                   </Field>
-                  {mode.lastName !== "hidden" && (
-                  <Field label="Last name" required={mode.lastName === "required"} error={shown(3, errors.s4.lastName)}>
+                  {mode.lastName === "required" && (
+                  <Field label="Last name" required error={shown(3, errors.s4.lastName)}>
                     {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!shown(3, errors.s4.lastName)} onChange={(e) => setC("lastName", e.target.value)} />}
                   </Field>
                   )}
                   {mode.email !== "hidden" && (
-                  <Field label="Email address" required={mode.email === "required"} error={shown(3, errors.s4.email)}>
+                  <Field label="Email address" required={mode.email === "required"} error={shown(3, errors.s4.email)} hint={either ? eitherHint : undefined}>
                     {(a) => <TextInput {...a} type="email" autoComplete="email" value={contact.email} invalid={!!shown(3, errors.s4.email)} onChange={(e) => setC("email", e.target.value)} />}
                   </Field>
                   )}
                   {mode.phone !== "hidden" && (
-                  <Field label="Phone number" required={mode.phone === "required"} error={shown(3, errors.s4.phone)}>
+                  <Field label="Phone number" required={mode.phone === "required"} error={shown(3, errors.s4.phone)} hint={either ? eitherHint : undefined}>
                     {(a) => <TextInput {...a} type="tel" autoComplete="tel" value={contact.phone} invalid={!!shown(3, errors.s4.phone)} onChange={(e) => setC("phone", e.target.value)} />}
                   </Field>
                   )}
@@ -561,22 +609,37 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
                   )}
                 </div>
 
-                {mode.callbackTime !== "hidden" && (
-                <OptionCards
-                  legend={`When's the best time to call you?${mode.callbackTime === "optional" ? " (optional)" : ""}`}
-                  value={contact.callbackTime}
-                  onChange={(v) => setC("callbackTime", v)}
-                  options={callbackTimes.map((c) => ({ ...c, icon: "clock" as const }))}
-                  columns={4}
-                  size="sm"
-                  error={shown(3, errors.s4.callbackTime)}
-                />
-                )}
+                {mode.callbackTime === "required" && callbackField}
 
-                {mode.notes !== "hidden" && (
-                <Field label="Anything else we should know?" hint="Optional — access, parking, preferred dates…">
-                  {(a) => <TextArea {...a} rows={3} value={contact.notes} onChange={(e) => setC("notes", e.target.value)} />}
-                </Field>
+                {/* Optional extras (set to "optional" in the admin portal) stay out of the way until asked for. */}
+                {hasExtras && (
+                  <div className="rounded-2xl border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setExtrasOpen((o) => !o)}
+                      aria-expanded={extrasShown}
+                      aria-controls="quote-extras"
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                    >
+                      <Icon name="plus" className={`size-4 text-brand-600 transition-transform ${extrasShown ? "rotate-45" : ""}`} />
+                      <span className="flex-1 text-sm font-semibold text-navy-900">
+                        Add more details <span className="font-normal text-slate-500">(optional)</span>
+                      </span>
+                    </button>
+                    <div id="quote-extras" hidden={!extrasShown} className="space-y-6 border-t border-slate-200 p-4">
+                      {mode.lastName === "optional" && (
+                        <Field label="Last name" error={shown(3, errors.s4.lastName)}>
+                          {(a) => <TextInput {...a} autoComplete="family-name" value={contact.lastName} invalid={!!shown(3, errors.s4.lastName)} onChange={(e) => setC("lastName", e.target.value)} />}
+                        </Field>
+                      )}
+                      {mode.callbackTime === "optional" && callbackField}
+                      {mode.notes !== "hidden" && (
+                        <Field label="Anything else we should know?" hint="Access, parking, preferred dates…">
+                          {(a) => <TextArea {...a} rows={3} maxLength={1500} value={contact.notes} onChange={(e) => setC("notes", e.target.value)} />}
+                        </Field>
+                      )}
+                    </div>
+                  </div>
                 )}
 
                 {F.promises.length > 0 && (
@@ -633,7 +696,9 @@ export function QuoteWizard({ initialSize }: { initialSize?: string }) {
                     <Spinner /> Sending…
                   </>
                 ) : step === steps.length - 1 ? (
-                  "Get my estimate"
+                  "Request my free survey"
+                ) : step === steps.length - 2 ? (
+                  "See my price"
                 ) : (
                   `Continue to ${steps[step + 1].title.toLowerCase()}`
                 )}
@@ -663,12 +728,16 @@ function Emphasis({ text }: { text: string }) {
   );
 }
 
-function StepHeading({ title, intro, ref }: { title: ReactNode; intro: string; ref: Ref<HTMLHeadingElement> }) {
+function StepHeading({ title, intro, ref, as: Tag = "h2" }: { title: ReactNode; intro: string; ref?: Ref<HTMLHeadingElement>; as?: "h2" | "h3" }) {
   return (
     <div>
-      <h2 ref={ref} tabIndex={-1} className="mt-2 text-2xl font-bold outline-none sm:text-3xl [&_em]:text-accent-600 [&_em]:not-italic">
+      <Tag
+        ref={ref}
+        tabIndex={ref ? -1 : undefined}
+        className={`font-bold outline-none [&_em]:text-accent-600 [&_em]:not-italic ${Tag === "h2" ? "mt-2 text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
+      >
         {title}
-      </h2>
+      </Tag>
       <p className="mt-2 text-slate-600">{intro}</p>
     </div>
   );

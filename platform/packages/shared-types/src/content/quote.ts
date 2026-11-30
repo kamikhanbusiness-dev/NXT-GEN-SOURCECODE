@@ -46,6 +46,12 @@ export const ADD_ON_UNITS = ['perIndoorUnit', 'perSystem', 'perJob', 'annual'] a
 const optionValue = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase words and hyphens').max(40);
 export const FIELD_MODES = ['required', 'optional', 'hidden'] as const;
 export type FieldMode = (typeof FIELD_MODES)[number];
+
+/**
+ * Email and phone both set to "optional" means the visitor can give either one, but must give
+ * at least one (so the team can always reply). The website and the API both apply this rule.
+ */
+export const contactNeedsEither = (c: { email: FieldMode; phone: FieldMode }) => c.email === 'optional' && c.phone === 'optional';
 /** title = short label in the progress bar; heading = the big question (*words* in red); intro under it. */
 const step = z.object({ title: required(40, 'Step label'), heading: required(120, 'Heading'), intro: trimmed(200, 'Intro') });
 
@@ -140,8 +146,13 @@ export const quoteFormSchema = z
     successMessage: trimmed(300, 'Thank-you message'),
   })
   .superRefine((f, ctx) => {
-    if (f.contact.email !== 'required' && f.contact.phone !== 'required')
-      ctx.addIssue({ code: 'custom', path: ['contact', 'phone'], message: 'Make email or phone required so you can reply' });
+    // Both "optional" means "ask for either, need at least one" (see contactNeedsEither).
+    if (f.contact.email !== 'required' && f.contact.phone !== 'required' && !contactNeedsEither(f.contact))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contact', 'phone'],
+        message: 'Make email or phone required, or set both to optional to ask for either one, so you can reply',
+      });
   });
 export type QuoteForm = z.infer<typeof quoteFormSchema>;
 

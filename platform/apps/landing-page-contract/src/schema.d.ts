@@ -2011,6 +2011,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/v1/quote-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead
+         * @description Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.
+         */
+        post: operations["PublicQuoteRequests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2137,6 +2157,40 @@ export interface paths {
         get: operations["AdminSystem_audit"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest notifications and the unread count for the signed-in admin */
+        get: operations["AdminNotifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/notifications/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark everything up to now as read */
+        post: operations["AdminNotifications_markSeen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2662,6 +2716,8 @@ export interface components {
         QuotationResponse: {
             /** @enum {string} */
             status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
             answers: {
                 [key: string]: unknown;
             };
@@ -2739,6 +2795,8 @@ export interface components {
         QuotationDetailResponse: {
             /** @enum {string} */
             status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
             answers: {
                 [key: string]: unknown;
             };
@@ -3677,8 +3735,11 @@ export interface components {
             phone?: string;
             postcode?: string;
             message?: string;
-            /** @enum {string} */
-            kind: "contact_form" | "callback";
+            /**
+             * @description quote_form = the website's instant quote wizard
+             * @enum {string}
+             */
+            kind: "contact_form" | "callback" | "quote_form";
             service?: string;
             consentMarketing?: boolean;
             attribution?: {
@@ -3687,6 +3748,20 @@ export interface components {
             website?: string;
             startedAt?: number;
             captchaToken?: string;
+        };
+        QuoteEstimateRange: {
+            min: number;
+            max: number;
+            annualMin: number | null;
+            annualMax: number | null;
+        };
+        QuoteRequestReceipt: {
+            /** @description Server-calculated estimate in £ (null when the request was dropped as spam) */
+            estimate: components["schemas"]["QuoteEstimateRange"] | null;
+            /** @description Quotation reference, e.g. Q-2026-000123 */
+            reference: string;
+            title: string;
+            message: string;
         };
         UpdateAdminUserDto: {
             version: number;
@@ -3701,6 +3776,13 @@ export interface components {
             fullName: string;
             /** @enum {string} */
             role: "viewer" | "editor" | "admin" | "super_admin";
+        };
+        AdminNotificationDto: {
+            /** @enum {string} */
+            kind: "callback" | "quote_request" | "enquiry" | "lead" | "quotation" | "booking" | "booking_moved" | "booking_cancelled" | "review";
+        };
+        AdminNotificationsResponse: {
+            items: components["schemas"]["AdminNotificationDto"][];
         };
     };
     responses: never;
@@ -4868,6 +4950,8 @@ export interface operations {
                 dir?: "asc" | "desc";
                 /** @description comma-separated: new,in_review,quoted,accepted,rejected,expired */
                 status?: string;
+                /** @description comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other */
+                channel?: string;
                 serviceId?: string;
                 /** @description admin user id or "unassigned" */
                 assignedTo?: string;
@@ -4905,6 +4989,8 @@ export interface operations {
                 dir?: "asc" | "desc";
                 /** @description comma-separated: new,in_review,quoted,accepted,rejected,expired */
                 status?: string;
+                /** @description comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other */
+                channel?: string;
                 serviceId?: string;
                 /** @description admin user id or "unassigned" */
                 assignedTo?: string;
@@ -9177,6 +9263,38 @@ export interface operations {
             };
         };
     };
+    PublicQuoteRequests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteRequestReceipt"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Health_health: {
         parameters: {
             query?: never;
@@ -9394,6 +9512,58 @@ export interface operations {
             };
             /** @description Requires role ≥ admin */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminNotifications_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNotificationsResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminNotifications_markSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
