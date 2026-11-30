@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   pageDocumentSchema, siteSettingsSchema, menuSchema, type PageDocument, type SiteSettings, type MenuItem,
+  DEFAULT_QUOTE_FORM,
 } from '../../packages/shared-types/src/index';
 import { site } from './source/site';
 import { areas } from './source/areas';
@@ -70,7 +71,7 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
   ],
   topbar: [
     { label: 'Reviews', href: '/#reviews', icon: 'star' },
-    { label: 'Get a quote', href: '/get-a-quote' },
+    { label: 'Get my price', href: '/get-a-quote' },
     { label: 'Contact us', href: '/contact' },
   ],
   footer: [
@@ -89,7 +90,7 @@ const processBlock = () => ({ id: id('process'), type: 'process' as const, hidde
 const ctaBlock = () => ({
   id: id('cta'), type: 'cta' as const, hidden: false, title: 'Ready To Beat The Heat?',
   text: 'Get an instant price online, then book your free, no-obligation survey with our Nottingham team.',
-  ctas: [{ label: 'Get a quote', href: '/get-a-quote', variant: 'primary' as const }, { label: '{phone}', href: '{phoneHref}', variant: 'dark' as const }],
+  ctas: [{ label: 'Get my price', href: '/get-a-quote', variant: 'primary' as const }, { label: '{phone}', href: '{phoneHref}', variant: 'dark' as const }],
 });
 
 // ---------------------------------------------------------------- pages (layouts from app/**/page.tsx)
@@ -103,7 +104,7 @@ const pages: Record<string, PageDocument> = {
         eyebrow: 'Your trusted air conditioning installation & servicing experts for Nottingham',
         title: 'Trusted Air Conditioning Specialists For Nottingham & Nottinghamshire',
         ctas: [
-          { label: 'Get a quote', href: '/get-a-quote', variant: 'primary' },
+          { label: 'Get my price', href: '/get-a-quote', variant: 'primary' },
           { label: 'Air conditioning', href: '/services', variant: 'secondary' },
           { label: 'Servicing & repairs', href: '/services#servicing', variant: 'dark' },
         ],
@@ -314,5 +315,12 @@ const sql: string[] = [
     return `insert into public.posts (slug, title, excerpt, category, status) values (${q(slug)}, ${q(post.title)}, ${q(post.excerpt)}, ${q(post.tag)}, 'draft') on conflict (slug) where deleted_at is null do nothing;`;
   }),
 ];
+// Quote form contact fields: the estimator row itself comes from its migration, so only the contact
+// settings are set here (both email and phone optional = visitor gives either; see contactNeedsEither).
+sql.push(
+  '',
+  '-- quote form: short contact step (first name + phone or email + postcode; the rest optional)',
+  `update public.quote_estimator set data = jsonb_set(data, '{form,contact}', ${q(DEFAULT_QUOTE_FORM.contact)}::jsonb) where id = 1;`,
+);
 writeFileSync(join(ROOT, 'supabase/seed-content.sql'), `${sql.join('\n')}\n`);
 console.log(`wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${testimonials.length} testimonials, ${faqs.length + 3} FAQs, ${areas.length} areas, ${posts.length} draft posts`);

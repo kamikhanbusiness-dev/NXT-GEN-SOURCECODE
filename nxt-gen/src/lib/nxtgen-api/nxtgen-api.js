@@ -1210,7 +1210,8 @@ var DEFAULT_QUOTE_FORM = {
   },
   maxRooms: 12,
   maxRoomLengthM: 60,
-  contact: { lastName: "required", email: "required", phone: "required", postcode: "required", callbackTime: "required", notes: "optional" },
+  // Short contact step: first name, phone or email (both optional = either one), postcode. The rest is optional.
+  contact: { lastName: "optional", email: "optional", phone: "optional", postcode: "required", callbackTime: "optional", notes: "optional" },
   callbackTimes: [
     { value: "morning", label: "Morning", hint: "8am \u2013 12pm" },
     { value: "afternoon", label: "Afternoon", hint: "12pm \u2013 5pm" },

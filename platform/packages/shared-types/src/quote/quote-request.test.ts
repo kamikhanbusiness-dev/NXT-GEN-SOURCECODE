@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quoteEstimatorSchema, type QuoteEstimator } from '../content/quote';
+import { contactNeedsEither, quoteEstimatorSchema, type QuoteEstimator } from '../content/quote';
 import defaults from '../content/__fixtures__/quote-estimator.default.json';
 import { calculateEstimate } from './estimate';
 import { buildEstimateEmailSchema, buildQuoteRequestSchema } from './request';
@@ -74,7 +74,14 @@ describe('quote request validation (built from admin settings)', () => {
     });
     const { lastName: _l, postcode: _p, callbackTime: _c, ...rest } = valid.contact;
     expect(errorsOf(relaxed, { ...valid, contact: rest })).toEqual({});
-    expect(errorsOf(cfg(), { ...valid, contact: rest })['contact.lastName']).toBe('Enter your last name');
+    const strict = cfg((x) => (x.form.contact.lastName = 'required'));
+    expect(errorsOf(strict, { ...valid, contact: rest })['contact.lastName']).toBe('Enter your last name');
+  });
+
+  it('defaults to a short contact step: phone or email, postcode, everything else optional', () => {
+    const c = cfg().form.contact;
+    expect(contactNeedsEither(c)).toBe(true);
+    expect(c).toMatchObject({ postcode: 'required', lastName: 'optional', callbackTime: 'optional' });
   });
 
   it('settings must keep email or phone required (or both optional)', () => {
