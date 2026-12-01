@@ -33,6 +33,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        # The workspace lives in platform/; the action reads packageManager from package.json at the repo root by default.
+        with: { package_json_file: platform/package.json }
       - uses: actions/setup-node@v4
         with: { node-version-file: platform/.nvmrc, cache: pnpm, cache-dependency-path: platform/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
