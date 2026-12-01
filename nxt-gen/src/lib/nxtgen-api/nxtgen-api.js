@@ -916,12 +916,18 @@ z.object({
     if (ids.has(b.id)) ctx.addIssue({ code: "custom", path: ["blocks", i, "id"], message: "Duplicate block id" });
     ids.add(b.id);
     if (b.anchor) {
-      if (anchors.has(b.anchor)) ctx.addIssue({ code: "custom", path: ["blocks", i, "anchor"], message: `Anchor #${b.anchor} is used twice` });
+      if (anchors.has(b.anchor))
+        ctx.addIssue({ code: "custom", path: ["blocks", i, "anchor"], message: `Anchor #${b.anchor} is used twice` });
       anchors.add(b.anchor);
     }
   });
   const heroes = doc.blocks.filter((b) => !b.hidden && (b.type === "hero" || b.type === "page_hero")).length;
-  if (heroes > 1) ctx.addIssue({ code: "custom", path: ["blocks"], message: "A page can show only one hero (it holds the page\u2019s main heading, H1)" });
+  if (heroes > 1)
+    ctx.addIssue({
+      code: "custom",
+      path: ["blocks"],
+      message: "A page can show only one hero (it holds the page\u2019s main heading, H1)"
+    });
 });
 function parsePageForRender(raw) {
   if (!raw || typeof raw !== "object") return { doc: null, skipped: [] };
@@ -931,11 +937,20 @@ function parsePageForRender(raw) {
   (Array.isArray(r.blocks) ? r.blocks : []).forEach((b, index) => {
     const parsed = blockSchema.safeParse(b);
     if (parsed.success) blocks.push(parsed.data);
-    else skipped.push({ index, type: b?.type, issues: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) });
+    else
+      skipped.push({
+        index,
+        type: b?.type,
+        issues: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)
+      });
   });
   const seo = seoSchema.safeParse(r.seo ?? {});
   return {
-    doc: { title: typeof r.title === "string" ? r.title : "", seo: seo.success ? seo.data : { noindex: false }, blocks },
+    doc: {
+      title: typeof r.title === "string" ? r.title : "",
+      seo: seo.success ? seo.data : { noindex: false },
+      blocks
+    },
     skipped
   };
 }
@@ -1001,7 +1016,16 @@ var DEFAULT_SITE_CONTENT = {
   },
   serviceCta: { text: "Get an instant price online, then book your free, no-obligation survey." }
 };
-var PAYMENT_METHODS = ["visa", "mastercard", "amex", "paypal", "applepay", "googlepay", "finance", "banktransfer"];
+var PAYMENT_METHODS = [
+  "visa",
+  "mastercard",
+  "amex",
+  "paypal",
+  "applepay",
+  "googlepay",
+  "finance",
+  "banktransfer"
+];
 var siteContentSchema = z.object({
   quotePage: z.object({
     title: required2(120, "Title"),
@@ -1019,14 +1043,25 @@ var siteContentSchema = z.object({
     promos: z.array(z.object({ title: required2(60, "Title"), cta: required2(30, "Button"), href: linkHref })).max(3, "At most 3 cards")
   }),
   areasMenu: z.object({
-    facts: z.array(z.object({ icon: z.enum(ICON_NAMES), big: required2(8, "Figure"), small: required2(30, "Unit"), text: required2(80, "Text") })).max(3, "At most 3 facts")
+    facts: z.array(
+      z.object({
+        icon: z.enum(ICON_NAMES),
+        big: required2(8, "Figure"),
+        small: required2(30, "Unit"),
+        text: required2(80, "Text")
+      })
+    ).max(3, "At most 3 facts")
   }),
   footer: z.object({
     callTitle: required2(60, "Heading"),
     /** Payment badges under “We accept” (empty hides the section). */
     payments: z.array(z.enum(PAYMENT_METHODS)).max(8),
     /** Button under the payment badges; empty label hides it. */
-    paymentLink: z.object({ enabled: z.boolean().default(true), label: trimmed2(30, "Button"), href: linkHref.or(z.literal("")) }),
+    paymentLink: z.object({
+      enabled: z.boolean().default(true),
+      label: trimmed2(30, "Button"),
+      href: linkHref.or(z.literal(""))
+    }),
     /** Small print at the bottom; {legalName} is replaced from Business details. */
     legalNote: trimmed2(400, "Small print")
   }),
@@ -1106,7 +1141,10 @@ z.object({
   }),
   seo: z.object({
     /** "%s" is replaced by the page title, e.g. "%s | NXTGEN Air Conditioning". */
-    titleTemplate: required2(80, "Title template").refine((v) => v.includes("%s"), "Must contain %s where the page title goes"),
+    titleTemplate: required2(80, "Title template").refine(
+      (v) => v.includes("%s"),
+      "Must contain %s where the page title goes"
+    ),
     defaultDescription: required2(170, "Default description"),
     defaultOgImage: optionalUrl("Default social image"),
     googleSiteVerification: trimmed2(100, "Google verification code"),
@@ -1136,15 +1174,26 @@ z.object({
   title: required2(160, "Title"),
   slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Lowercase words separated by hyphens").max(100),
   excerpt: trimmed2(300, "Excerpt"),
-  body: richText(1e5).refine((v) => v.replace(/<[^>]*>/g, "").trim().length >= 50, "Write at least a short paragraph (50+ characters)"),
+  body: richText(1e5).refine(
+    (v) => v.replace(/<[^>]*>/g, "").trim().length >= 50,
+    "Write at least a short paragraph (50+ characters)"
+  ),
   coverUrl: optionalUrl("Cover image"),
   coverAlt: trimmed2(160, "Cover alt text"),
   category: trimmed2(60, "Category"),
   tags: z.array(required2(30, "Tag")).max(10),
   authorName: trimmed2(80, "Author"),
   seo: seoSchema.default({ noindex: false })
-}).refine((p) => !p.coverUrl || p.coverAlt.length > 0, { path: ["coverAlt"], message: "Describe the cover image (alt text) for accessibility and SEO" });
-var readingMinutes = (html) => Math.max(1, Math.round(html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length / 200));
+}).refine((p) => !p.coverUrl || p.coverAlt.length > 0, {
+  path: ["coverAlt"],
+  message: "Describe the cover image (alt text) for accessibility and SEO"
+});
+var readingMinutes = (html) => Math.max(
+  1,
+  Math.round(
+    html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length / 200
+  )
+);
 var trimmed3 = (max, label = "This field") => z.string().trim().max(max, `${label} must be ${max} characters or fewer`);
 var required3 = (max, label = "This field") => trimmed3(max, label).min(1, `${label} is required`);
 var pounds = z.number({ error: "Enter an amount" }).min(0, "Cannot be negative").max(1e5, "Too large");
@@ -1168,13 +1217,33 @@ var ADD_ON_UNITS = ["perIndoorUnit", "perSystem", "perJob", "annual"];
 var optionValue = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase words and hyphens").max(40);
 var FIELD_MODES = ["required", "optional", "hidden"];
 var contactNeedsEither = (c) => c.email === "optional" && c.phone === "optional";
-var step = z.object({ title: required3(40, "Step label"), heading: required3(120, "Heading"), intro: trimmed3(200, "Intro") });
+var step = z.object({
+  title: required3(40, "Step label"),
+  heading: required3(120, "Heading"),
+  intro: trimmed3(200, "Intro")
+});
 var DEFAULT_QUOTE_FORM = {
   steps: {
-    property: { title: "Property", heading: "Tell us about your *property*", intro: "This helps us recommend the right type of system." },
-    rooms: { title: "Rooms", heading: "Which *rooms* need air conditioning?", intro: "Add each room and its size \u2014 we\u2019ll work out the cooling power needed as you type." },
-    options: { title: "Options", heading: "Choose your *system & options*", intro: "Not sure? Leave the defaults \u2014 they suit most homes." },
-    details: { title: "Your details", heading: "Where should we send your *estimate*?", intro: "We\u2019ll email you a copy and call to arrange your free, no-obligation survey." }
+    property: {
+      title: "Property",
+      heading: "Tell us about your *property*",
+      intro: "This helps us recommend the right type of system."
+    },
+    rooms: {
+      title: "Rooms",
+      heading: "Which *rooms* need air conditioning?",
+      intro: "Add each room and its size \u2014 we\u2019ll work out the cooling power needed as you type."
+    },
+    options: {
+      title: "Options",
+      heading: "Choose your *system & options*",
+      intro: "Not sure? Leave the defaults \u2014 they suit most homes."
+    },
+    details: {
+      title: "Your details",
+      heading: "Where should we send your *estimate*?",
+      intro: "We\u2019ll email you a copy and call to arrange your free, no-obligation survey."
+    }
   },
   buildingTypes: {
     domestic: [
@@ -1211,7 +1280,14 @@ var DEFAULT_QUOTE_FORM = {
   maxRooms: 12,
   maxRoomLengthM: 60,
   // Short contact step: first name, phone or email (both optional = either one), postcode. The rest is optional.
-  contact: { lastName: "optional", email: "optional", phone: "optional", postcode: "required", callbackTime: "optional", notes: "optional" },
+  contact: {
+    lastName: "optional",
+    email: "optional",
+    phone: "optional",
+    postcode: "required",
+    callbackTime: "optional",
+    notes: "optional"
+  },
   callbackTimes: [
     { value: "morning", label: "Morning", hint: "8am \u2013 12pm" },
     { value: "afternoon", label: "Afternoon", hint: "12pm \u2013 5pm" },
@@ -1223,7 +1299,11 @@ var DEFAULT_QUOTE_FORM = {
   successTitle: "Thanks, your quote request is in",
   successMessage: "One of our engineers will call you to confirm the details and arrange a free survey."
 };
-var choice = z.object({ value: optionValue, label: required3(60, "Option"), icon: z.enum(ICON_NAMES).default("home") });
+var choice = z.object({
+  value: optionValue,
+  label: required3(60, "Option"),
+  icon: z.enum(ICON_NAMES).default("home")
+});
 var sizeChoice = z.object({ value: optionValue, label: required3(60, "Option") });
 var unique = (a) => new Set(a.map((x) => x.value)).size === a.length;
 var quoteFormSchema = z.object({
@@ -1261,7 +1341,10 @@ var quoteFormSchema = z.object({
     });
 });
 var ROUTING_MODES = ["unassigned", "person", "round_robin"];
-var quoteRoutingSchema = z.object({ mode: z.enum(ROUTING_MODES), personId: z.string().uuid().nullable().default(null) }).refine((r) => r.mode !== "person" || !!r.personId, { path: ["personId"], message: "Choose who receives new requests" });
+var quoteRoutingSchema = z.object({ mode: z.enum(ROUTING_MODES), personId: z.string().uuid().nullable().default(null) }).refine((r) => r.mode !== "person" || !!r.personId, {
+  path: ["personId"],
+  message: "Choose who receives new requests"
+});
 var quoteEstimatorSchema = z.object({
   currency: z.literal("GBP"),
   pricesIncludeVat: z.boolean(),
@@ -1279,9 +1362,18 @@ var quoteEstimatorSchema = z.object({
   }),
   roomTypes: z.object(
     Object.fromEntries(
-      ["bedroom", "living", "office", "kitchen", "loft", "conservatory", "gardenRoom", "openPlan", "commercial", "serverRoom"].map(
-        (k) => [k, z.object({ ...labelled, loadMultiplier: multiplier(3) })]
-      )
+      [
+        "bedroom",
+        "living",
+        "office",
+        "kitchen",
+        "loft",
+        "conservatory",
+        "gardenRoom",
+        "openPlan",
+        "commercial",
+        "serverRoom"
+      ].map((k) => [k, z.object({ ...labelled, loadMultiplier: multiplier(3) })])
     )
   ),
   unitTypes: z.object({ wallSplit: unitType, multiSplit: unitType, ducted: unitType, cassette: unitType }),
@@ -1289,7 +1381,13 @@ var quoteEstimatorSchema = z.object({
     new: z.object({ ...hinted, perSystem: priceRangeSchema, multiplier: multiplier(2) }),
     replacement: z.object({ ...hinted, perSystem: priceRangeSchema, multiplier: multiplier(2) })
   }),
-  pipework: z.object({ upTo5: perSystem, "6to15": perSystem, "16to25": perSystem, over25: perSystem, unsure: perSystem }),
+  pipework: z.object({
+    upTo5: perSystem,
+    "6to15": perSystem,
+    "16to25": perSystem,
+    over25: perSystem,
+    unsure: perSystem
+  }),
   outdoorMounting: z.object({ wallLow: perSystem, wallHigh: perSystem, ground: perSystem, roof: perSystem }),
   floorLevel: z.object({ ground: perJob, first: perJob, second: perJob, fourth: perJob }),
   electrics: z.object({ existing: perSystem, newCircuit: perSystem, unsure: perSystem }),
@@ -1367,7 +1465,18 @@ function calculateEstimate(P, input) {
   const totalKw = round1(rooms.reduce((n, r) => n + r.loadKw, 0));
   const totalBtu = rooms.reduce((n, r) => n + r.loadBtu, 0);
   const notes = [];
-  if (!indoorUnitCount) return { rooms, indoorUnitCount, systemCount, totalKw, totalBtu, lines: [], installRange: null, annualRange: null, notes };
+  if (!indoorUnitCount)
+    return {
+      rooms,
+      indoorUnitCount,
+      systemCount,
+      totalKw,
+      totalBtu,
+      lines: [],
+      installRange: null,
+      annualRange: null,
+      notes
+    };
   const lines = [];
   const push = (label, range) => {
     if (range[1] > 0) lines.push({ label, range });
@@ -1380,10 +1489,19 @@ function calculateEstimate(P, input) {
   );
   const perSystem2 = (label, r) => push(systemCount > 1 ? `${label} (\xD7${systemCount})` : label, scale(r, systemCount));
   perSystem2("Removal of old system", P.installType[input.installType ?? "new"].perSystem);
-  perSystem2(`Extra pipework (${P.pipework[input.pipework ?? "upTo5"].label})`, P.pipework[input.pipework ?? "upTo5"].perSystem);
-  perSystem2(`Outdoor mounting (${P.outdoorMounting[input.outdoorMounting ?? "wallLow"].label})`, P.outdoorMounting[input.outdoorMounting ?? "wallLow"].perSystem);
+  perSystem2(
+    `Extra pipework (${P.pipework[input.pipework ?? "upTo5"].label})`,
+    P.pipework[input.pipework ?? "upTo5"].perSystem
+  );
+  perSystem2(
+    `Outdoor mounting (${P.outdoorMounting[input.outdoorMounting ?? "wallLow"].label})`,
+    P.outdoorMounting[input.outdoorMounting ?? "wallLow"].perSystem
+  );
   perSystem2("Electrical supply", P.electrics[input.electrics ?? "existing"].perSystem);
-  push(`Access (${P.floorLevel[input.floorLevel ?? "ground"].label})`, P.floorLevel[input.floorLevel ?? "ground"].perJob);
+  push(
+    `Access (${P.floorLevel[input.floorLevel ?? "ground"].label})`,
+    P.floorLevel[input.floorLevel ?? "ground"].perJob
+  );
   let annualRange = null;
   for (const key of input.addOns ?? []) {
     const a = P.addOns[key];
@@ -1394,10 +1512,16 @@ function calculateEstimate(P, input) {
     else push(a.label, a.price);
   }
   const total = lines.reduce((sum, l) => add(sum, l.range), ZERO);
-  const roundRange = (r) => [Math.floor(r[0] / P.roundTo) * P.roundTo, Math.ceil(r[1] / P.roundTo) * P.roundTo];
-  if (rooms.some((r) => r.indoorUnits.length > 1)) notes.push("Larger rooms have been split across more than one indoor unit.");
-  if (input.electrics === "unsure" || input.pipework === "unsure") notes.push("\u201CNot sure\u201D answers widen the range until our surveyor confirms.");
-  if (rooms.some((r) => r.loadKw > 10)) notes.push("Very large spaces usually suit ducted or cassette systems \u2014 we\u2019ll advise at survey.");
+  const roundRange = (r) => [
+    Math.floor(r[0] / P.roundTo) * P.roundTo,
+    Math.ceil(r[1] / P.roundTo) * P.roundTo
+  ];
+  if (rooms.some((r) => r.indoorUnits.length > 1))
+    notes.push("Larger rooms have been split across more than one indoor unit.");
+  if (input.electrics === "unsure" || input.pipework === "unsure")
+    notes.push("\u201CNot sure\u201D answers widen the range until our surveyor confirms.");
+  if (rooms.some((r) => r.loadKw > 10))
+    notes.push("Very large spaces usually suit ducted or cassette systems \u2014 we\u2019ll advise at survey.");
   let installRange = roundRange(total);
   const floor = P.minimumInstallPrice;
   if (floor > 0 && installRange[0] < floor) {
@@ -1457,18 +1581,22 @@ function quoteParts(cfg) {
   };
   const refineQuote = (v, ctx) => {
     const pt = v.propertyType;
-    if (!f.buildingTypes[pt]?.some((b) => b.value === v.building)) ctx.addIssue({ code: "custom", path: ["building"], message: "Choose the type of property" });
-    if (!f.propertySizes[pt]?.some((s) => s.value === v.size)) ctx.addIssue({ code: "custom", path: ["size"], message: "Choose the property size" });
+    if (!f.buildingTypes[pt]?.some((b) => b.value === v.building))
+      ctx.addIssue({ code: "custom", path: ["building"], message: "Choose the type of property" });
+    if (!f.propertySizes[pt]?.some((s) => s.value === v.size))
+      ctx.addIssue({ code: "custom", path: ["size"], message: "Choose the property size" });
     const unit = v.unit;
     const max = f.maxRoomLengthM;
     v.rooms.forEach((r, i) => {
       for (const k of ["length", "width"]) {
         const m = toMetres(r[k], unit);
-        if (m < 1 || m > max) ctx.addIssue({ code: "custom", path: ["rooms", i, k], message: `Must be between 1 and ${max} m` });
+        if (m < 1 || m > max)
+          ctx.addIssue({ code: "custom", path: ["rooms", i, k], message: `Must be between 1 and ${max} m` });
       }
       if (r.ceilingHeight !== void 0) {
         const h = toMetres(r.ceilingHeight, unit);
-        if (h < 2 || h > 8) ctx.addIssue({ code: "custom", path: ["rooms", i, "ceilingHeight"], message: "Must be between 2 and 8 m" });
+        if (h < 2 || h > 8)
+          ctx.addIssue({ code: "custom", path: ["rooms", i, "ceilingHeight"], message: "Must be between 2 and 8 m" });
       }
     });
   };
@@ -1485,10 +1613,22 @@ function buildQuoteRequestSchema(cfg) {
     contact: z.object({
       firstName,
       lastName: text(60, f.contact.lastName, "Enter your last name"),
-      email: text(160, f.contact.email, "Enter your email address").refine((v) => !v || z.email().safeParse(v).success, "Enter a valid email address, e.g. name@example.com"),
-      phone: text(20, f.contact.phone, "Enter your phone number").refine((v) => !v || UK_PHONE_RE.test(v), "Enter a UK phone number, e.g. 07123 456789"),
-      postcode: text(10, f.contact.postcode, "Enter your postcode").refine((v) => !v || UK_POSTCODE_RE2.test(v), "Enter a valid UK postcode, e.g. NG1 5FS"),
-      callbackTime: f.contact.callbackTime === "required" ? oneOf(f.callbackTimes.map((c) => c.value), "Choose a time for us to call") : z.string().optional().default(""),
+      email: text(160, f.contact.email, "Enter your email address").refine(
+        (v) => !v || z.email().safeParse(v).success,
+        "Enter a valid email address, e.g. name@example.com"
+      ),
+      phone: text(20, f.contact.phone, "Enter your phone number").refine(
+        (v) => !v || UK_PHONE_RE.test(v),
+        "Enter a UK phone number, e.g. 07123 456789"
+      ),
+      postcode: text(10, f.contact.postcode, "Enter your postcode").refine(
+        (v) => !v || UK_POSTCODE_RE2.test(v),
+        "Enter a valid UK postcode, e.g. NG1 5FS"
+      ),
+      callbackTime: f.contact.callbackTime === "required" ? oneOf(
+        f.callbackTimes.map((c) => c.value),
+        "Choose a time for us to call"
+      ) : z.string().optional().default(""),
       notes: z.string().trim().max(2e3, "At most 2,000 characters").optional().default(""),
       consent
     })

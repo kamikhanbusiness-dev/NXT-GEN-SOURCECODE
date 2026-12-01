@@ -14,6 +14,7 @@ interface ApiErrorBody {
 interface ApiErrorEnvelope {
     error: ApiErrorBody;
 }
+
 declare function formatMoney(minor: number, currency?: string, locale?: string): string;
 
 /**
@@ -286,17 +287,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         detail: z.ZodString;
         icon: z.ZodEnum<{
             phone: "phone";
-            shield: "shield";
-            mapPin: "mapPin";
-            clock: "clock";
-            check: "check";
             mail: "mail";
+            check: "check";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
+            shield: "shield";
             star: "star";
+            clock: "clock";
+            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -329,17 +330,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         icon: z.ZodEnum<{
             phone: "phone";
-            shield: "shield";
-            mapPin: "mapPin";
-            clock: "clock";
-            check: "check";
             mail: "mail";
+            check: "check";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
+            shield: "shield";
             star: "star";
+            clock: "clock";
+            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -375,17 +376,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         icon: z.ZodEnum<{
             phone: "phone";
-            shield: "shield";
-            mapPin: "mapPin";
-            clock: "clock";
-            check: "check";
             mail: "mail";
+            check: "check";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
+            shield: "shield";
             star: "star";
+            clock: "clock";
+            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -664,17 +665,17 @@ declare const pageDocumentSchema: z.ZodObject<{
             detail: z.ZodString;
             icon: z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -707,17 +708,17 @@ declare const pageDocumentSchema: z.ZodObject<{
         items: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -753,17 +754,17 @@ declare const pageDocumentSchema: z.ZodObject<{
         items: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -926,6 +927,9 @@ declare function splitEmphasis(text: string): {
     em: boolean;
 }[];
 declare const stripEmphasis: (text: string) => string;
+
+/** Site-wide settings, navigation menus and blog posts (WordPress: Settings, Menus, Posts). */
+
 /** Turns "0115 000 0000" into "tel:+441150000000" for click-to-call links. */
 declare function phoneHref(phone: string): string;
 /**
@@ -1011,17 +1015,17 @@ declare const siteContentSchema: z.ZodObject<{
         highlights: z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1062,17 +1066,17 @@ declare const siteContentSchema: z.ZodObject<{
         facts: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1216,17 +1220,17 @@ declare const siteSettingsSchema: z.ZodObject<{
             highlights: z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 icon: z.ZodEnum<{
                     phone: "phone";
-                    shield: "shield";
-                    mapPin: "mapPin";
-                    clock: "clock";
-                    check: "check";
                     mail: "mail";
+                    check: "check";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
+                    shield: "shield";
                     star: "star";
+                    clock: "clock";
+                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1267,17 +1271,17 @@ declare const siteSettingsSchema: z.ZodObject<{
             facts: z.ZodArray<z.ZodObject<{
                 icon: z.ZodEnum<{
                     phone: "phone";
-                    shield: "shield";
-                    mapPin: "mapPin";
-                    clock: "clock";
-                    check: "check";
                     mail: "mail";
+                    check: "check";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
+                    shield: "shield";
                     star: "star";
+                    clock: "clock";
+                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1408,17 +1412,17 @@ declare const quoteFormSchema: z.ZodObject<{
             label: z.ZodString;
             icon: z.ZodDefault<z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1447,17 +1451,17 @@ declare const quoteFormSchema: z.ZodObject<{
             label: z.ZodString;
             icon: z.ZodDefault<z.ZodEnum<{
                 phone: "phone";
-                shield: "shield";
-                mapPin: "mapPin";
-                clock: "clock";
-                check: "check";
                 mail: "mail";
+                check: "check";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
+                shield: "shield";
                 star: "star";
+                clock: "clock";
+                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1826,17 +1830,17 @@ declare const quoteEstimatorSchema: z.ZodObject<{
                 label: z.ZodString;
                 icon: z.ZodDefault<z.ZodEnum<{
                     phone: "phone";
-                    shield: "shield";
-                    mapPin: "mapPin";
-                    clock: "clock";
-                    check: "check";
                     mail: "mail";
+                    check: "check";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
+                    shield: "shield";
                     star: "star";
+                    clock: "clock";
+                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1865,17 +1869,17 @@ declare const quoteEstimatorSchema: z.ZodObject<{
                 label: z.ZodString;
                 icon: z.ZodDefault<z.ZodEnum<{
                     phone: "phone";
-                    shield: "shield";
-                    mapPin: "mapPin";
-                    clock: "clock";
-                    check: "check";
                     mail: "mail";
+                    check: "check";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
+                    shield: "shield";
                     star: "star";
+                    clock: "clock";
+                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -12590,12 +12594,12 @@ declare function createLandingClient(opts: LandingClientOptions): {
                 domestic: {
                     value: string;
                     label: string;
-                    icon: "phone" | "quote" | "shield" | "mapPin" | "clock" | "check" | "mail" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "star" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
+                    icon: "phone" | "quote" | "mail" | "check" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "shield" | "star" | "clock" | "mapPin" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
                 }[];
                 commercial: {
                     value: string;
                     label: string;
-                    icon: "phone" | "quote" | "shield" | "mapPin" | "clock" | "check" | "mail" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "star" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
+                    icon: "phone" | "quote" | "mail" | "check" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "shield" | "star" | "clock" | "mapPin" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
                 }[];
             };
             propertySizes: {
