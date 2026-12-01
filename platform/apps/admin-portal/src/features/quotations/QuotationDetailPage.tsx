@@ -376,7 +376,11 @@ export function QuotationDetailPage() {
                   </div>
                 )}
                 {d.nextStatuses.length === 0 && (
-                  <p className="text-sm text-muted-foreground">This quotation is closed.</p>
+                  <p className="text-sm text-muted-foreground">
+                    {d.status === 'accepted'
+                      ? 'The customer accepted. The job is managed in the Job card.'
+                      : 'This quotation is closed.'}
+                  </p>
                 )}
                 <div className="flex flex-wrap gap-2">
                   {d.nextStatuses.map((s) => (
