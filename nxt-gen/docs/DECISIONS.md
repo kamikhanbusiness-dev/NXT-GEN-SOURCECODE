@@ -116,3 +116,9 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 ## D-015 Minimum-price mechanism (values pending Q-01)
 - **Date:** 2026-11-26 · **Status:** proposed · **Covers:** R-02
 - **Recommendation:** add `minimumInstallPrice` to the pricing config (estimate range floored to it) and keep per-service `from` prices in data. Ship the mechanism in M1 with **current values unchanged** until Q-01 is answered. Don't guess which services the £1,600 applies to.
+
+## D-016 Full admin platform (supersedes D-002 and D-004 for the platform)
+- **Date:** 2026-11-27 · **Status:** accepted (developer direction: "dev mode, build the best system", agreed-scope cost is not a constraint)
+- **What:** a separate monorepo at `platform/`: NestJS API (Clean Architecture) + Supabase Postgres/Auth + Vite admin portal + typed OpenAPI client. It covers all 12 modules (incl. bookings, leads and the form designer, which the 2026-10-15 quote did not cover).
+- **Details:** `platform/docs/adr/ADR-001-platform-architecture.md`, `platform/docs/ARCHITECTURE.md`, `platform/docs/BUSINESS-RULES.md`.
+- **Impact on nxt-gen:** none yet. The site still uses static content. Next step: switch `nxt-gen` to `@nxtgen/landing-page-contract` (see `platform/README.md`). Client-facing scope/pricing is unchanged until the developer decides otherwise. Flag it to the client-liaison before presenting any of these extra features to the client.

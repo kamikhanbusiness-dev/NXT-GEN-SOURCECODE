@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -103,7 +103,6 @@ export const isUkPhone = (v: string) => /^(?:\+44\s?|0)(?:\d\s?){9,10}$/.test(v.
 export const isUkPostcode = (v: string) => /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(v.trim());
 
 /** Prototype only: pretend to submit so loading/success states can be demoed. */
-export const simulateSubmit = () => new Promise<void>((r) => setTimeout(r, 1200));
 
 export function Spinner() {
   return <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />;

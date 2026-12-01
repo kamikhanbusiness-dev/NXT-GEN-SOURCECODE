@@ -1,0 +1,37 @@
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+
+export function FieldError({ message, id }: { message?: string; id?: string }) {
+  return message ? (
+    <p id={id} role="alert" className="text-xs text-destructive">
+      {message}
+    </p>
+  ) : null;
+}
+
+export function FormRow({
+  label,
+  htmlFor,
+  error,
+  hint,
+  children,
+  className,
+}: {
+  label: string;
+  htmlFor: string;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('grid content-start gap-1.5', className)}>
+      <label htmlFor={htmlFor} className="text-[13px] font-medium">
+        {label}
+      </label>
+      {children}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      <FieldError id={`${htmlFor}-error`} message={error} />
+    </div>
+  );
+}

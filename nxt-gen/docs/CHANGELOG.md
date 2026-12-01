@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-30 (Mon): CMS sync, admin portal rebuild, illustration library
+
+- **Sync fixes.** Quote estimator prices moved from `src/config/pricing.ts` to the database (migration `0008_quote_estimator`, admin screen, public `GET /public/v1/quote-estimator`); the page validates them and falls back to the file. The API now calls `/api/revalidate` on boot as well as on every content change. `staleTimes.static` lowered to 30 s so open tabs pick up edits on in-site navigation.
+- **No more hardcoded marketing copy.** Quote page hero, ticker, header drop-down cards and facts, footer heading, payment badges, payment button, small print, chat line and the service-page CTA now come from Site settings → Website copy (`content` group with defaults, so older settings stay valid). "inc. VAT" follows the estimator's VAT setting.
+- **Bug fixes.** Statistics showed “0+” in the server HTML and until scrolled to (CountUp now renders the final figure first). On mobile the chat button covered the copyright line.
+- **Illustration library.** New `illustration` picture type, `public/illustrations/` + `npm run illustrations` (sanitise, recolour, manifest). See README → Illustrations.
+- Verified end to end against the local API: a DB edit reaches the page in 0.3–10 s for pages, services, quote pricing and site copy. Lint, `tsc`, `next build` pass.
+
 ## 2026-11-26 (Thu): Real domain nxtgenairconltd.com
 
 - New `site.domain = "nxtgenairconltd.com"`. `site.url` now falls back to `https://nxtgenairconltd.com` instead of localhost, so canonical, Open Graph and JSON-LD URLs are right even without `NEXT_PUBLIC_SITE_URL`.

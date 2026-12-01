@@ -1,0 +1,9 @@
+dist
+standalone
+coverage
+node_modules
+pnpm-lock.yaml
+apps/landing-page-contract/openapi.json
+apps/landing-page-contract/src/schema.d.ts
+apps/backend/src/infrastructure/persistence/database/db.types.ts
+supabase/**/*.sql

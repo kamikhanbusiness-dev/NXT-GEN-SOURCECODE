@@ -1,0 +1,15 @@
+{
+  // Declarations come from tsc, not tsup: tsup's d.ts bundler printed union members in a different
+  // order from run to run, so the vendored client in nxt-gen never matched CI's build.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "sourceMap": false,
+    "declarationMap": false,
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/__fixtures__"]
+}

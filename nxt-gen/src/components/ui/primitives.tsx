@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconName } from "./icon";
 import { Button as UiButton } from "./button";
 
 export function Container({ className = "", children }: { className?: string; children: ReactNode }) {

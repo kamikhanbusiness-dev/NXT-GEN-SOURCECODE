@@ -1,0 +1,36 @@
+{
+  "name": "nxtgen-platform",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dev:backend": "pnpm --filter @nxtgen/backend dev",
+    "dev:admin": "pnpm --filter @nxtgen/admin-portal dev",
+    "db:up": "docker compose up -d db auth",
+    "db:migrate": "pnpm --filter @nxtgen/backend db:migrate",
+    "contract:generate": "pnpm --filter @nxtgen/landing-page-contract generate",
+    "contract:sync": "pnpm --filter @nxtgen/landing-page-contract build && node scripts/sync-contract.mjs",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "content:snapshot": "node scripts/snapshot-site-content.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

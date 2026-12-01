@@ -1,0 +1,91 @@
+# NXTGEN platform CI: lint/typecheck → unit tests → DB migrations + e2e → contract drift → build → deploy.
+name: platform-ci
+
+on:
+  pull_request:
+    paths: ['platform/**', 'nxt-gen/src/lib/nxtgen-api/**', '.github/workflows/platform-ci.yml']
+  push:
+    branches: [main]
+    paths: ['platform/**', '.github/workflows/platform-ci.yml']
+
+concurrency:
+  group: platform-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: platform
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      MIGRATION_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      DATABASE_URL: postgres://nxtgen_api:nxtgen_api_local@localhost:5432/postgres
+      SUPABASE_JWT_SECRET: ci-only-jwt-secret-with-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        # The workspace lives in platform/; the action reads packageManager from package.json at the repo root by default.
+        with: { package_json_file: platform/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: platform/.nvmrc, cache: pnpm, cache-dependency-path: platform/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - name: Build shared packages
+        run: pnpm --filter @nxtgen/shared-types build && pnpm --filter @nxtgen/landing-page-contract build
+      - name: Format check
+        run: pnpm format:check
+      - name: Lint (0 warnings)
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Unit tests
+        run: pnpm --filter @nxtgen/shared-types test && pnpm --filter @nxtgen/backend test && pnpm --filter @nxtgen/admin-portal test
+      - name: Database migrations (Supabase shim) + seed
+        run: |
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/postgres/00-supabase-shim.sql
+          pnpm --filter @nxtgen/backend db:migrate --seed
+      - name: E2E (built API against real Postgres, RLS enforced)
+        run: pnpm --filter @nxtgen/backend test:e2e
+      - name: OpenAPI contract drift check
+        run: |
+          pnpm contract:generate
+          git diff --exit-code -- apps/landing-page-contract/openapi.json apps/landing-page-contract/src/schema.d.ts \
+            || (echo "::error::OpenAPI contract changed. Run 'pnpm contract:generate' and commit." && exit 1)
+      - name: Vendored client in nxt-gen is current
+        run: pnpm --filter @nxtgen/landing-page-contract build && node scripts/sync-contract.mjs --check
+      - name: Build admin portal
+        run: pnpm --filter @nxtgen/admin-portal build
+        env: { VITE_API_URL: https://api.example.com, VITE_SUPABASE_URL: https://example.supabase.co, VITE_SUPABASE_ANON_KEY: ci }
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+  deploy:
+    # Outline: wire to your hosts. Migrations run BEFORE the new API version starts (expand → migrate → contract).
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - name: Apply database migrations
+        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
+        working-directory: platform
+      - name: Build & push API image
+        run: |
+          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker build -f apps/backend/Dockerfile -t ghcr.io/${{ github.repository }}/nxtgen-api:${{ github.sha }} .
+          docker push ghcr.io/${{ github.repository }}/nxtgen-api:${{ github.sha }}
+        working-directory: platform
+      - name: Roll out API (zero-downtime; /ready gates traffic)
+        run: echo "Deploy ghcr.io/…/nxtgen-api:${{ github.sha }} to Fly.io / Render / ECS here"
+      - name: Deploy admin portal (static)
+        run: echo "Upload apps/admin-portal/dist to Vercel / Netlify / Cloudflare Pages here"

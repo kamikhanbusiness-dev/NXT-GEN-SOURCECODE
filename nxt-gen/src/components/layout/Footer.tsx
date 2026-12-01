@@ -1,22 +1,35 @@
+import type { SiteView } from "@/lib/cms/site-view";
 import Link from "next/link";
-import { site } from "@/config/site";
-import { services } from "@/content";
-import { Icon } from "@/components/ui/Icon";
+import { getSite } from "@/lib/cms/queries";
+import { Icon, isIconName } from "@/components/ui/icon";
 import { Container } from "@/components/ui/primitives";
 import { CoverageMap } from "@/components/illustrations/CoverageMap";
 
-const info = [
-  { label: "Terms & Conditions", href: "/contact" },
-  { label: "Privacy Policy", href: "/contact" },
-  { label: "Cookie Policy", href: "/contact" },
-  { label: "Price Promise", href: "/get-a-quote" },
-  { label: "Areas Covered", href: "/areas" },
-];
+type PaymentMethod = SiteView["content"]["footer"]["payments"][number];
 
-export function Footer() {
+/** Payment badges (Site settings → Website copy → Footer). */
+const PAYMENT_BADGES: Record<PaymentMethod, { label: string; cls: string }> = {
+  visa: { label: "VISA", cls: "bg-[#1a1f71] text-white italic" },
+  mastercard: { label: "Mastercard", cls: "bg-white text-[#eb001b]" },
+  amex: { label: "AMEX", cls: "bg-[#2e77bc] text-white" },
+  paypal: { label: "PayPal", cls: "bg-white text-[#003087] italic" },
+  applepay: { label: "Apple Pay", cls: "bg-black text-white" },
+  googlepay: { label: "Google Pay", cls: "bg-white text-[#3c4043]" },
+  finance: { label: "Finance", cls: "bg-brand-400 text-white" },
+  banktransfer: { label: "Bank transfer", cls: "bg-white/10 text-white ring-1 ring-white/30" },
+};
+
+const socialLabels: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", google: "Google", linkedin: "LinkedIn", x: "X", youtube: "YouTube", tiktok: "TikTok" };
+
+/** Footer from Site settings (contact, address, hours, social) and the footer menu. */
+export async function Footer() {
+  const site = await getSite();
   const { address } = site;
+  const copy = site.content.footer;
+  const info = site.menus.footer ?? [];
+  const social = Object.entries(site.social ?? {}).filter(([, href]) => !!href) as [string, string][];
   return (
-    <footer className="relative overflow-hidden bg-navy-950 pb-14 text-white sm:pb-0">
+    <footer className="relative overflow-hidden bg-navy-950 pb-20 text-white sm:pb-0">
       {/* Red & blue swooshes behind the map card */}
       <div className="absolute -top-24 -left-24 h-72 w-[60%] rotate-[-6deg] rounded-[50%] bg-accent-600/90" aria-hidden="true" />
       <div className="absolute -top-28 -right-24 h-64 w-[50%] rotate-[8deg] rounded-[50%] bg-brand-400/80" aria-hidden="true" />
@@ -47,7 +60,13 @@ export function Footer() {
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-accent-600">
                   <Icon name="clock" className="size-5" />
                 </span>
-                <span>Mon – Sat: 8:00 AM to 6:00 PM</span>
+                <span>
+                  {site.openingHours.map((h) => (
+                    <span key={h.days} className="block">
+                      {h.days}: {h.hours}
+                    </span>
+                  ))}
+                </span>
               </li>
             </ul>
           </div>
@@ -59,15 +78,16 @@ export function Footer() {
         <div>
           <h2 className="font-display text-2xl font-bold text-white">Address</h2>
           <address className="mt-5 text-lg leading-relaxed not-italic text-white/90">
-            {address.street},
-            <br />
-            {address.locality},
-            <br />
-            {address.region},
-            <br />
-            {address.postcode}
+            {[site.hideStreet ? "" : address.street, address.locality, address.region, address.postcode]
+              .filter(Boolean)
+              .map((line, i, all) => (
+                <span key={line} className="block">
+                  {line}
+                  {i < all.length - 1 ? "," : ""}
+                </span>
+              ))}
           </address>
-          <h2 className="mt-8 font-display text-2xl font-bold text-white">Schedule a call</h2>
+          <h2 className="mt-8 font-display text-2xl font-bold text-white">{site.content.footer.callTitle}</h2>
           <a href={site.phoneHref} className="mt-4 block text-lg hover:text-brand-400">
             {site.phone}
           </a>
@@ -76,10 +96,10 @@ export function Footer() {
         <div>
           <h2 className="font-display text-2xl font-bold text-white">Quick links</h2>
           <ul className="mt-5 space-y-3 text-lg text-white/90">
-            {services.slice(0, 5).map((s) => (
+            {site.nav.services.slice(0, 5).map((s) => (
               <li key={s.slug}>
-                <Link href={`/services#${s.slug}`} className="transition-colors hover:text-brand-400">
-                  {s.title.replace("Air Conditioning ", "")}
+                <Link href={`/services/${s.slug}`} className="transition-colors hover:text-brand-400">
+                  {s.name.replace("Air Conditioning ", "")}
                 </Link>
               </li>
             ))}
@@ -95,7 +115,7 @@ export function Footer() {
           <h2 className="font-display text-2xl font-bold text-white">Information</h2>
           <ul className="mt-5 space-y-3 text-lg text-white/90">
             {info.map((l) => (
-              <li key={l.label}>
+              <li key={`${l.label}-${l.href}`}>
                 <Link href={l.href} className="transition-colors hover:text-brand-400">
                   {l.label}
                 </Link>
@@ -105,54 +125,59 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">We accept</h2>
-          <ul className="mt-5 flex flex-wrap gap-3">
-            {[
-              ["VISA", "bg-[#1a1f71] text-white italic"],
-              ["Mastercard", "bg-white text-[#eb001b]"],
-              ["PayPal", "bg-white text-[#003087] italic"],
-              ["Finance", "bg-brand-400 text-white"],
-            ].map(([label, cls]) => (
-              <li key={label} className={`grid h-10 min-w-16 place-items-center rounded-lg px-3 text-sm font-extrabold ${cls}`}>
-                {label}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/contact"
-            className="mt-6 inline-flex min-h-12 w-full max-w-72 items-center justify-center rounded-full bg-accent-600 font-bold uppercase transition-all hover:-translate-y-0.5 hover:bg-accent-700"
-          >
-            Make a payment
-          </Link>
-          <h2 className="mt-8 font-display text-2xl font-bold text-white">Follow us</h2>
-          <ul className="mt-4 flex gap-3">
-            {(
-              [
-                ["facebook", site.social.facebook, "Facebook"],
-                ["instagram", site.social.instagram, "Instagram"],
-              ] as const
-            ).map(([icon, href, label]) => (
-              <li key={icon}>
-                <a
-                  href={href}
-                  aria-label={label}
-                  className="grid size-12 place-items-center rounded-full bg-white text-navy-950 transition-all hover:-translate-y-1 hover:bg-brand-400 hover:text-white"
-                >
-                  <Icon name={icon} className="size-5" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          {copy.payments.length > 0 && (
+            <>
+              <h2 className="font-display text-2xl font-bold text-white">We accept</h2>
+              <ul className="mt-5 flex flex-wrap gap-3">
+                {copy.payments.map((m) => (
+                  <li key={m} className={`grid h-10 min-w-16 place-items-center rounded-lg px-3 text-sm font-extrabold ${PAYMENT_BADGES[m].cls}`}>
+                    {PAYMENT_BADGES[m].label}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {copy.paymentLink.enabled && copy.paymentLink.label && copy.paymentLink.href && (
+            <Link
+              href={copy.paymentLink.href === "{phoneHref}" ? site.phoneHref : copy.paymentLink.href}
+              {...(copy.paymentLink.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+              className="mt-6 inline-flex min-h-12 w-full max-w-72 items-center justify-center rounded-full bg-accent-600 font-bold uppercase transition-all hover:-translate-y-0.5 hover:bg-accent-700"
+            >
+              {copy.paymentLink.label}
+            </Link>
+          )}
+          {social.some(([k]) => isIconName(k)) && (
+            <>
+              <h2 className="mt-8 font-display text-2xl font-bold text-white">Follow us</h2>
+              <ul className="mt-4 flex gap-3">
+                {social.map(([key, href]) =>
+                  isIconName(key) ? (
+                    <li key={key}>
+                      <a
+                        href={href}
+                        aria-label={`${site.name} on ${socialLabels[key] ?? key}`}
+                        rel="noopener me"
+                        target="_blank"
+                        className="grid size-12 place-items-center rounded-full bg-white text-navy-950 transition-all hover:-translate-y-1 hover:bg-brand-400 hover:text-white"
+                      >
+                        <Icon name={key} className="size-5" />
+                      </a>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </>
+          )}
         </div>
       </Container>
 
       <div className="relative bg-brand-400 text-center text-navy-950">
-        <Container className="space-y-4 py-7 text-[0.95rem] leading-relaxed">
-          <p>
-            {site.legalName} is fully insured and F-Gas certified. Finance options, where offered, are subject to status and credit
-            checks. {/* Placeholder — replace with the client's regulatory wording */}
+        {/* Bottom padding clears the mobile call/quote bar and the floating chat button. */}
+        <Container className="space-y-4 pt-7 pb-40 text-[0.95rem] leading-relaxed sm:pb-24 lg:pb-7">
+          {copy.legalNote && <p>{copy.legalNote.replaceAll("{legalName}", site.legalName)}</p>}
+          <p className="font-medium">
+            © {site.legalName}. All rights reserved.
           </p>
-          <p className="font-medium">© {site.legalName}. All rights reserved.</p>
         </Container>
       </div>
     </footer>

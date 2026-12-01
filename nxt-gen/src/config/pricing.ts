@@ -1,6 +1,11 @@
+import { quoteEstimatorSchema, type QuoteEstimator } from "@/lib/nxtgen-api/nxtgen-api";
+
 /**
  * ─────────────────────────────────────────────────────────────────────────
- *  QUOTE ESTIMATOR PRICING — edit this file to change the online estimate.
+ *  QUOTE ESTIMATOR — FALLBACK PRICING AND OPTION KEYS.
+ *  Prices are edited in the admin portal (Website → Quote estimator). The site
+ *  uses this copy only when the API is unavailable. Option keys must match
+ *  quoteEstimatorSchema (@nxtgen/shared-types).
  * ─────────────────────────────────────────────────────────────────────────
  *
  *  • Every price is a `[min, max]` range in GBP. The estimator adds up all
@@ -252,6 +257,14 @@ export const pricingConfig = {
 } as const;
 
 export type PricingConfig = typeof pricingConfig;
+
+/**
+ * Live pricing comes from the admin portal (Website → Quote estimator), served by the API.
+ * This file is the fallback used when the API is unavailable, and defines the option keys.
+ */
+export type PricingData = QuoteEstimator;
+/** Parsed so it also carries the default quote form (steps, options, contact fields). */
+export const fallbackPricing: PricingData = quoteEstimatorSchema.parse(pricingConfig);
 export type InsulationLevel = keyof PricingConfig["cooling"]["insulation"];
 export type SunExposure = keyof PricingConfig["cooling"]["sunExposure"];
 export type RoomType = keyof PricingConfig["roomTypes"];

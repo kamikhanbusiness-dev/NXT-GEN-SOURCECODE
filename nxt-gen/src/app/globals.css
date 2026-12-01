@@ -35,8 +35,8 @@
   --color-mist: #ececef; /* quiz / form backgrounds */
   --color-ink: #2b2f3a;
 
-  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-montserrat), var(--font-roboto), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -97,10 +97,26 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+    /* Inter: open digits and the disambiguated capital I / lowercase l */
+    font-feature-settings: "cv05", "cv08", "ss03";
   }
   h1, h2, h3, h4 {
     @apply font-display text-navy-900;
     text-wrap: balance;
+    /* Display sizes read tighter and more modern; small headings keep a little air. */
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+  h3, h4 {
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  /* Prices and counters never jiggle as they change. */
+  output, [aria-live] {
+    font-variant-numeric: tabular-nums;
   }
   p {
     text-wrap: pretty;
@@ -134,7 +150,7 @@
  ---break---
  */
 @theme inline {
-  --font-heading: var(--font-montserrat);
+  --font-heading: var(--font-jakarta);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -247,4 +263,52 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+/* ---------------------------------------------------------------- CMS rich text
+   HTML from the admin editor (sanitised by the API). .cms-rich: inline copy inside blocks;
+   .cms-prose: long-form pages and blog posts. */
+@layer components {
+  .cms-rich a {
+    @apply font-semibold text-brand-700 underline decoration-brand-400/60 underline-offset-4 hover:decoration-brand-600;
+  }
+  .cms-rich strong {
+    @apply font-bold text-navy-900;
+  }
+  .cms-rich ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .cms-rich ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .cms-prose > * + * {
+    @apply mt-5;
+  }
+  .cms-prose h2 {
+    @apply mt-12 font-display text-3xl leading-tight font-extrabold text-ink;
+  }
+  .cms-prose h3 {
+    @apply mt-9 font-display text-2xl font-bold text-ink;
+  }
+  .cms-prose h4 {
+    @apply mt-7 font-display text-xl font-bold text-ink;
+  }
+  .cms-prose blockquote {
+    @apply border-l-4 border-brand-400 bg-ice py-3 pr-4 pl-5 italic;
+  }
+  .cms-prose img {
+    @apply h-auto max-w-full rounded-2xl;
+  }
+  .cms-prose table {
+    @apply w-full border-collapse text-left text-base;
+  }
+  .cms-prose th,
+  .cms-prose td {
+    @apply border border-black/10 px-3 py-2;
+  }
+  .cms-prose th {
+    @apply bg-ice font-semibold;
+  }
+  .cms-prose hr {
+    @apply my-10 border-black/10;
+  }
 }

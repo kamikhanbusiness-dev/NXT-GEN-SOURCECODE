@@ -1,0 +1,22 @@
+# Minimal Supabase CLI config (`npx supabase start`). Run `npx supabase init` to get the full template.
+project_id = "nxtgen-platform"
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql", "./seed-content.sql"]
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth/accept"]
+# Admins are invited by a super admin; public sign-up is off.
+enable_signup = false
+
+[auth.email]
+# Keep the email provider ON (password login). Public sign-up is blocked by [auth].enable_signup above;
+# (auth.email.enabled = false would disable email logins entirely.)
+enabled = true
+enable_confirmations = false

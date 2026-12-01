@@ -54,19 +54,47 @@ The price range updates as you type: a sticky sidebar on desktop, an expandable 
 
 ### Editing prices
 
-All rates live in **`src/config/pricing.ts`**. Every price is a `[min, max]` range, and the estimate adds up the mins and the maxes separately. You can change, add or remove options there; the wizard renders whatever is defined. The maths is in `src/lib/quote/calc.ts`, which contains no hard-coded numbers.
+Prices, labels, multipliers and sizing rules are edited in the **admin portal → Catalogue → Quote estimator** and stored in the database (`quote_estimator`). The page reads them through the API (`getQuotePricing()` in `src/lib/cms/queries.ts`), validates them against `quoteEstimatorSchema` and passes them to the wizard through `PricingProvider`. Every price is a `[min, max]` range, and the estimate adds up the mins and the maxes separately.
 
-## Replacing placeholder content
+`src/config/pricing.ts` is the **fallback** (used when the API is down or returns invalid data) and defines the option keys, which are stored with each submission and must not change. The maths is in `src/lib/quote/calc.ts`, which contains no hard-coded numbers.
 
-| What | Where |
+## Editing content
+
+Everything visitors read comes from the admin portal (platform/apps/admin-portal) through the API. Nothing needs a code change:
+
+| What | Admin portal |
 | --- | --- |
-| Business name, phone, email, address, hours, rating, accreditations | `src/config/site.ts` |
-| Service areas and local copy | `src/config/areas.ts` |
-| Services, testimonials, FAQs, brands, blog cards | `src/content/index.ts` |
-| Brand colours | `@theme` block at the top of `src/app/globals.css` |
-| Logo | `src/components/ui/Logo.tsx` is an SVG redraw of the supplied logo. Swap it for the client's vector file when available. The original is in `public/brand/` |
-| Favicon | `src/app/icon.svg` |
-| Photos | Look for "PHOTO PLACEHOLDER" / "Replace with a real photo" comments and use `next/image` |
+| Page content (blocks, SEO), new pages | Website → Pages |
+| Blog | Website → Blog |
+| Photos | Website → Media library |
+| Header, quick-links bar and footer links | Website → Menus |
+| Business details, phone, address, hours, rating, socials, SEO defaults, announcement bar | Website → Site settings |
+| Quote page hero, ticker, header drop-down cards and facts, footer payment badges and small print, chat line | Website → Site settings → Website copy |
+| Old URLs | Website → Redirects |
+| Services and “from” prices, areas, reviews, testimonials, FAQs, statistics | Catalogue / Social proof |
+| Quote wizard prices | Catalogue → Quote estimator |
+
+Changes go live within about 10 seconds: the API notices the content revision change and calls `/api/revalidate` (needs `NXTGEN_REVALIDATE_SECRET` here to equal `LANDING_REVALIDATE_SECRET` in the API). If the API is unreachable the site renders `src/content/cms-snapshot.json`; refresh it with `pnpm content:snapshot` in `platform/`.
+
+Still in code: brand colours (`@theme` in `src/app/globals.css`), the logo (`src/components/ui/Logo.tsx`, original in `public/brand/`) and the favicon (`src/app/icon.svg`).
+
+## Illustrations
+
+Page blocks can use artwork from the illustration library (admin: block → Picture → **Illustration library**). The files live in `public/illustrations/` with a `manifest.json` the admin portal reads.
+
+To add illustrations:
+
+1. Download SVGs **by hand** from a source whose licence allows commercial use without credit:
+   - [unDraw](https://undraw.co/illustrations) (its licence does not allow scripted downloading, so download in the browser)
+   - [Open Doodles](https://opendoodles.com), [Open Peeps](https://www.openpeeps.com), [Humaaans](https://www.humaaans.com) (CC0)
+   - [ManyPixels](https://www.manypixels.co/gallery) (free, no credit)
+
+   Not suitable: Storyset (free use requires credit) and Blush (SVG export is paid).
+2. Save them in `illustrations-inbox/`, in a folder per source (`undraw/`, `opendoodles/`, `openpeeps/`, `humaaans/`, `manypixels/`). Name each file the way it should appear in the picker, e.g. `engineer-fixing-unit.svg`.
+3. Run `npm run illustrations`. Each file is sanitised (scripts, event handlers, external references removed), made responsive, and unDraw/ManyPixels accents are recoloured to the brand blue (`BRAND_COLOR`, default `#3592cf`). The inbox is emptied and the manifest updated.
+4. Commit `public/illustrations/` and deploy the website.
+
+`npm run illustrations -- --list` shows the library; `-- --remove <name>` deletes one.
 
 ## Already in place
 
