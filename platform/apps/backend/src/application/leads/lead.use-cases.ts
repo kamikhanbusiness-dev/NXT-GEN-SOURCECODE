@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { LeadSource } from '@nxtgen/shared-types';
+import { jobStage, leadStatusIsAutomatic, type LeadSource } from '@nxtgen/shared-types';
+import { type QuotationRepository } from '../../domain/quotations/quotation.repository';
+import { type BookingRepository } from '../../domain/bookings/booking.repository';
 import { decideDuplicate, normalizeEmail, normalizePhone, scoreLead, type Lead } from '../../domain/leads/lead';
 import { REPOSITORIES } from '../../domain/shared/repository';
 import { type ActivityRepository } from '../../domain/activity/activity.repository';
@@ -39,6 +41,8 @@ const SORTABLE = ['created_at', 'last_submitted_at', 'score', 'full_name', 'stat
 export class LeadUseCases {
   constructor(
     @Inject(REPOSITORIES.leads) private readonly leads: LeadRepository,
+    @Inject(REPOSITORIES.quotations) private readonly quotations: QuotationRepository,
+    @Inject(REPOSITORIES.bookings) private readonly bookings: BookingRepository,
     @Inject(REPOSITORIES.activity) private readonly activity: ActivityRepository,
     @Inject(PORTS.clock) private readonly clock: Clock,
     @Inject(PORTS.events) private readonly events: EventPublisher,
@@ -142,7 +146,36 @@ export class LeadUseCases {
   async get(id: string) {
     const lead = await this.leads.findById(id);
     if (!lead) throw AppError.notFound('Lead', id);
-    return { ...lead, activity: await this.activity.list({ leadId: id }) };
+    const [activity, quotations, appointments] = await Promise.all([
+      this.activity.list({ leadId: id }),
+      this.quotations.listByLead(id),
+      this.bookings.listByLead(id),
+    ]);
+    return {
+      ...lead,
+      activity,
+      // BUSINESS-RULES #20: the lead's pipeline. Its status follows these once there are any.
+      quotations: quotations.map((q) => ({
+        id: q.id,
+        reference: q.reference,
+        status: q.status,
+        channel: q.channel,
+        totalMinor: q.totalMinor,
+        currency: q.currency,
+        submittedAt: q.submittedAt,
+        validUntil: q.validUntil,
+        jobStage: jobStage(q.status, appointments.filter((a) => a.quotationId === q.id)),
+      })),
+      appointments: appointments.map((a) => ({
+        id: a.id,
+        reference: a.reference,
+        status: a.status,
+        startsAt: a.startsAt,
+        endsAt: a.endsAt,
+        quotationId: a.quotationId,
+      })),
+      statusAutomatic: leadStatusIsAutomatic({ quotations: quotations.length, appointments: appointments.length }),
+    };
   }
 
   /** Manual entry (phone call, walk-in): same dedupe path as the website. */
@@ -165,6 +198,15 @@ export class LeadUseCases {
     const before = await this.leads.findById(id);
     if (!before) throw AppError.notFound('Lead', id);
     const { version, ...patch } = dto;
+    if (patch.status && patch.status !== before.status) {
+      // The database enforces this too (leads_guard_status); checking first gives a clearer answer.
+      const [quotes, jobs] = await Promise.all([this.quotations.listByLead(id), this.bookings.listByLead(id)]);
+      if (leadStatusIsAutomatic({ quotations: quotes.length, appointments: jobs.length }))
+        throw new AppError(
+          'INVALID_TRANSITION',
+          `This lead's status follows its quotations and bookings (it is ${before.status}). Change the quotation or booking instead.`,
+        );
+    }
     if (patch.status === 'lost' && !patch.lostReason) {
       throw new AppError('VALIDATION_FAILED', 'Give a reason when marking a lead as lost', {
         fields: { lostReason: ['Required'] },

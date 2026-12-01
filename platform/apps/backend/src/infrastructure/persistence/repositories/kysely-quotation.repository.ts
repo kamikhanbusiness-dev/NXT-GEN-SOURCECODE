@@ -130,6 +130,18 @@ export class KyselyQuotationRepository implements QuotationRepository {
     return rows.map(toQuotation);
   }
 
+  async listByLead(leadId: string): Promise<Quotation[]> {
+    const rows = await this.database.db
+      .selectFrom('quotations')
+      .selectAll()
+      .where('lead_id', '=', leadId)
+      .where('deleted_at', 'is', null)
+      .orderBy('submitted_at', 'desc')
+      .limit(100)
+      .execute();
+    return rows.map(toQuotation);
+  }
+
   async findById(id: string): Promise<(Quotation & { items: QuotationItem[] }) | null> {
     const row = await this.database.db
       .selectFrom('quotations')

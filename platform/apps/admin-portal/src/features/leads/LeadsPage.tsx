@@ -51,6 +51,8 @@ export const LeadsPage = () => (
       title: 'Leads',
       description: 'Every enquiry, deduplicated by email and phone. Repeat enquiries attach to the same lead.',
       path: '/admin/v1/leads',
+      // The lead page shows its quotations and jobs (BUSINESS-RULES #20); status is managed there.
+      detailPath: (r) => `/leads/${r.id}`,
       sortable: ['full_name', 'score', 'status', 'created_at', 'last_submitted_at'],
       defaultSort: 'created_at',
       defaultDir: 'desc',
@@ -181,7 +183,7 @@ export const LeadsPage = () => (
           label: 'Contacted',
           icon: Check,
           role: 'editor',
-          show: (r) => r.status === 'new',
+          show: (r) => r.status === 'new' && !r.convertedQuotationId && !r.convertedAppointmentId,
           run: (r) =>
             call(() =>
               client.PATCH('/admin/v1/leads/{id}', {

@@ -5,6 +5,7 @@ import {
   ActivityNoteResponse,
   AddNoteDto,
   CreateLeadDto,
+  LeadDetailResponse,
   LeadResponse,
   ListLeadsQueryDto,
   UpdateLeadDto,
@@ -24,7 +25,7 @@ export class AdminLeadsController {
   }
 
   @Get(':id')
-  @ApiOkResponse({ type: LeadResponse })
+  @ApiOkResponse({ type: LeadDetailResponse })
   get(@Id() id: string) {
     return this.leads.get(id);
   }

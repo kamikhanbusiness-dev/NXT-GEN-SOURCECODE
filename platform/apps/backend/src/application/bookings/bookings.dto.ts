@@ -46,7 +46,6 @@ export class BookAppointmentDto {
   @IsOptional() @IsString() @MaxLength(2000) notes?: string;
   /** Customer's IANA timezone, e.g. Europe/London */
   @IsOptional() @IsString() @MaxLength(64) timezone?: string;
-  @IsOptional() @IsUUID() quotationId?: string;
   @IsOptional() @IsString() website?: string;
   @IsOptional() @IsInt() startedAt?: number;
   @IsOptional() @IsString() @MaxLength(4096) captchaToken?: string;
@@ -72,6 +71,17 @@ export class ListAppointmentsQueryDto extends PageQueryDto {
   @IsIn(APPOINTMENT_STATUSES, { each: true })
   @ApiPropertyOptional({ type: String, description: 'comma-separated statuses' })
   status?: AppointmentStatus[];
+}
+
+/** Book the job for an accepted quotation (admin). */
+export class ScheduleJobDto {
+  /** The quotation's current version (optimistic locking). */
+  @IsInt() @Min(1) version!: number;
+  @IsUUID() slotId!: string;
+  /** Service for the job; defaults to the quotation's service. */
+  @IsOptional() @IsUUID() serviceId?: string;
+  /** Visible to the team on the job (access, parking, parts to bring…). */
+  @IsOptional() @IsString() @MaxLength(2000) notes?: string;
 }
 
 export class AdminCancelDto {
@@ -146,6 +156,10 @@ export class PublicSlotResponse {
 export class AppointmentResponse {
   id!: string;
   reference!: string;
+  /** The lead this job belongs to */
+  leadId!: string | null;
+  /** The accepted quotation this job carries out, when booked from one */
+  quotationId!: string | null;
   serviceId!: string;
   slotId!: string | null;
   startsAt!: Date;

@@ -28,6 +28,7 @@ const toLead = (r: Selectable<DB['leads']>): Lead => ({
   submissionCount: r.submission_count,
   lastSubmittedAt: r.last_submitted_at,
   lastContactedAt: r.last_contacted_at,
+  lostReason: r.lost_reason,
   convertedQuotationId: r.converted_quotation_id,
   convertedAppointmentId: r.converted_appointment_id,
   createdAt: r.created_at,

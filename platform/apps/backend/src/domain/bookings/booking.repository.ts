@@ -13,13 +13,15 @@ export interface BookingRepository {
   createAppointment(
     a: Omit<Appointment, 'id' | 'reference' | 'version'> & {
       manageTokenHash: string;
-      leadId: string | null;
       areaId: string | null;
       notes: string;
       rescheduledFromId?: string | null;
     },
   ): Promise<Appointment>;
   findAppointment(id: string): Promise<Appointment | null>;
+  /** Pipeline views: every (non-deleted) job for a lead or for a quotation, newest first. */
+  listByLead(leadId: string): Promise<Appointment[]>;
+  listByQuotation(quotationId: string): Promise<Appointment[]>;
   findByReference(reference: string, manageTokenHash: string): Promise<Appointment | null>;
   updateAppointment(
     id: string,

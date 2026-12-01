@@ -13,6 +13,8 @@ export interface Lead {
   source: LeadSource;
   attribution: Record<string, unknown>;
   status: LeadStatus;
+  /** Why it was lost (staff, or the pipeline: "Quotation rejected", "Booking cancelled"…) */
+  lostReason: string | null;
   score: number;
   assignedTo: string | null;
   duplicateOfId: string | null;

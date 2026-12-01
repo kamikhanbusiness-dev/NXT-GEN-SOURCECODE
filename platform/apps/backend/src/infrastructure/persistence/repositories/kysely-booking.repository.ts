@@ -26,6 +26,8 @@ const toSlot = (r: Pick<Selectable<DB['availability_slots']>, (typeof SLOT_PUBLI
 const toAppointment = (r: Selectable<DB['appointments']>): Appointment => ({
   id: r.id,
   reference: r.reference,
+  leadId: r.lead_id,
+  quotationId: r.quotation_id,
   serviceId: r.service_id,
   slotId: r.slot_id,
   startsAt: r.starts_at,
@@ -65,26 +67,14 @@ export class KyselyBookingRepository implements BookingRepository {
     return row ? toSlot(row) : null;
   }
 
+  /** Atomic capacity claim via app.claim_slot (works for every caller allowed to book, BUSINESS-RULES #8). */
   async claimSlot(id: string): Promise<boolean> {
-    const row = await this.database.db
-      .updateTable('availability_slots')
-      .set({ booked_count: sql`booked_count + 1` })
-      .where('id', '=', id)
-      .where('is_blocked', '=', false)
-      .where('deleted_at', 'is', null)
-      .where(sql<boolean>`booked_count < capacity`)
-      .where('starts_at', '>', new Date())
-      .returning('id')
-      .executeTakeFirst();
-    return !!row;
+    const { rows } = await sql<{ claimed: boolean }>`select app.claim_slot(${id}::uuid) as claimed`.execute(this.database.db);
+    return rows[0]?.claimed === true;
   }
 
   async releaseSlot(id: string): Promise<void> {
-    await this.database.db
-      .updateTable('availability_slots')
-      .set({ booked_count: sql`greatest(booked_count - 1, 0)` })
-      .where('id', '=', id)
-      .execute();
+    await sql`select app.release_slot(${id}::uuid)`.execute(this.database.db);
   }
 
   async listOpenSlots(filter: { serviceId?: string; from: Date; to: Date }): Promise<Slot[]> {
@@ -139,6 +129,7 @@ export class KyselyBookingRepository implements BookingRepository {
       .values({
         manage_token_hash: a.manageTokenHash,
         lead_id: a.leadId,
+        quotation_id: a.quotationId,
         service_id: a.serviceId,
         area_id: a.areaId,
         slot_id: a.slotId,
@@ -156,6 +147,30 @@ export class KyselyBookingRepository implements BookingRepository {
       .returningAll()
       .executeTakeFirstOrThrow();
     return toAppointment(row);
+  }
+
+  async listByLead(leadId: string): Promise<Appointment[]> {
+    const rows = await this.database.db
+      .selectFrom('appointments')
+      .selectAll()
+      .where('lead_id', '=', leadId)
+      .where('deleted_at', 'is', null)
+      .orderBy('starts_at', 'desc')
+      .limit(100)
+      .execute();
+    return rows.map(toAppointment);
+  }
+
+  async listByQuotation(quotationId: string): Promise<Appointment[]> {
+    const rows = await this.database.db
+      .selectFrom('appointments')
+      .selectAll()
+      .where('quotation_id', '=', quotationId)
+      .where('deleted_at', 'is', null)
+      .orderBy('starts_at', 'desc')
+      .limit(100)
+      .execute();
+    return rows.map(toAppointment);
   }
 
   async findAppointment(id: string): Promise<Appointment | null> {

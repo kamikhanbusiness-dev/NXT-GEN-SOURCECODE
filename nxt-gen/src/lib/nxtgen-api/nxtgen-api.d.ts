@@ -286,17 +286,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         detail: z.ZodString;
         icon: z.ZodEnum<{
             phone: "phone";
-            mail: "mail";
+            shield: "shield";
+            mapPin: "mapPin";
+            clock: "clock";
             check: "check";
+            mail: "mail";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
-            shield: "shield";
             star: "star";
-            clock: "clock";
-            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -329,17 +329,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         icon: z.ZodEnum<{
             phone: "phone";
-            mail: "mail";
+            shield: "shield";
+            mapPin: "mapPin";
+            clock: "clock";
             check: "check";
+            mail: "mail";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
-            shield: "shield";
             star: "star";
-            clock: "clock";
-            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -375,17 +375,17 @@ declare const blockSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         icon: z.ZodEnum<{
             phone: "phone";
-            mail: "mail";
+            shield: "shield";
+            mapPin: "mapPin";
+            clock: "clock";
             check: "check";
+            mail: "mail";
             checkCircle: "checkCircle";
             arrowRight: "arrowRight";
             snowflake: "snowflake";
             wrench: "wrench";
             gauge: "gauge";
-            shield: "shield";
             star: "star";
-            clock: "clock";
-            mapPin: "mapPin";
             home: "home";
             building: "building";
             thermometer: "thermometer";
@@ -664,17 +664,17 @@ declare const pageDocumentSchema: z.ZodObject<{
             detail: z.ZodString;
             icon: z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -707,17 +707,17 @@ declare const pageDocumentSchema: z.ZodObject<{
         items: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -753,17 +753,17 @@ declare const pageDocumentSchema: z.ZodObject<{
         items: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1011,17 +1011,17 @@ declare const siteContentSchema: z.ZodObject<{
         highlights: z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1062,17 +1062,17 @@ declare const siteContentSchema: z.ZodObject<{
         facts: z.ZodArray<z.ZodObject<{
             icon: z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1216,17 +1216,17 @@ declare const siteSettingsSchema: z.ZodObject<{
             highlights: z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 icon: z.ZodEnum<{
                     phone: "phone";
-                    mail: "mail";
+                    shield: "shield";
+                    mapPin: "mapPin";
+                    clock: "clock";
                     check: "check";
+                    mail: "mail";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
-                    shield: "shield";
                     star: "star";
-                    clock: "clock";
-                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1267,17 +1267,17 @@ declare const siteSettingsSchema: z.ZodObject<{
             facts: z.ZodArray<z.ZodObject<{
                 icon: z.ZodEnum<{
                     phone: "phone";
-                    mail: "mail";
+                    shield: "shield";
+                    mapPin: "mapPin";
+                    clock: "clock";
                     check: "check";
+                    mail: "mail";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
-                    shield: "shield";
                     star: "star";
-                    clock: "clock";
-                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1408,17 +1408,17 @@ declare const quoteFormSchema: z.ZodObject<{
             label: z.ZodString;
             icon: z.ZodDefault<z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1447,17 +1447,17 @@ declare const quoteFormSchema: z.ZodObject<{
             label: z.ZodString;
             icon: z.ZodDefault<z.ZodEnum<{
                 phone: "phone";
-                mail: "mail";
+                shield: "shield";
+                mapPin: "mapPin";
+                clock: "clock";
                 check: "check";
+                mail: "mail";
                 checkCircle: "checkCircle";
                 arrowRight: "arrowRight";
                 snowflake: "snowflake";
                 wrench: "wrench";
                 gauge: "gauge";
-                shield: "shield";
                 star: "star";
-                clock: "clock";
-                mapPin: "mapPin";
                 home: "home";
                 building: "building";
                 thermometer: "thermometer";
@@ -1586,6 +1586,10 @@ declare const quoteEstimatorSchema: z.ZodObject<{
             label: z.ZodString;
             loadMultiplier: z.ZodNumber;
         }, z.core.$strip>;
+        commercial: z.ZodObject<{
+            label: z.ZodString;
+            loadMultiplier: z.ZodNumber;
+        }, z.core.$strip>;
         bedroom: z.ZodObject<{
             label: z.ZodString;
             loadMultiplier: z.ZodNumber;
@@ -1611,10 +1615,6 @@ declare const quoteEstimatorSchema: z.ZodObject<{
             loadMultiplier: z.ZodNumber;
         }, z.core.$strip>;
         openPlan: z.ZodObject<{
-            label: z.ZodString;
-            loadMultiplier: z.ZodNumber;
-        }, z.core.$strip>;
-        commercial: z.ZodObject<{
             label: z.ZodString;
             loadMultiplier: z.ZodNumber;
         }, z.core.$strip>;
@@ -1826,17 +1826,17 @@ declare const quoteEstimatorSchema: z.ZodObject<{
                 label: z.ZodString;
                 icon: z.ZodDefault<z.ZodEnum<{
                     phone: "phone";
-                    mail: "mail";
+                    shield: "shield";
+                    mapPin: "mapPin";
+                    clock: "clock";
                     check: "check";
+                    mail: "mail";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
-                    shield: "shield";
                     star: "star";
-                    clock: "clock";
-                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -1865,17 +1865,17 @@ declare const quoteEstimatorSchema: z.ZodObject<{
                 label: z.ZodString;
                 icon: z.ZodDefault<z.ZodEnum<{
                     phone: "phone";
-                    mail: "mail";
+                    shield: "shield";
+                    mapPin: "mapPin";
+                    clock: "clock";
                     check: "check";
+                    mail: "mail";
                     checkCircle: "checkCircle";
                     arrowRight: "arrowRight";
                     snowflake: "snowflake";
                     wrench: "wrench";
                     gauge: "gauge";
-                    shield: "shield";
                     star: "star";
-                    clock: "clock";
-                    mapPin: "mapPin";
                     home: "home";
                     building: "building";
                     thermometer: "thermometer";
@@ -2067,8 +2067,8 @@ declare function buildQuoteRequestSchema(cfg: QuoteEstimator): z.ZodObject<{
         consent: z.ZodLiteral<true>;
     }, z.core.$strip>;
     propertyType: z.ZodEnum<{
-        commercial: "commercial";
         domestic: "domestic";
+        commercial: "commercial";
     }>;
     building: z.ZodString;
     size: z.ZodString;
@@ -2080,6 +2080,7 @@ declare function buildQuoteRequestSchema(cfg: QuoteEstimator): z.ZodObject<{
         name: z.ZodDefault<z.ZodOptional<z.ZodString>>;
         type: z.ZodEnum<{
             office: "office";
+            commercial: "commercial";
             bedroom: "bedroom";
             living: "living";
             kitchen: "kitchen";
@@ -2087,7 +2088,6 @@ declare function buildQuoteRequestSchema(cfg: QuoteEstimator): z.ZodObject<{
             conservatory: "conservatory";
             gardenRoom: "gardenRoom";
             openPlan: "openPlan";
-            commercial: "commercial";
             serverRoom: "serverRoom";
         }>;
         length: z.ZodNumber;
@@ -2824,6 +2824,40 @@ interface paths {
         put?: never;
         /** Generate slots in local wall-clock time (DST-safe); overlapping slots are skipped */
         post: operations["AdminBookings_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/leads/{id}/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a quotation for a lead (customer details come from the lead; price it with POST /quotations/:id/items) */
+        post: operations["AdminPipeline_createQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/quotations/{id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book the job for an accepted quotation: claims the slot, links quotation and lead, emails the customer */
+        post: operations["AdminPipeline_scheduleJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4816,11 +4850,54 @@ interface components {
             valid: boolean;
             unknownKeys: string[];
         };
-        LeadResponse: {
+        ActivityNoteResponse: {
+            id: string;
+            kind: string;
+            body: string;
+            meta: {
+                [key: string]: unknown;
+            };
+            authorId: string | null;
+            authorName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LeadQuotationSummary: {
+            /** @enum {string} */
+            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
+            /** @enum {string} */
+            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
+            /** @enum {string|null} */
+            jobStage: "to_schedule" | "scheduled" | "completed" | null;
+            id: string;
+            reference: string;
+            totalMinor: number;
+            currency: string;
+            /** Format: date-time */
+            submittedAt: string;
+            validUntil: string | null;
+        };
+        LeadAppointmentSummary: {
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
+            id: string;
+            reference: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            quotationId: string | null;
+        };
+        LeadDetailResponse: {
             /** @enum {string} */
             source: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
             /** @enum {string} */
             status: "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "duplicate";
+            activity: components["schemas"]["ActivityNoteResponse"][];
+            quotations: components["schemas"]["LeadQuotationSummary"][];
+            appointments: components["schemas"]["LeadAppointmentSummary"][];
+            /** @description true once the lead has a quotation or booking: its status then follows them and can't be set by hand */
+            statusAutomatic: boolean;
             id: string;
             fullName: string;
             email: string | null;
@@ -4831,6 +4908,7 @@ interface components {
             attribution: {
                 [key: string]: unknown;
             };
+            lostReason: string | null;
             score: number;
             assignedTo: string | null;
             duplicateOfId: string | null;
@@ -4870,22 +4948,44 @@ interface components {
             score?: number;
             lostReason?: string;
         };
+        LeadResponse: {
+            /** @enum {string} */
+            source: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
+            /** @enum {string} */
+            status: "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "duplicate";
+            id: string;
+            fullName: string;
+            email: string | null;
+            phone: string | null;
+            phoneE164: string | null;
+            postcode: string | null;
+            message: string;
+            attribution: {
+                [key: string]: unknown;
+            };
+            lostReason: string | null;
+            score: number;
+            assignedTo: string | null;
+            duplicateOfId: string | null;
+            serviceId: string | null;
+            areaId: string | null;
+            submissionCount: number;
+            /** Format: date-time */
+            lastSubmittedAt: string;
+            /** Format: date-time */
+            lastContactedAt: string | null;
+            convertedQuotationId: string | null;
+            convertedAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+        };
         AddNoteDto: {
             body: string;
             /** @enum {string} */
             kind?: "note" | "call" | "email";
-        };
-        ActivityNoteResponse: {
-            id: string;
-            kind: string;
-            body: string;
-            meta: {
-                [key: string]: unknown;
-            };
-            authorId: string | null;
-            authorName: string | null;
-            /** Format: date-time */
-            createdAt: string;
         };
         QuotationResponse: {
             /** @enum {string} */
@@ -4966,6 +5066,28 @@ interface components {
             lineTotalMinor: number;
             sortOrder: number;
         };
+        AppointmentResponse: {
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
+            id: string;
+            reference: string;
+            /** @description The lead this job belongs to */
+            leadId: string | null;
+            /** @description The accepted quotation this job carries out, when booked from one */
+            quotationId: string | null;
+            serviceId: string;
+            slotId: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            customerTimezone: string;
+            customerName: string;
+            email: string | null;
+            phone: string | null;
+            postcode: string | null;
+            version: number;
+        };
         QuotationDetailResponse: {
             /** @enum {string} */
             status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
@@ -4977,6 +5099,13 @@ interface components {
             attachments: Record<string, never>[];
             items: components["schemas"]["QuotationItemResponse"][];
             activity: components["schemas"]["ActivityNoteResponse"][];
+            /** @description Jobs booked to carry this quotation out (BUSINESS-RULES #20), newest first */
+            appointments: components["schemas"]["AppointmentResponse"][];
+            /**
+             * @description Where the job stands once accepted; null before acceptance
+             * @enum {string|null}
+             */
+            jobStage: "to_schedule" | "scheduled" | "completed" | null;
             /** @description Allowed next statuses */
             nextStatuses: ("new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired")[];
             /** @description The schema the customer filled in, for rendering answers with labels */
@@ -5046,24 +5175,6 @@ interface components {
         RepriceQuotationDto: {
             version: number;
         };
-        AppointmentResponse: {
-            /** @enum {string} */
-            status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
-            id: string;
-            reference: string;
-            serviceId: string;
-            slotId: string | null;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            customerTimezone: string;
-            customerName: string;
-            email: string | null;
-            phone: string | null;
-            postcode: string | null;
-            version: number;
-        };
         AdminCancelDto: {
             version: number;
             reason: string;
@@ -5106,6 +5217,28 @@ interface components {
             /** Format: uuid */
             serviceId?: string | null;
             capacity?: number;
+        };
+        CreateLeadQuotationDto: {
+            /**
+             * Format: uuid
+             * @description Defaults to the lead's service.
+             */
+            serviceId?: string;
+            /** @description What the customer asked for, in the team's words. */
+            message?: string;
+        };
+        ScheduleJobDto: {
+            /** @description The quotation's current version (optimistic locking). */
+            version: number;
+            /** Format: uuid */
+            slotId: string;
+            /**
+             * Format: uuid
+             * @description Service for the job; defaults to the quotation's service.
+             */
+            serviceId?: string;
+            /** @description Visible to the team on the job (access, parking, parts to bring…). */
+            notes?: string;
         };
         CreateTestimonialDto: {
             authorName: string;
@@ -5850,8 +5983,6 @@ interface components {
             notes?: string;
             /** @description Customer's IANA timezone, e.g. Europe/London */
             timezone?: string;
-            /** Format: uuid */
-            quotationId?: string;
             website?: string;
             startedAt?: number;
             captchaToken?: string;
@@ -7045,7 +7176,7 @@ interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeadResponse"];
+                    "application/json": components["schemas"]["LeadDetailResponse"];
                 };
             };
             /** @description Missing or expired Supabase session */
@@ -7749,6 +7880,70 @@ interface operations {
             };
             /** @description Requires role ≥ admin */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPipeline_createQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadQuotationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationDetailResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPipeline_scheduleJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleJobDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12185,6 +12380,10 @@ declare function createLandingClient(opts: LandingClientOptions): {
                 label: string;
                 loadMultiplier: number;
             };
+            commercial: {
+                label: string;
+                loadMultiplier: number;
+            };
             bedroom: {
                 label: string;
                 loadMultiplier: number;
@@ -12210,10 +12409,6 @@ declare function createLandingClient(opts: LandingClientOptions): {
                 loadMultiplier: number;
             };
             openPlan: {
-                label: string;
-                loadMultiplier: number;
-            };
-            commercial: {
                 label: string;
                 loadMultiplier: number;
             };
@@ -12395,12 +12590,12 @@ declare function createLandingClient(opts: LandingClientOptions): {
                 domestic: {
                     value: string;
                     label: string;
-                    icon: "phone" | "quote" | "mail" | "check" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "shield" | "star" | "clock" | "mapPin" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
+                    icon: "phone" | "quote" | "shield" | "mapPin" | "clock" | "check" | "mail" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "star" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
                 }[];
                 commercial: {
                     value: string;
                     label: string;
-                    icon: "phone" | "quote" | "mail" | "check" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "shield" | "star" | "clock" | "mapPin" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
+                    icon: "phone" | "quote" | "shield" | "mapPin" | "clock" | "check" | "mail" | "checkCircle" | "arrowRight" | "snowflake" | "wrench" | "gauge" | "star" | "home" | "building" | "thermometer" | "sun" | "users" | "calendar" | "award" | "leaf" | "wind" | "pound" | "info" | "sparkles" | "ruler" | "server" | "engineer" | "trophy" | "globe" | "card" | "briefcase" | "chat";
                 }[];
             };
             propertySizes: {

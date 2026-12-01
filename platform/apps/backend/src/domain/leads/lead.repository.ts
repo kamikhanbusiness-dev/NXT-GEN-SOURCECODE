@@ -18,6 +18,7 @@ export type NewLead = Omit<
   | 'lastContactedAt'
   | 'convertedQuotationId'
   | 'convertedAppointmentId'
+  | 'lostReason'
   | 'createdAt'
   | 'updatedAt'
   | 'version'

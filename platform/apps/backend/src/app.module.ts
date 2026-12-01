@@ -14,6 +14,7 @@ import { ApiExceptionFilter } from './presentation/http/filters/api-exception.fi
 import { RequestContextMiddleware } from './presentation/http/middleware/request-context.middleware';
 import { globalValidationPipe } from './presentation/http/pipes/validation.pipe';
 import { BookingsModule } from './modules/bookings.module';
+import { PipelineModule } from './modules/pipeline.module';
 import { CmsModule } from './modules/cms.module';
 import { ContentModule } from './modules/content.module';
 import { CoreModule } from './modules/core.module';
@@ -57,6 +58,7 @@ import { UploadsModule } from './modules/uploads.module';
     UploadsModule,
     QuotationsModule,
     BookingsModule,
+    PipelineModule,
     ContentModule,
     CmsModule,
     PublicSiteModule,

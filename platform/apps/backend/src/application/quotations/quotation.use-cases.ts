@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { QUOTATION_TRANSITIONS, type BulkResult, type QuotationStatus } from '@nxtgen/shared-types';
+import { QUOTATION_TRANSITIONS, channelForLead, jobStage, type BulkResult, type QuotationStatus } from '@nxtgen/shared-types';
 import { priceLine, resolveActiveTier } from '../../domain/services/pricing';
 import { totals, transitionQuotation, type Quotation } from '../../domain/quotations/quotation';
 import { DomainError } from '../../domain/shared/domain-error';
@@ -7,6 +7,7 @@ import { REPOSITORIES } from '../../domain/shared/repository';
 import { type ActivityRepository } from '../../domain/activity/activity.repository';
 import { type FormRepository } from '../../domain/forms/form.repository';
 import { type LeadRepository } from '../../domain/leads/lead.repository';
+import { type BookingRepository } from '../../domain/bookings/booking.repository';
 import { type NewQuotationItem, type QuotationRepository } from '../../domain/quotations/quotation.repository';
 import { type PricingRepository } from '../../domain/services/pricing.repository';
 import { ENV, type Env } from '../../shared/config/env';
@@ -23,6 +24,7 @@ import type {
   AssignQuotationDto,
   BulkQuotationStatusDto,
   ChangeQuotationStatusDto,
+  CreateLeadQuotationDto,
   ListQuotationsQueryDto,
   SetQuotationItemsDto,
 } from './quotations.dto';
@@ -40,6 +42,7 @@ export class QuotationUseCases {
     @Inject(REPOSITORIES.forms) private readonly forms: FormRepository,
     @Inject(REPOSITORIES.leads) private readonly leads: LeadRepository,
     @Inject(REPOSITORIES.activity) private readonly activity: ActivityRepository,
+    @Inject(REPOSITORIES.bookings) private readonly bookings: BookingRepository,
     @Inject(PORTS.clock) private readonly clock: Clock,
     @Inject(PORTS.events) private readonly events: EventPublisher,
     @Inject(PORTS.uow) private readonly uow: UnitOfWork,
@@ -73,12 +76,22 @@ export class QuotationUseCases {
   async get(id: string) {
     const q = await this.quotations.findById(id);
     if (!q) throw AppError.notFound('Quotation', id);
-    const [activity, formVersion, lead] = await Promise.all([
+    const [activity, formVersion, lead, appointments] = await Promise.all([
       this.activity.list({ quotationId: id }),
       q.formVersionId ? this.forms.findVersion(q.formVersionId) : null,
       q.leadId ? this.leads.findById(q.leadId) : null,
+      this.bookings.listByQuotation(id),
     ]);
-    return { ...q, activity, formVersion, lead, nextStatuses: [...QUOTATION_TRANSITIONS[q.status]] };
+    return {
+      ...q,
+      activity,
+      formVersion,
+      lead,
+      // BUSINESS-RULES #20: the jobs that carry this quotation out, and where that stands.
+      appointments,
+      jobStage: jobStage(q.status, appointments),
+      nextStatuses: [...QUOTATION_TRANSITIONS[q.status]],
+    };
   }
 
   async changeStatus(id: string, dto: ChangeQuotationStatusDto): Promise<Quotation> {
@@ -107,6 +120,53 @@ export class QuotationUseCases {
       payload: { from: q.status, to: dto.status, reference: q.reference },
     });
     return updated;
+  }
+
+  /**
+   * BUSINESS-RULES #20: start a quotation for an existing lead (phone call, walk-in, email).
+   * Customer details come from the lead; the database moves the lead to "qualified".
+   */
+  async createForLead(leadId: string, dto: CreateLeadQuotationDto) {
+    const lead = await this.leads.findById(leadId);
+    if (!lead) throw AppError.notFound('Lead', leadId);
+    if (lead.status === 'duplicate')
+      throw new AppError('INVALID_TRANSITION', 'This lead is marked as a duplicate. Create the quotation on the original lead.');
+    const actor = currentActor();
+    const quotation = await this.quotations.create(
+      {
+        formId: null,
+        formVersionId: null,
+        leadId: lead.id,
+        serviceId: dto.serviceId ?? lead.serviceId,
+        areaId: lead.areaId,
+        channel: channelForLead(lead.source),
+        assignedTo: lead.assignedTo ?? actor.id,
+        customerName: lead.fullName,
+        email: lead.email,
+        phone: lead.phone,
+        postcode: lead.postcode,
+        message: dto.message?.trim() || lead.message,
+        answers: {},
+        attachments: [],
+        currency: 'GBP',
+        subtotalMinor: 0,
+        discountMinor: 0,
+        attribution: lead.attribution,
+        submittedAt: this.clock.now(),
+        ipHash: null,
+        userAgent: null,
+      },
+      [],
+    );
+    await this.activity.add(
+      { quotationId: quotation.id },
+      { kind: 'system', body: `Created from lead ${lead.fullName} by ${actor.fullName}`, authorId: actor.id, meta: { leadId: lead.id } },
+    );
+    await this.activity.add(
+      { leadId: lead.id },
+      { kind: 'system', body: `Quotation ${quotation.reference} started`, authorId: actor.id, meta: { quotationId: quotation.id } },
+    );
+    return this.get(quotation.id);
   }
 
   /** Per-item outcomes; one failure never rolls back the others' validation (BUSINESS-RULES #16). */

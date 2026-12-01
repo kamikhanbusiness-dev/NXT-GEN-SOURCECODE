@@ -44,6 +44,8 @@ export interface QuotationRepository {
     limit: number,
   ): Promise<Quotation[]>;
   findById(id: string): Promise<(Quotation & { items: QuotationItem[] }) | null>;
+  /** Pipeline view: every (non-deleted) quotation for a lead, newest first. */
+  listByLead(leadId: string): Promise<Quotation[]>;
   create(q: NewQuotation, items: NewQuotationItem[]): Promise<Quotation>;
   /** Active team member (editor and up) who can be given quotations, or null. */
   findAssignable(userId: string): Promise<{ id: string; fullName: string } | null>;

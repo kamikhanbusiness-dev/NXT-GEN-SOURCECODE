@@ -22,6 +22,7 @@ import { dateOnly, dateTime, money, titleCase } from '@/lib/utils';
 import { useQuotation, useQuotationMutations, useTeam } from './api';
 import { ChannelBadge } from './channel';
 import { WebsiteQuoteDetails } from './WebsiteQuoteDetails';
+import { JobStageBadge, QuotationJobCard } from '../pipeline/pipeline';
 
 const ACTION_LABEL: Partial<Record<QuotationStatus, string>> = {
   in_review: 'Start review',
@@ -112,6 +113,7 @@ export function QuotationDetailPage() {
           <>
             <ChannelBadge channel={d.channel} />
             <StatusBadge status={d.status} className="self-center text-sm" />
+            <JobStageBadge stage={d.jobStage} />
             <Button variant="outline" onClick={pdf}>
               <FileDown />
               PDF
@@ -347,11 +349,13 @@ export function QuotationDetailPage() {
                   className="mt-2 flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <MessageSquare className="size-3.5" />
-                  Lead score {d.lead.score} · {d.lead.submissionCount} enquiry(ies)
+                  Open lead · {titleCase(d.lead.status)} · score {d.lead.score}
                 </Link>
               )}
             </CardContent>
           </Card>
+
+          <QuotationJobCard quotation={d} editable={editable} />
 
           {editable && (
             <Card>

@@ -3,7 +3,7 @@ import { BookingPolicy, generateSlots, isValidTimeZone, type Appointment } from 
 import { REPOSITORIES } from '../../domain/shared/repository';
 import { type ActivityRepository } from '../../domain/activity/activity.repository';
 import { type BookingRepository } from '../../domain/bookings/booking.repository';
-import { type LeadRepository } from '../../domain/leads/lead.repository';
+import { type QuotationRepository } from '../../domain/quotations/quotation.repository';
 import { type PricingRepository } from '../../domain/services/pricing.repository';
 import { ENV, type Env } from '../../shared/config/env';
 import { AppError } from '../../shared/errors/app-error';
@@ -26,6 +26,7 @@ import type {
   ListAppointmentsQueryDto,
   ManageBookingDto,
   PublicRescheduleDto,
+  ScheduleJobDto,
 } from './bookings.dto';
 
 export function formatLocal(d: Date, tz: string): string {
@@ -45,7 +46,7 @@ export class BookingUseCases {
   constructor(
     @Inject(REPOSITORIES.bookings) private readonly bookings: BookingRepository,
     @Inject(REPOSITORIES.pricing) private readonly pricing: PricingRepository,
-    @Inject(REPOSITORIES.leads) private readonly leadRepo: LeadRepository,
+    @Inject(REPOSITORIES.quotations) private readonly quotations: QuotationRepository,
     @Inject(REPOSITORIES.activity) private readonly activity: ActivityRepository,
     @Inject(PORTS.clock) private readonly clock: Clock,
     @Inject(PORTS.events) private readonly events: EventPublisher,
@@ -125,6 +126,7 @@ export class BookingUseCases {
     const appt = await this.bookings.createAppointment({
       manageTokenHash: this.hasher.hashToken(token),
       leadId: lead.id,
+      quotationId: null,
       areaId: area?.id ?? null,
       serviceId: service.id,
       slotId: slot.id,
@@ -138,7 +140,6 @@ export class BookingUseCases {
       postcode: dto.postcode ?? null,
       notes: dto.notes ?? '',
     });
-    await this.leadRepo.linkConversion(lead.id, { convertedAppointmentId: appt.id });
     await this.notify('appointment.booked', appt, { manageUrl: this.manageUrl(appt.reference, token) });
     return {
       reference: appt.reference,
@@ -235,6 +236,64 @@ export class BookingUseCases {
       { kind: 'status_change', body: `${appt.status} → ${dto.status}`, authorId: currentActor().id },
     );
     return updated;
+  }
+
+  /**
+   * BUSINESS-RULES #20: book the job for an accepted quotation. The appointment carries the
+   * quotation and its lead; the database refuses anything else (not accepted, a second live job,
+   * a different lead) and moves the lead along. The customer gets the usual confirmation email.
+   */
+  async scheduleForQuotation(quotationId: string, dto: ScheduleJobDto) {
+    const q = await this.quotations.findById(quotationId);
+    if (!q) throw AppError.notFound('Quotation', quotationId);
+    if (q.version !== dto.version) throw AppError.conflict(q.version, q);
+    if (q.status !== 'accepted')
+      throw new AppError('INVALID_TRANSITION', `Only an accepted quotation can be booked (${q.reference} is ${q.status.replace('_', ' ')})`);
+    if (!q.leadId) throw new AppError('INVALID_TRANSITION', `${q.reference} isn't linked to a lead, so it can't be booked`);
+    const live = (await this.bookings.listByQuotation(q.id)).find((a) => ['pending', 'confirmed'].includes(a.status));
+    if (live)
+      throw new AppError('INVALID_TRANSITION', `${q.reference} already has a booked job (${live.reference}). Reschedule that one instead.`);
+
+    const serviceRef = dto.serviceId ?? q.serviceId;
+    const service = serviceRef ? await this.pricing.findServiceRef(serviceRef) : null;
+    if (!service) throw new AppError('VALIDATION_FAILED', 'Choose the service for this job', { fields: { serviceId: ['Required'] } });
+
+    const slot = await this.bookings.findSlot(dto.slotId);
+    if (!slot) throw new AppError('SLOT_UNAVAILABLE', 'This time is no longer available');
+    BookingPolicy.assertBookable(slot, service.id, this.clock.now());
+    if (!(await this.bookings.claimSlot(slot.id)))
+      throw new AppError('SLOT_UNAVAILABLE', 'This time has just been booked. Please pick another.');
+
+    const token = this.hasher.randomToken();
+    const appt = await this.bookings.createAppointment({
+      manageTokenHash: this.hasher.hashToken(token),
+      leadId: q.leadId,
+      quotationId: q.id,
+      areaId: q.areaId,
+      serviceId: service.id,
+      slotId: slot.id,
+      startsAt: slot.startsAt,
+      endsAt: slot.endsAt,
+      customerTimezone: this.env.BUSINESS_TIMEZONE,
+      status: 'confirmed',
+      customerName: q.customerName,
+      email: q.email,
+      phone: q.phone,
+      postcode: q.postcode,
+      notes: dto.notes ?? '',
+    });
+    const when = formatLocal(slot.startsAt, this.env.BUSINESS_TIMEZONE);
+    const actor = currentActor();
+    await this.activity.add(
+      { appointmentId: appt.id },
+      { kind: 'system', body: `Booked from quotation ${q.reference}`, authorId: actor.id, meta: { quotationId: q.id } },
+    );
+    await this.activity.add(
+      { quotationId: q.id },
+      { kind: 'system', body: `Job ${appt.reference} booked for ${when}`, authorId: actor.id, meta: { appointmentId: appt.id } },
+    );
+    await this.notify('appointment.booked', appt, { manageUrl: this.manageUrl(appt.reference, token) });
+    return this.get(appt.id);
   }
 
   slots(from: string, to: string) {

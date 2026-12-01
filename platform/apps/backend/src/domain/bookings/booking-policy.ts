@@ -17,6 +17,10 @@ export interface Slot {
 export interface Appointment {
   id: string;
   reference: string;
+  /** The lead this job belongs to (set for every booking since the sales pipeline migration). */
+  leadId: string | null;
+  /** The accepted quotation this job carries out, when booked from one. */
+  quotationId: string | null;
   serviceId: string;
   slotId: string | null;
   startsAt: Date;

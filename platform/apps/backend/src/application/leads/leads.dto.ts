@@ -14,7 +14,19 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { LEAD_SOURCES, LEAD_STATUSES, type LeadSource, type LeadStatus } from '@nxtgen/shared-types';
+import {
+  APPOINTMENT_STATUSES,
+  LEAD_SOURCES,
+  LEAD_STATUSES,
+  QUOTATION_CHANNELS,
+  QUOTATION_STATUSES,
+  type AppointmentStatus,
+  type JobStage,
+  type LeadSource,
+  type LeadStatus,
+  type QuotationChannel,
+  type QuotationStatus,
+} from '@nxtgen/shared-types';
 import { PageQueryDto } from '../../shared/pagination/pagination';
 
 const csv = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.split(',').filter(Boolean) : value);
@@ -67,6 +79,7 @@ export class LeadResponse {
   @ApiProperty({ enum: LEAD_SOURCES }) source!: LeadSource;
   attribution!: Record<string, unknown>;
   @ApiProperty({ enum: LEAD_STATUSES }) status!: LeadStatus;
+  lostReason!: string | null;
   score!: number;
   assignedTo!: string | null;
   duplicateOfId!: string | null;
@@ -82,6 +95,29 @@ export class LeadResponse {
   version!: number;
 }
 
+/** A quotation as listed on its lead (BUSINESS-RULES #20). */
+export class LeadQuotationSummary {
+  id!: string;
+  reference!: string;
+  @ApiProperty({ enum: QUOTATION_STATUSES }) status!: QuotationStatus;
+  @ApiProperty({ enum: QUOTATION_CHANNELS }) channel!: QuotationChannel;
+  totalMinor!: number;
+  currency!: string;
+  submittedAt!: Date;
+  validUntil!: string | null;
+  @ApiProperty({ enum: ['to_schedule', 'scheduled', 'completed'], nullable: true }) jobStage!: JobStage | null;
+}
+
+/** A job as listed on its lead. */
+export class LeadAppointmentSummary {
+  id!: string;
+  reference!: string;
+  @ApiProperty({ enum: APPOINTMENT_STATUSES }) status!: AppointmentStatus;
+  startsAt!: Date;
+  endsAt!: Date;
+  quotationId!: string | null;
+}
+
 export class ActivityNoteResponse {
   id!: string;
   kind!: string;
@@ -90,4 +126,13 @@ export class ActivityNoteResponse {
   authorId!: string | null;
   authorName!: string | null;
   createdAt!: Date;
+}
+
+/** A lead with its whole pipeline: quotations, jobs and timeline. */
+export class LeadDetailResponse extends LeadResponse {
+  @ApiProperty({ type: [ActivityNoteResponse] }) activity!: ActivityNoteResponse[];
+  @ApiProperty({ type: [LeadQuotationSummary] }) quotations!: LeadQuotationSummary[];
+  @ApiProperty({ type: [LeadAppointmentSummary] }) appointments!: LeadAppointmentSummary[];
+  /** true once the lead has a quotation or booking: its status then follows them and can't be set by hand */
+  statusAutomatic!: boolean;
 }

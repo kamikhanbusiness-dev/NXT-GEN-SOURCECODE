@@ -1,4 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { JobStage } from '@nxtgen/shared-types';
+import { AppointmentResponse } from '../bookings/bookings.dto';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -153,6 +155,10 @@ export class QuotationDetailResponse extends QuotationResponse {
   /** The schema the customer filled in, for rendering answers with labels */
   formVersion!: FormVersionResponse | null;
   lead!: LeadResponse | null;
+  /** Jobs booked to carry this quotation out (BUSINESS-RULES #20), newest first */
+  @ApiProperty({ type: [AppointmentResponse] }) appointments!: AppointmentResponse[];
+  /** Where the job stands once accepted; null before acceptance */
+  @ApiProperty({ enum: ['to_schedule', 'scheduled', 'completed'], nullable: true }) jobStage!: JobStage | null;
   /** Allowed next statuses */
   @ApiProperty({ enum: QUOTATION_STATUSES, isArray: true }) nextStatuses!: QuotationStatus[];
 }
@@ -164,4 +170,12 @@ export class BulkResultResponse {
     items: { type: 'object', properties: { id: { type: 'string' }, error: { type: 'object' } } },
   })
   failed!: { id: string; error: { code: string; message: string } }[];
+}
+
+/** Staff start a quotation for a lead (phone call, walk-in…); priced afterwards with the items editor. */
+export class CreateLeadQuotationDto {
+  /** Defaults to the lead's service. */
+  @IsOptional() @IsUUID() serviceId?: string;
+  /** What the customer asked for, in the team's words. */
+  @IsOptional() @IsString() @MaxLength(4000) message?: string;
 }

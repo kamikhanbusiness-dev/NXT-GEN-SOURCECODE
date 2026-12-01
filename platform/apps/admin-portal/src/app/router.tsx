@@ -28,6 +28,9 @@ const FormDesignerPage = lazy(() =>
   import('@/features/forms/FormDesignerPage').then((m) => ({ default: m.FormDesignerPage })),
 );
 const LeadsPage = lazy(() => import('@/features/leads/LeadsPage').then((m) => ({ default: m.LeadsPage })));
+const LeadDetailPage = lazy(() =>
+  import('@/features/leads/LeadDetailPage').then((m) => ({ default: m.LeadDetailPage })),
+);
 const AppointmentsPage = lazy(() =>
   import('@/features/bookings/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })),
 );
@@ -164,7 +167,14 @@ export const router = createBrowserRouter([
                   { path: ':id', element: <FormDesignerPage />, handle: { crumb: 'Designer' } },
                 ],
               },
-              { path: 'leads', element: <LeadsPage />, handle: { crumb: 'Leads' } },
+              {
+                path: 'leads',
+                handle: { crumb: 'Leads' },
+                children: [
+                  { index: true, element: <LeadsPage /> },
+                  { path: ':id', element: <LeadDetailPage />, handle: { crumb: 'Lead' } },
+                ],
+              },
               { path: 'appointments', element: <AppointmentsPage />, handle: { crumb: 'Bookings' } },
               { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
               { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },

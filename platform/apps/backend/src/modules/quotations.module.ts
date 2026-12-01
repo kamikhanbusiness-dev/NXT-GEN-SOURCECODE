@@ -11,6 +11,6 @@ import { UploadsModule } from './uploads.module';
   imports: [LeadsModule, UploadsModule],
   controllers: [AdminQuotationsController],
   providers: [QuotationUseCases, SubmitQuotationUseCase, SubmitWebsiteQuoteUseCase, EmailEstimateUseCase],
-  exports: [SubmitQuotationUseCase, SubmitWebsiteQuoteUseCase, EmailEstimateUseCase],
+  exports: [QuotationUseCases, SubmitQuotationUseCase, SubmitWebsiteQuoteUseCase, EmailEstimateUseCase],
 })
 export class QuotationsModule {}

@@ -8,3 +8,4 @@ export * from './content/site';
 export * from './content/quote';
 export * from './quote/estimate';
 export * from './quote/request';
+export * from './pipeline';

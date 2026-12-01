@@ -1465,7 +1465,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LeadResponse"
+                  "$ref": "#/components/schemas/LeadDetailResponse"
                 }
               }
             }
@@ -2626,6 +2626,104 @@
         "summary": "Generate slots in local wall-clock time (DST-safe); overlapping slots are skipped",
         "tags": [
           "admin: bookings"
+        ]
+      }
+    },
+    "/admin/v1/leads/{id}/quotations": {
+      "post": {
+        "operationId": "AdminPipeline_createQuotation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadQuotationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a quotation for a lead (customer details come from the lead; price it with POST /quotations/:id/items)",
+        "tags": [
+          "admin: pipeline"
+        ]
+      }
+    },
+    "/admin/v1/quotations/{id}/appointments": {
+      "post": {
+        "operationId": "AdminPipeline_scheduleJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book the job for an accepted quotation: claims the slot, links quotation and lead, emails the customer",
+        "tags": [
+          "admin: pipeline"
         ]
       }
     },
@@ -9998,7 +10096,155 @@
           "unknownKeys"
         ]
       },
-      "LeadResponse": {
+      "ActivityNoteResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "authorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "meta",
+          "authorId",
+          "authorName",
+          "createdAt"
+        ]
+      },
+      "LeadQuotationSummary": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "new",
+              "in_review",
+              "quoted",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "website_quote",
+              "quote_form",
+              "phone",
+              "email",
+              "referral",
+              "walk_in",
+              "other"
+            ],
+            "type": "string"
+          },
+          "jobStage": {
+            "nullable": true,
+            "enum": [
+              "to_schedule",
+              "scheduled",
+              "completed"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validUntil": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "channel",
+          "jobStage",
+          "id",
+          "reference",
+          "totalMinor",
+          "currency",
+          "submittedAt",
+          "validUntil"
+        ]
+      },
+      "LeadAppointmentSummary": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled",
+              "no_show"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "quotationId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "reference",
+          "startsAt",
+          "endsAt",
+          "quotationId"
+        ]
+      },
+      "LeadDetailResponse": {
         "type": "object",
         "properties": {
           "source": {
@@ -10028,6 +10274,28 @@
             ],
             "type": "string"
           },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNoteResponse"
+            }
+          },
+          "quotations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadQuotationSummary"
+            }
+          },
+          "appointments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadAppointmentSummary"
+            }
+          },
+          "statusAutomatic": {
+            "type": "boolean",
+            "description": "true once the lead has a quotation or booking: its status then follows them and can't be set by hand"
+          },
           "id": {
             "type": "string"
           },
@@ -10056,6 +10324,10 @@
           "attribution": {
             "type": "object",
             "additionalProperties": true
+          },
+          "lostReason": {
+            "type": "string",
+            "nullable": true
           },
           "score": {
             "type": "number"
@@ -10111,6 +10383,10 @@
         "required": [
           "source",
           "status",
+          "activity",
+          "quotations",
+          "appointments",
+          "statusAutomatic",
           "id",
           "fullName",
           "email",
@@ -10119,6 +10395,7 @@
           "postcode",
           "message",
           "attribution",
+          "lostReason",
           "score",
           "assignedTo",
           "duplicateOfId",
@@ -10221,6 +10498,147 @@
           "version"
         ]
       },
+      "LeadResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "quote_form",
+              "contact_form",
+              "callback",
+              "booking",
+              "review",
+              "phone",
+              "email",
+              "referral",
+              "manual",
+              "other"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "contacted",
+              "qualified",
+              "proposal",
+              "won",
+              "lost",
+              "duplicate"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "lostReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "number"
+          },
+          "assignedTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "duplicateOfId": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true
+          },
+          "submissionCount": {
+            "type": "number"
+          },
+          "lastSubmittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastContactedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "convertedQuotationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "convertedAppointmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "status",
+          "id",
+          "fullName",
+          "email",
+          "phone",
+          "phoneE164",
+          "postcode",
+          "message",
+          "attribution",
+          "lostReason",
+          "score",
+          "assignedTo",
+          "duplicateOfId",
+          "serviceId",
+          "areaId",
+          "submissionCount",
+          "lastSubmittedAt",
+          "lastContactedAt",
+          "convertedQuotationId",
+          "convertedAppointmentId",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ]
+      },
       "AddNoteDto": {
         "type": "object",
         "properties": {
@@ -10240,45 +10658,6 @@
         },
         "required": [
           "body"
-        ]
-      },
-      "ActivityNoteResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "authorId": {
-            "type": "string",
-            "nullable": true
-          },
-          "authorName": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "body",
-          "meta",
-          "authorId",
-          "authorName",
-          "createdAt"
         ]
       },
       "QuotationResponse": {
@@ -10587,6 +10966,90 @@
           "sortOrder"
         ]
       },
+      "AppointmentResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "cancelled",
+              "no_show"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "leadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The lead this job belongs to"
+          },
+          "quotationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The accepted quotation this job carries out, when booked from one"
+          },
+          "serviceId": {
+            "type": "string"
+          },
+          "slotId": {
+            "type": "string",
+            "nullable": true
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerTimezone": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "reference",
+          "leadId",
+          "quotationId",
+          "serviceId",
+          "slotId",
+          "startsAt",
+          "endsAt",
+          "customerTimezone",
+          "customerName",
+          "email",
+          "phone",
+          "postcode",
+          "version"
+        ]
+      },
       "QuotationDetailResponse": {
         "type": "object",
         "properties": {
@@ -10634,6 +11097,23 @@
             "items": {
               "$ref": "#/components/schemas/ActivityNoteResponse"
             }
+          },
+          "appointments": {
+            "description": "Jobs booked to carry this quotation out (BUSINESS-RULES #20), newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentResponse"
+            }
+          },
+          "jobStage": {
+            "nullable": true,
+            "description": "Where the job stands once accepted; null before acceptance",
+            "enum": [
+              "to_schedule",
+              "scheduled",
+              "completed"
+            ],
+            "type": "string"
           },
           "nextStatuses": {
             "type": "array",
@@ -10770,6 +11250,8 @@
           "attachments",
           "items",
           "activity",
+          "appointments",
+          "jobStage",
           "nextStatuses",
           "formVersion",
           "lead",
@@ -10921,78 +11403,6 @@
           }
         },
         "required": [
-          "version"
-        ]
-      },
-      "AppointmentResponse": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "no_show"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "serviceId": {
-            "type": "string"
-          },
-          "slotId": {
-            "type": "string",
-            "nullable": true
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "customerTimezone": {
-            "type": "string"
-          },
-          "customerName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true
-          },
-          "postcode": {
-            "type": "string",
-            "nullable": true
-          },
-          "version": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "status",
-          "id",
-          "reference",
-          "serviceId",
-          "slotId",
-          "startsAt",
-          "endsAt",
-          "customerTimezone",
-          "customerName",
-          "email",
-          "phone",
-          "postcode",
           "version"
         ]
       },
@@ -11163,6 +11573,49 @@
           "weekdays",
           "times",
           "durationMinutes"
+        ]
+      },
+      "CreateLeadQuotationDto": {
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "string",
+            "description": "Defaults to the lead's service.",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "string",
+            "description": "What the customer asked for, in the team's words.",
+            "maxLength": 4000
+          }
+        }
+      },
+      "ScheduleJobDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The quotation's current version (optimistic locking).",
+            "minimum": 1
+          },
+          "slotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "Service for the job; defaults to the quotation's service.",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Visible to the team on the job (access, parking, parts to bring…).",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "version",
+          "slotId"
         ]
       },
       "CreateTestimonialDto": {
@@ -13857,10 +14310,6 @@
             "type": "string",
             "description": "Customer's IANA timezone, e.g. Europe/London",
             "maxLength": 64
-          },
-          "quotationId": {
-            "type": "string",
-            "format": "uuid"
           },
           "website": {
             "type": "string"

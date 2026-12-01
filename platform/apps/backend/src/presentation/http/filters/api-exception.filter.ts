@@ -26,6 +26,8 @@ function fromPg(e: {
 }): AppError | null {
   switch (e.code) {
     case '23505':
+      if (e.constraint === 'appointments_one_active_per_quotation')
+        return new AppError('INVALID_TRANSITION', 'This quotation already has a booked job. Reschedule that one instead.');
       return new AppError('DUPLICATE', 'A record with these details already exists', { constraint: e.constraint });
     case '23P01':
       if (e.constraint === 'service_pricing_no_overlap') {
@@ -50,6 +52,8 @@ function fromPg(e: {
     case 'P0001':
       if (e.hint === 'FIELD_KEY_LOCKED') return new AppError('FIELD_KEY_LOCKED', e.message);
       if (e.hint === 'IMMUTABLE_RECORD') return new AppError('FORBIDDEN', 'Published versions cannot be changed');
+      // Sales pipeline guards (migration 20261201000011): the message is written for staff.
+      if (e.hint === 'PIPELINE_RULE') return new AppError('INVALID_TRANSITION', e.message);
       return null;
     case '22P02':
       return new AppError('VALIDATION_FAILED', 'Invalid identifier or value format');
