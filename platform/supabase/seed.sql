@@ -1,24 +1,7 @@
 -- Development seed. Mirrors the current nxt-gen prototype content (placeholders included)
 -- so the landing page renders identically when switched to the API. Not for production.
 
--- Landing page + sections -----------------------------------------------------
-insert into public.landing_pages (id, slug, title, seo_draft, seo_published, status, published_at) values
-  ('00000000-0000-4000-8000-000000000001', 'home', 'Home',
-   '{"title":"Air Conditioning Nottingham | NXTGEN Air Conditioning","description":"Air conditioning installation, servicing and repairs across Nottinghamshire. Instant online estimate."}',
-   '{"title":"Air Conditioning Nottingham | NXTGEN Air Conditioning","description":"Air conditioning installation, servicing and repairs across Nottinghamshire. Instant online estimate."}',
-   'published', now());
-
-insert into public.landing_sections (page_id, key, section_type, sort_order, draft, published, published_at)
-select '00000000-0000-4000-8000-000000000001', s.key, s.type, s.ord, s.doc, s.doc, now()
-from (values
-  ('hero', 'hero', 10, '{"eyebrow":"Nottingham air conditioning specialists","title":"Cool, quiet comfort, fitted in a day","subtitle":"Installation, servicing and repairs for homes and businesses across Nottinghamshire.","ctas":[{"label":"Get an instant estimate","href":"/get-a-quote","variant":"primary"},{"label":"Call us","href":"tel:01150000000","variant":"secondary"}],"media":{"kind":"scene","name":"hero"}}'::jsonb),
-  ('services', 'services', 20, '{"title":"Our services","subtitle":"Everything from a single bedroom unit to full commercial systems."}'::jsonb),
-  ('brands', 'brands', 25, '{"title":"Brands we fit","items":["Samsung","Daikin","Mitsubishi","Hitachi"]}'::jsonb),
-  ('stats', 'statistics', 30, '{"title":"Trusted locally"}'::jsonb),
-  ('testimonials', 'testimonials', 40, '{"title":"What our customers say"}'::jsonb),
-  ('faq', 'faq', 50, '{"title":"Frequently asked questions","categorySlug":"general"}'::jsonb),
-  ('cta', 'cta', 60, '{"title":"Ready for a cooler summer?","subtitle":"Get a price in under two minutes.","ctas":[{"label":"Start your estimate","href":"/get-a-quote","variant":"primary"}]}'::jsonb)
-) as s(key, type, ord, doc);
+-- Pages, menus and site settings come from seed-content.sql (the CMS replaced landing_pages/landing_sections).
 
 -- Services --------------------------------------------------------------------
 insert into public.service_categories (id, name, slug, sort_order) values

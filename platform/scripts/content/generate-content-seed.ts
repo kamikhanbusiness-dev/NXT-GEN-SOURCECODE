@@ -315,12 +315,14 @@ const sql: string[] = [
     return `insert into public.posts (slug, title, excerpt, category, status) values (${q(slug)}, ${q(post.title)}, ${q(post.excerpt)}, ${q(post.tag)}, 'draft') on conflict (slug) where deleted_at is null do nothing;`;
   }),
 ];
-// Quote form contact fields: the estimator row itself comes from its migration, so only the contact
-// settings are set here (both email and phone optional = visitor gives either; see contactNeedsEither).
+// Quote form contact fields. The estimator row comes from its migration without a "form" section, and
+// the app then uses DEFAULT_QUOTE_FORM (already the short contact step). If a form has been saved, set
+// its contact fields to match (both email and phone optional = visitor gives either; contactNeedsEither).
 sql.push(
   '',
-  '-- quote form: short contact step (first name + phone or email + postcode; the rest optional)',
-  `update public.quote_estimator set data = jsonb_set(data, '{form,contact}', ${q(DEFAULT_QUOTE_FORM.contact)}::jsonb) where id = 1;`,
+  '-- quote form: short contact step (first name + phone or email + postcode; the rest optional).',
+  '-- A fresh estimator has no saved form, so the app defaults (the same settings) apply; a saved form is updated.',
+  `update public.quote_estimator set data = jsonb_set(data, '{form,contact}', ${q(DEFAULT_QUOTE_FORM.contact)}::jsonb) where id = 1 and data ? 'form';`,
 );
 writeFileSync(join(ROOT, 'supabase/seed-content.sql'), `${sql.join('\n')}\n`);
 console.log(`wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${testimonials.length} testimonials, ${faqs.length + 3} FAQs, ${areas.length} areas, ${posts.length} draft posts`);

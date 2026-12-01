@@ -79,5 +79,6 @@ insert into public.posts (slug, title, excerpt, category, status) values ($q$kee
 insert into public.posts (slug, title, excerpt, category, status) values ($q$does-air-conditioning-need-planning-permission$q$, $q$Does air conditioning need planning permission?$q$, $q$Permitted development rules explained for homeowners.$q$, $q$Regulations$q$, 'draft') on conflict (slug) where deleted_at is null do nothing;
 insert into public.posts (slug, title, excerpt, category, status) values ($q$office-air-conditioning-a-guide-for-small-businesses$q$, $q$Office air conditioning: a guide for small businesses$q$, $q$Comfort, compliance and keeping staff productive.$q$, $q$Commercial$q$, 'draft') on conflict (slug) where deleted_at is null do nothing;
 
--- quote form: short contact step (first name + phone or email + postcode; the rest optional)
-update public.quote_estimator set data = jsonb_set(data, '{form,contact}', $q${"lastName":"optional","email":"optional","phone":"optional","postcode":"required","callbackTime":"optional","notes":"optional"}$q$::jsonb) where id = 1;
+-- quote form: short contact step (first name + phone or email + postcode; the rest optional).
+-- A fresh estimator has no saved form, so the app defaults (the same settings) apply; a saved form is updated.
+update public.quote_estimator set data = jsonb_set(data, '{form,contact}', $q${"lastName":"optional","email":"optional","phone":"optional","postcode":"required","callbackTime":"optional","notes":"optional"}$q$::jsonb) where id = 1 and data ? 'form';
