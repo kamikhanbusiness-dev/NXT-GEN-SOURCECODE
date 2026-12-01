@@ -16,7 +16,6 @@ additional_redirect_urls = ["http://localhost:5173/auth/accept"]
 enable_signup = false
 
 [auth.email]
-# Keep the email provider ON (password login). Public sign-up is blocked by [auth].enable_signup above;
-# (auth.email.enabled = false would disable email logins entirely.)
-enabled = true
+# Email/password login stays on (the default). Public sign-up is blocked by [auth].enable_signup above.
+# No `enabled` key here: current Supabase CLIs reject it and stop `supabase db push`.
 enable_confirmations = false
