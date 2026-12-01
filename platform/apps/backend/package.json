@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "jest --config jest.config.cjs",
-    "test:e2e": "nest build && node --test test/*.e2e.mjs",
+    "test:e2e": "nest build && node --test --test-concurrency=1 test/*.e2e.mjs",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/migrate.ts --seed-only",
     "db:types": "kysely-codegen --dialect postgres --date-parser string --numeric-parser number --include-pattern \"public.*\" --out-file src/infrastructure/persistence/database/db.types.ts && node scripts/patch-db-types.cjs",
