@@ -248,15 +248,25 @@ export class BookingUseCases {
     if (!q) throw AppError.notFound('Quotation', quotationId);
     if (q.version !== dto.version) throw AppError.conflict(q.version, q);
     if (q.status !== 'accepted')
-      throw new AppError('INVALID_TRANSITION', `Only an accepted quotation can be booked (${q.reference} is ${q.status.replace('_', ' ')})`);
-    if (!q.leadId) throw new AppError('INVALID_TRANSITION', `${q.reference} isn't linked to a lead, so it can't be booked`);
+      throw new AppError(
+        'INVALID_TRANSITION',
+        `Only an accepted quotation can be booked (${q.reference} is ${q.status.replace('_', ' ')})`,
+      );
+    if (!q.leadId)
+      throw new AppError('INVALID_TRANSITION', `${q.reference} isn't linked to a lead, so it can't be booked`);
     const live = (await this.bookings.listByQuotation(q.id)).find((a) => ['pending', 'confirmed'].includes(a.status));
     if (live)
-      throw new AppError('INVALID_TRANSITION', `${q.reference} already has a booked job (${live.reference}). Reschedule that one instead.`);
+      throw new AppError(
+        'INVALID_TRANSITION',
+        `${q.reference} already has a booked job (${live.reference}). Reschedule that one instead.`,
+      );
 
     const serviceRef = dto.serviceId ?? q.serviceId;
     const service = serviceRef ? await this.pricing.findServiceRef(serviceRef) : null;
-    if (!service) throw new AppError('VALIDATION_FAILED', 'Choose the service for this job', { fields: { serviceId: ['Required'] } });
+    if (!service)
+      throw new AppError('VALIDATION_FAILED', 'Choose the service for this job', {
+        fields: { serviceId: ['Required'] },
+      });
 
     const slot = await this.bookings.findSlot(dto.slotId);
     if (!slot) throw new AppError('SLOT_UNAVAILABLE', 'This time is no longer available');
@@ -290,7 +300,12 @@ export class BookingUseCases {
     );
     await this.activity.add(
       { quotationId: q.id },
-      { kind: 'system', body: `Job ${appt.reference} booked for ${when}`, authorId: actor.id, meta: { appointmentId: appt.id } },
+      {
+        kind: 'system',
+        body: `Job ${appt.reference} booked for ${when}`,
+        authorId: actor.id,
+        meta: { appointmentId: appt.id },
+      },
     );
     await this.notify('appointment.booked', appt, { manageUrl: this.manageUrl(appt.reference, token) });
     return this.get(appt.id);

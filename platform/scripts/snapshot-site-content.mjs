@@ -16,34 +16,40 @@ async function get(path) {
   return res.json();
 }
 
-const [layout, services, areas, testimonials, faqs, statistics, reviewSummary, sitemap, posts, quoteEstimator] = await Promise.all([
-  get('/layout'),
-  get('/services'),
-  get('/areas'),
-  get('/testimonials'),
-  get('/faqs'),
-  get('/statistics'),
-  get('/reviews/summary'),
-  get('/sitemap'),
-  get('/posts?pageSize=48'),
-  get('/quote-estimator'),
-]);
+const [layout, services, areas, testimonials, faqs, statistics, reviewSummary, sitemap, posts, quoteEstimator] =
+  await Promise.all([
+    get('/layout'),
+    get('/services'),
+    get('/areas'),
+    get('/testimonials'),
+    get('/faqs'),
+    get('/statistics'),
+    get('/reviews/summary'),
+    get('/sitemap'),
+    get('/posts?pageSize=48'),
+    get('/quote-estimator'),
+  ]);
 
 const pageSlugs = sitemap
   .map((e) => e.path)
   .filter((p) => p === '/' || /^\/[a-z0-9-]+$/.test(p))
   .map((p) => (p === '/' ? 'home' : p.slice(1)));
 // Pages hidden from the sitemap (noindex) still need a fallback: always include the built-in ones.
-for (const s of ['home', 'services', 'areas', 'about', 'contact', 'blog', 'get-a-quote']) if (!pageSlugs.includes(s)) pageSlugs.push(s);
+for (const s of ['home', 'services', 'areas', 'about', 'contact', 'blog', 'get-a-quote'])
+  if (!pageSlugs.includes(s)) pageSlugs.push(s);
 
 const pages = Object.fromEntries(
   await Promise.all(pageSlugs.map(async (slug) => [slug, await get(`/pages/${slug}`).catch(() => null)])),
 );
-const serviceDetails = Object.fromEntries(await Promise.all(services.map(async (s) => [s.slug, await get(`/services/${s.slug}`)])));
+const serviceDetails = Object.fromEntries(
+  await Promise.all(services.map(async (s) => [s.slug, await get(`/services/${s.slug}`)])),
+);
 const areaDetails = Object.fromEntries(
   await Promise.all(areas.filter((a) => a.kind !== 'region').map(async (a) => [a.slug, await get(`/areas/${a.slug}`)])),
 );
-const postDetails = Object.fromEntries(await Promise.all(posts.items.map(async (p) => [p.slug, await get(`/posts/${p.slug}`)])));
+const postDetails = Object.fromEntries(
+  await Promise.all(posts.items.map(async (p) => [p.slug, await get(`/posts/${p.slug}`)])),
+);
 const faqsByCategory = Object.fromEntries(
   await Promise.all(faqs.categories.map(async (c) => [c.slug, await get(`/faqs?category=${c.slug}`)])),
 );

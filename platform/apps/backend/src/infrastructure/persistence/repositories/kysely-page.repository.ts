@@ -37,7 +37,12 @@ export class KyselyPageRepository implements PageRepository {
   }
 
   async findById(id: string): Promise<Page | null> {
-    const row = await this.database.db.selectFrom('pages').selectAll().where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
+    const row = await this.database.db
+      .selectFrom('pages')
+      .selectAll()
+      .where('id', '=', id)
+      .where('deleted_at', 'is', null)
+      .executeTakeFirst();
     return row ? toPage(row) : null;
   }
 
@@ -50,7 +55,14 @@ export class KyselyPageRepository implements PageRepository {
       .where('deleted_at', 'is', null)
       .where('published', 'is not', null)
       .executeTakeFirst();
-    return row ? { slug: row.slug, doc: row.published as unknown as PageDocument, publishedAt: row.published_at, updatedAt: row.updated_at } : null;
+    return row
+      ? {
+          slug: row.slug,
+          doc: row.published as unknown as PageDocument,
+          publishedAt: row.published_at,
+          updatedAt: row.updated_at,
+        }
+      : null;
   }
 
   async findDraft(slug: string): Promise<PublishedPage | null> {
@@ -60,7 +72,14 @@ export class KyselyPageRepository implements PageRepository {
       .where('slug', '=', slug)
       .where('deleted_at', 'is', null)
       .executeTakeFirst();
-    return row ? { slug: row.slug, doc: row.draft as unknown as PageDocument, publishedAt: row.published_at, updatedAt: row.updated_at } : null;
+    return row
+      ? {
+          slug: row.slug,
+          doc: row.draft as unknown as PageDocument,
+          publishedAt: row.published_at,
+          updatedAt: row.updated_at,
+        }
+      : null;
   }
 
   async slugTaken(slug: string, exceptId?: string): Promise<boolean> {
@@ -78,7 +97,11 @@ export class KyselyPageRepository implements PageRepository {
     return toPage(row);
   }
 
-  update(id: string, expectedVersion: number, patch: Parameters<PageRepository['update']>[2]): Promise<Versioned<Page>> {
+  update(
+    id: string,
+    expectedVersion: number,
+    patch: Parameters<PageRepository['update']>[2],
+  ): Promise<Versioned<Page>> {
     return versionedUpdate(
       this.database.db,
       'pages',
@@ -122,7 +145,13 @@ export class KyselyPageRepository implements PageRepository {
       .orderBy('r.revision_no', 'desc')
       .limit(100)
       .execute();
-    return rows.map((r) => ({ revisionNo: r.revision_no, note: r.note, createdAt: r.created_at, createdBy: r.created_by, authorName: r.full_name }));
+    return rows.map((r) => ({
+      revisionNo: r.revision_no,
+      note: r.note,
+      createdAt: r.created_at,
+      createdBy: r.created_by,
+      authorName: r.full_name,
+    }));
   }
 
   async findRevision(pageId: string, revisionNo: number): Promise<PageRevision | null> {
@@ -133,14 +162,25 @@ export class KyselyPageRepository implements PageRepository {
       .where('revision_no', '=', revisionNo)
       .executeTakeFirst();
     return r
-      ? { revisionNo: r.revision_no, note: r.note, createdAt: r.created_at, createdBy: r.created_by, authorName: null, doc: r.doc as unknown as PageDocument }
+      ? {
+          revisionNo: r.revision_no,
+          note: r.note,
+          createdAt: r.created_at,
+          createdBy: r.created_by,
+          authorName: null,
+          doc: r.doc as unknown as PageDocument,
+        }
       : null;
   }
 
   async listPublishedForSitemap() {
     const rows = await this.database.db
       .selectFrom('pages')
-      .select(['slug', 'updated_at', sql<boolean>`coalesce((published -> 'seo' ->> 'noindex')::boolean, false)`.as('noindex')])
+      .select([
+        'slug',
+        'updated_at',
+        sql<boolean>`coalesce((published -> 'seo' ->> 'noindex')::boolean, false)`.as('noindex'),
+      ])
       .where('deleted_at', 'is', null)
       .where('published', 'is not', null)
       .execute();

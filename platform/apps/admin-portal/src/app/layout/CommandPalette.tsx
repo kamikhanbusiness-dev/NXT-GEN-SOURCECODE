@@ -61,14 +61,42 @@ export function CommandPalette() {
     const pages: Command[] = NAV.flatMap((g) =>
       g.items
         .filter((i) => !i.role || can(i.role))
-        .map((i) => ({ id: `nav:${i.to}`, label: i.label, group: 'Go to', icon: i.icon, keywords: `${g.section} ${i.keywords ?? ''}`, run: go(i.to) })),
+        .map((i) => ({
+          id: `nav:${i.to}`,
+          label: i.label,
+          group: 'Go to',
+          icon: i.icon,
+          keywords: `${g.section} ${i.keywords ?? ''}`,
+          run: go(i.to),
+        })),
     );
     const actions: Command[] = [
       ...(CMS_ENABLED && can('editor')
         ? [
-            { id: 'new-page', label: 'New page', group: 'Create', icon: FilePlus2, keywords: 'add create landing', run: go('/pages?new=1') },
-            { id: 'new-post', label: 'New blog post', group: 'Create', icon: PenLine, keywords: 'article write', run: go('/posts/new') },
-            { id: 'upload', label: 'Upload images', group: 'Create', icon: Upload, keywords: 'media photo', run: go('/media?upload=1') },
+            {
+              id: 'new-page',
+              label: 'New page',
+              group: 'Create',
+              icon: FilePlus2,
+              keywords: 'add create landing',
+              run: go('/pages?new=1'),
+            },
+            {
+              id: 'new-post',
+              label: 'New blog post',
+              group: 'Create',
+              icon: PenLine,
+              keywords: 'article write',
+              run: go('/posts/new'),
+            },
+            {
+              id: 'upload',
+              label: 'Upload images',
+              group: 'Create',
+              icon: Upload,
+              keywords: 'media photo',
+              run: go('/media?upload=1'),
+            },
           ]
         : []),
       {
@@ -79,8 +107,22 @@ export function CommandPalette() {
         keywords: 'view live landing',
         run: () => window.open(import.meta.env.VITE_LANDING_URL ?? '/', '_blank', 'noopener'),
       },
-      { id: 'theme', label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', group: 'General', icon: theme === 'dark' ? Sun : Moon, keywords: 'theme appearance', run: toggle },
-      { id: 'signout', label: 'Sign out', group: 'General', icon: LogOut, keywords: 'logout', run: () => void signOut() },
+      {
+        id: 'theme',
+        label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+        group: 'General',
+        icon: theme === 'dark' ? Sun : Moon,
+        keywords: 'theme appearance',
+        run: toggle,
+      },
+      {
+        id: 'signout',
+        label: 'Sign out',
+        group: 'General',
+        icon: LogOut,
+        keywords: 'logout',
+        run: () => void signOut(),
+      },
     ];
     return [...pages, ...actions];
   }, [can, navigate, signOut, theme, toggle]);
@@ -137,7 +179,9 @@ export function CommandPalette() {
           }}
         >
           <D.Title className="sr-only">Search and jump to</D.Title>
-          <D.Description className="sr-only">Type to find a screen or action, use the arrow keys and press Enter.</D.Description>
+          <D.Description className="sr-only">
+            Type to find a screen or action, use the arrow keys and press Enter.
+          </D.Description>
           <div className="flex items-center gap-2.5 border-b px-4">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <input
@@ -153,8 +197,15 @@ export function CommandPalette() {
             />
             <kbd className="rounded border bg-muted px-1.5 text-[11px] text-muted-foreground">Esc</kbd>
           </div>
-          <div ref={listRef} id="command-results" role="listbox" className="scrollbar-thin max-h-[min(420px,60vh)] overflow-y-auto p-2">
-            {results.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>}
+          <div
+            ref={listRef}
+            id="command-results"
+            role="listbox"
+            className="scrollbar-thin max-h-[min(420px,60vh)] overflow-y-auto p-2"
+          >
+            {results.length === 0 && (
+              <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>
+            )}
             {Object.entries(groups).map(([group, items]) => (
               <div key={group} className="pb-1">
                 <p className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">{group}</p>
@@ -172,7 +223,10 @@ export function CommandPalette() {
                       i === active ? 'bg-accent text-foreground' : 'text-foreground/90',
                     )}
                   >
-                    <c.icon className={cn('size-4 shrink-0', i === active ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
+                    <c.icon
+                      className={cn('size-4 shrink-0', i === active ? 'text-primary' : 'text-muted-foreground')}
+                      aria-hidden
+                    />
                     <span className="flex-1 truncate">{c.label}</span>
                     {i === active && <CornerDownLeft className="size-3.5 text-muted-foreground" aria-hidden />}
                   </div>

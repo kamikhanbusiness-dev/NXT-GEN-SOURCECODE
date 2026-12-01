@@ -1,5 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { QUOTATION_TRANSITIONS, channelForLead, jobStage, type BulkResult, type QuotationStatus } from '@nxtgen/shared-types';
+import {
+  QUOTATION_TRANSITIONS,
+  channelForLead,
+  jobStage,
+  type BulkResult,
+  type QuotationStatus,
+} from '@nxtgen/shared-types';
 import { priceLine, resolveActiveTier } from '../../domain/services/pricing';
 import { totals, transitionQuotation, type Quotation } from '../../domain/quotations/quotation';
 import { DomainError } from '../../domain/shared/domain-error';
@@ -130,7 +136,10 @@ export class QuotationUseCases {
     const lead = await this.leads.findById(leadId);
     if (!lead) throw AppError.notFound('Lead', leadId);
     if (lead.status === 'duplicate')
-      throw new AppError('INVALID_TRANSITION', 'This lead is marked as a duplicate. Create the quotation on the original lead.');
+      throw new AppError(
+        'INVALID_TRANSITION',
+        'This lead is marked as a duplicate. Create the quotation on the original lead.',
+      );
     const actor = currentActor();
     const quotation = await this.quotations.create(
       {
@@ -160,11 +169,21 @@ export class QuotationUseCases {
     );
     await this.activity.add(
       { quotationId: quotation.id },
-      { kind: 'system', body: `Created from lead ${lead.fullName} by ${actor.fullName}`, authorId: actor.id, meta: { leadId: lead.id } },
+      {
+        kind: 'system',
+        body: `Created from lead ${lead.fullName} by ${actor.fullName}`,
+        authorId: actor.id,
+        meta: { leadId: lead.id },
+      },
     );
     await this.activity.add(
       { leadId: lead.id },
-      { kind: 'system', body: `Quotation ${quotation.reference} started`, authorId: actor.id, meta: { quotationId: quotation.id } },
+      {
+        kind: 'system',
+        body: `Quotation ${quotation.reference} started`,
+        authorId: actor.id,
+        meta: { quotationId: quotation.id },
+      },
     );
     return this.get(quotation.id);
   }
@@ -287,7 +306,10 @@ export class QuotationUseCases {
     if (!q) throw AppError.notFound('Quotation', id);
     const lines = q.items.filter((i) => i.pricingId);
     if (q.channel === 'website_quote')
-      throw new AppError('VALIDATION_FAILED', 'Website quotes are priced by the quote estimator. Edit the line items instead.');
+      throw new AppError(
+        'VALIDATION_FAILED',
+        'Website quotes are priced by the quote estimator. Edit the line items instead.',
+      );
     if (lines.length === 0) throw new AppError('VALIDATION_FAILED', 'Nothing to re-price');
     // Re-resolve each line to the tier currently in effect for the same tier code.
     const now = this.clock.now();

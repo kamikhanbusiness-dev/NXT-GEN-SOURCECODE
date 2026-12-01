@@ -60,10 +60,20 @@ export function IllustrationPickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Illustration library" description="Brand-coloured artwork for page sections. Free to use commercially, no credit needed." className="max-w-3xl">
+      <DialogContent
+        title="Illustration library"
+        description="Brand-coloured artwork for page sections. Free to use commercially, no credit needed."
+        className="max-w-3xl"
+      >
         <div className="relative max-w-xs">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search illustrations…" aria-label="Search illustrations" className="pl-8" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search illustrations…"
+            aria-label="Search illustrations"
+            className="pl-8"
+          />
         </div>
         <div className="max-h-[55vh] overflow-y-auto pr-1">
           {q.isPending ? (
@@ -73,7 +83,9 @@ export function IllustrationPickerDialog({
               ))}
             </div>
           ) : q.error ? (
-            <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-[13px] text-destructive">{(q.error as Error).message}. Is the website running at {base() || 'VITE_LANDING_URL'}?</p>
+            <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-[13px] text-destructive">
+              {(q.error as Error).message}. Is the website running at {base() || 'VITE_LANDING_URL'}?
+            </p>
           ) : !q.data?.length ? (
             <EmptyState
               icon={Palette}
@@ -116,7 +128,9 @@ export function IllustrationPickerDialog({
           )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t pt-4">
-          <p className="min-w-0 truncate text-[13px] text-muted-foreground">{pick ? `${pick.title} · ${pick.license}` : 'No illustration selected'}</p>
+          <p className="min-w-0 truncate text-[13px] text-muted-foreground">
+            {pick ? `${pick.title} · ${pick.license}` : 'No illustration selected'}
+          </p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel

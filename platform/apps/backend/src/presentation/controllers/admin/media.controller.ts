@@ -1,8 +1,18 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { MediaUseCases } from '../../../application/media/media.use-cases';
-import { ListMediaQueryDto, MediaPageResponse, MediaResponse, RegisterMediaDto, UpdateMediaDto } from '../../../application/media/media.dto';
-import { MediaTicketResponse, RequestMediaUploadDto, UploadUseCases } from '../../../application/uploads/uploads.use-cases';
+import {
+  ListMediaQueryDto,
+  MediaPageResponse,
+  MediaResponse,
+  RegisterMediaDto,
+  UpdateMediaDto,
+} from '../../../application/media/media.dto';
+import {
+  MediaTicketResponse,
+  RequestMediaUploadDto,
+  UploadUseCases,
+} from '../../../application/uploads/uploads.use-cases';
 import { AdminApi, Roles } from '../../http/decorators/route.decorators';
 import { Id } from '../../http/decorators/id-param.decorator';
 

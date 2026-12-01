@@ -23,14 +23,37 @@ import {
   Workflow,
   Wrench,
 } from 'lucide-react';
-import { BACKGROUNDS, BUTTON_VARIANTS, ICON_NAMES, SCENE_NAMES, type Block, type BlockType } from '@nxtgen/shared-types';
+import {
+  BACKGROUNDS,
+  BUTTON_VARIANTS,
+  ICON_NAMES,
+  SCENE_NAMES,
+  type Block,
+  type BlockType,
+} from '@nxtgen/shared-types';
 
 export type Field =
-  | { kind: 'text'; key: string; label: string; max: number; hint?: string; placeholder?: string; emphasis?: boolean; tokens?: string }
+  | {
+      kind: 'text';
+      key: string;
+      label: string;
+      max: number;
+      hint?: string;
+      placeholder?: string;
+      emphasis?: boolean;
+      tokens?: string;
+    }
   | { kind: 'textarea'; key: string; label: string; max: number; hint?: string; rows?: number }
   | { kind: 'rich'; key: string; label: string; hint?: string }
   | { kind: 'bool'; key: string; label: string; hint?: string }
-  | { kind: 'select'; key: string; label: string; options: readonly { value: string; label: string }[]; hint?: string; optional?: boolean }
+  | {
+      kind: 'select';
+      key: string;
+      label: string;
+      options: readonly { value: string; label: string }[];
+      hint?: string;
+      optional?: boolean;
+    }
   | { kind: 'number'; key: string; label: string; min: number; max: number; hint?: string }
   | { kind: 'ctas'; key: string; label: string; min: number; max: number }
   | { kind: 'media'; key: string; label: string; optional?: boolean; hint?: string }
@@ -94,7 +117,11 @@ const iconItems = (itemLabel: string, max: number): Field => ({
   create: () => ({ icon: 'check', title: '', text: '' }),
   summary: (i) => String(i.title || 'Untitled'),
 });
-const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 const t = (b: Block) => ('title' in b && typeof b.title === 'string' ? b.title.replace(/\*/g, '') : '');
 
 export const BLOCKS: Record<BlockType, BlockDef> = {
@@ -110,7 +137,13 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       { kind: 'text', key: 'trustLine', label: 'Trust line', max: 80, hint: 'Short reassurance under the buttons.' },
       { kind: 'bool', key: 'showRating', label: 'Show review rating', hint: 'Uses the rating from Site settings.' },
     ],
-    create: () => ({ eyebrow: '', title: '', ctas: [{ label: 'Get a quote', href: '/get-a-quote', variant: 'primary' }], showRating: true, trustLine: '' }),
+    create: () => ({
+      eyebrow: '',
+      title: '',
+      ctas: [{ label: 'Get a quote', href: '/get-a-quote', variant: 'primary' }],
+      showRating: true,
+      trustLine: '',
+    }),
   },
   page_hero: {
     label: 'Page hero',
@@ -121,7 +154,15 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       title(),
       { kind: 'rich', key: 'body', label: 'Intro text' },
       { kind: 'media', key: 'media', label: 'Picture', optional: true },
-      { kind: 'select', key: 'tone', label: 'Background', options: [{ value: 'light', label: 'Light' }, { value: 'ice', label: 'Ice blue' }] },
+      {
+        kind: 'select',
+        key: 'tone',
+        label: 'Background',
+        options: [
+          { value: 'light', label: 'Light' },
+          { value: 'ice', label: 'Ice blue' },
+        ],
+      },
       { kind: 'bool', key: 'showActions', label: 'Show “Get a quote” and “Speak to our experts” buttons' },
       { kind: 'bool', key: 'showServiceChips', label: 'Show quick links to each service' },
     ],
@@ -141,7 +182,15 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       { kind: 'bool', key: 'showActions', label: 'Show quote and call buttons' },
       { kind: 'bool', key: 'showAccreditations', label: 'Show accreditation badges' },
     ],
-    create: () => ({ title: '', body: '', media: { kind: 'scene', name: 'angled' }, reverse: false, background: 'white', showActions: true, showAccreditations: false }),
+    create: () => ({
+      title: '',
+      body: '',
+      media: { kind: 'scene', name: 'angled' },
+      reverse: false,
+      background: 'white',
+      showActions: true,
+      showAccreditations: false,
+    }),
     summary: (b) => (b.type === 'split' ? plain(b.body).slice(0, 80) : ''),
   },
   quick_quiz: {
@@ -161,7 +210,16 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
         min: 1,
         max: 3,
         fields: [
-          { kind: 'select', key: 'size', label: 'Opens the quote for', options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }] },
+          {
+            kind: 'select',
+            key: 'size',
+            label: 'Opens the quote for',
+            options: [
+              { value: 'small', label: 'Small' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'large', label: 'Large' },
+            ],
+          },
           { kind: 'text', key: 'label', label: 'Label', max: 40 },
           { kind: 'text', key: 'detail', label: 'Detail', max: 80 },
           { kind: 'select', key: 'icon', label: 'Icon', options: ICON_OPTIONS },
@@ -170,7 +228,12 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
         summary: (i) => String(i.label || i.size),
       },
     ],
-    create: () => ({ badges: [], title: '', intro: '', options: [{ size: 'small', label: 'One room', detail: '', icon: 'home' }] }),
+    create: () => ({
+      badges: [],
+      title: '',
+      intro: '',
+      options: [{ size: 'small', label: 'One room', detail: '', icon: 'home' }],
+    }),
   },
   features: {
     label: 'Features grid',
@@ -221,7 +284,17 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     description: 'Customer reviews slider (from Social proof → Reviews).',
     icon: Star,
     group: 'Live data',
-    fields: [title(), { kind: 'textarea', key: 'intro', label: 'Intro', max: 300, rows: 2, hint: '{rating}, {count} and {source} are filled in from Site settings.' }],
+    fields: [
+      title(),
+      {
+        kind: 'textarea',
+        key: 'intro',
+        label: 'Intro',
+        max: 300,
+        rows: 2,
+        hint: '{rating}, {count} and {source} are filled in from Site settings.',
+      },
+    ],
     create: () => ({ title: 'What our *customers* say', intro: 'Rated {rating}/5 from {count} reviews on {source}.' }),
   },
   faq: {
@@ -229,7 +302,17 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     description: 'Questions and answers (from Social proof → FAQs).',
     icon: HelpCircle,
     group: 'Live data',
-    fields: [title(), intro, { kind: 'text', key: 'category', label: 'Only this category', max: 80, hint: 'FAQ category slug. Leave empty to show all published FAQs.' }],
+    fields: [
+      title(),
+      intro,
+      {
+        kind: 'text',
+        key: 'category',
+        label: 'Only this category',
+        max: 80,
+        hint: 'FAQ category slug. Leave empty to show all published FAQs.',
+      },
+    ],
     create: () => ({ title: 'Frequently asked *questions*', intro: '' }),
   },
   brands: {
@@ -280,7 +363,10 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     description: 'Free text with headings, lists and links.',
     icon: FileText,
     group: 'Content',
-    fields: [{ ...title('Title (optional)'), hint: 'Optional. Wrap words in *asterisks* to highlight them in red.' } as Field, { kind: 'rich', key: 'body', label: 'Text' }],
+    fields: [
+      { ...title('Title (optional)'), hint: 'Optional. Wrap words in *asterisks* to highlight them in red.' } as Field,
+      { kind: 'rich', key: 'body', label: 'Text' },
+    ],
     create: () => ({ title: '', body: '' }),
     summary: (b) => (b.type === 'rich_text' ? plain(b.body).slice(0, 80) : ''),
   },

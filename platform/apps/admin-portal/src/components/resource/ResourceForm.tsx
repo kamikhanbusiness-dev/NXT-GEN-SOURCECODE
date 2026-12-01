@@ -59,7 +59,15 @@ export type FieldSpec = {
       options: { value: string; label: string }[] | (() => Promise<{ value: string; label: string }[]>);
     }
   | { type: 'datetime' }
-  | { type: 'lines'; max?: number; upper?: boolean; hint?: string; linePattern?: RegExp; lineMessage?: string; maxLines?: number }
+  | {
+      type: 'lines';
+      max?: number;
+      upper?: boolean;
+      hint?: string;
+      linePattern?: RegExp;
+      lineMessage?: string;
+      maxLines?: number;
+    }
   | { type: 'json' }
   | { type: 'rating' }
 );
@@ -77,7 +85,8 @@ function zodFor(f: FieldSpec): z.ZodTypeAny {
       if (f.min) s = s.min(f.min, `At least ${f.min} characters`);
       if (f.max) s = s.max(f.max, `At most ${f.max} characters`);
       if (f.email) return opt(z.string().trim().email('Enter a valid email, e.g. name@example.com'));
-      if (f.phone) return opt(z.string().trim().regex(UK_PHONE_RE, 'Enter a UK phone number, e.g. 0115 000 0000 or 07700 900000'));
+      if (f.phone)
+        return opt(z.string().trim().regex(UK_PHONE_RE, 'Enter a UK phone number, e.g. 0115 000 0000 or 07700 900000'));
       if (f.postcode) return opt(z.string().trim().regex(UK_POSTCODE_RE, 'Enter a UK postcode, e.g. NG1 1AA'));
       if (f.url) return opt(z.url('Enter a full URL (https://…)'));
       if (f.pattern)
@@ -91,7 +100,10 @@ function zodFor(f: FieldSpec): z.ZodTypeAny {
       if (f.required) s = s.trim().min(1, 'Required');
       if (f.min) {
         const min = f.min;
-        s = s.refine((v) => !v.trim() || v.trim().length >= min, `At least ${min} characters`) as unknown as z.ZodString;
+        s = s.refine(
+          (v) => !v.trim() || v.trim().length >= min,
+          `At least ${min} characters`,
+        ) as unknown as z.ZodString;
       }
       return f.max ? s.max(f.max, `At most ${f.max} characters`) : s;
     }
@@ -111,10 +123,15 @@ function zodFor(f: FieldSpec): z.ZodTypeAny {
     case 'lines': {
       const { linePattern, lineMessage, maxLines, upper } = f;
       return z.string().superRefine((v, ctx) => {
-        const lines = v.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => (upper ? l.toUpperCase() : l));
+        const lines = v
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => (upper ? l.toUpperCase() : l));
         if (maxLines && lines.length > maxLines) ctx.addIssue({ code: 'custom', message: `At most ${maxLines} lines` });
         const bad = linePattern ? lines.find((l) => !linePattern.test(l)) : undefined;
-        if (bad !== undefined) ctx.addIssue({ code: 'custom', message: `“${bad}”: ${lineMessage ?? 'invalid format'}` });
+        if (bad !== undefined)
+          ctx.addIssue({ code: 'custom', message: `“${bad}”: ${lineMessage ?? 'invalid format'}` });
       });
     }
     case 'rating':
@@ -215,7 +232,14 @@ function ResourceSelect({
   });
   const options = typeof spec.options === 'function' ? (q.data ?? []) : spec.options;
   return (
-    <NativeSelect id={id} aria-invalid={invalid} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} ref={selectRef}>
+    <NativeSelect
+      id={id}
+      aria-invalid={invalid}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={onBlur}
+      ref={selectRef}
+    >
       <option value="">{q.isLoading ? 'Loading…' : spec.required ? 'Choose…' : 'None'}</option>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -240,7 +264,17 @@ export interface ResourceFormProps {
   validate?: (values: Record<string, unknown>, mode: 'create' | 'edit') => Record<string, string>;
 }
 
-export function ResourceForm({ title, fields, row, defaults, open, onClose, onSubmit, readOnly, validate }: ResourceFormProps) {
+export function ResourceForm({
+  title,
+  fields,
+  row,
+  defaults,
+  open,
+  onClose,
+  onSubmit,
+  readOnly,
+  validate,
+}: ResourceFormProps) {
   const mode = row ? 'edit' : 'create';
   const active = React.useMemo(() => fields.filter((f) => !f.only || f.only === mode), [fields, mode]);
   // Only visible fields (showIf) are validated; cross-field rules (validate) run on top.
@@ -248,7 +282,8 @@ export function ResourceForm({ title, fields, row, defaults, open, onClose, onSu
     () => async (values, ctx, options) => {
       const visible = active.filter((f) => !f.showIf || f.showIf(values));
       const schema = z.object(Object.fromEntries(visible.map((f) => [f.name, zodFor(f)]))).superRefine((v, c) => {
-        for (const [path, message] of Object.entries(validate?.(values, mode) ?? {})) c.addIssue({ code: 'custom', path: [path], message });
+        for (const [path, message] of Object.entries(validate?.(values, mode) ?? {}))
+          c.addIssue({ code: 'custom', path: [path], message });
       });
       return (zodResolver(schema) as Resolver<FieldValues>)(values, ctx, options);
     },

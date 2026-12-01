@@ -10,7 +10,8 @@
 import { z } from 'zod';
 import { ICON_NAMES } from './blocks';
 
-const trimmed = (max: number, label = 'This field') => z.string().trim().max(max, `${label} must be ${max} characters or fewer`);
+const trimmed = (max: number, label = 'This field') =>
+  z.string().trim().max(max, `${label} must be ${max} characters or fewer`);
 const required = (max: number, label = 'This field') => trimmed(max, label).min(1, `${label} is required`);
 
 const pounds = z.number({ error: 'Enter an amount' }).min(0, 'Cannot be negative').max(100_000, 'Too large');
@@ -19,7 +20,8 @@ export const priceRangeSchema = z
   .refine(([min, max]) => min <= max, { message: 'The lowest price must not be above the highest' });
 export type PriceRange = z.infer<typeof priceRangeSchema>;
 
-const multiplier = (max = 3) => z.number({ error: 'Enter a number' }).min(0.1, 'At least 0.1').max(max, `At most ${max}`);
+const multiplier = (max = 3) =>
+  z.number({ error: 'Enter a number' }).min(0.1, 'At least 0.1').max(max, `At most ${max}`);
 
 /** Indoor unit capacities (kW) the estimator sizes rooms to. JSON keys are the kW figure as text. */
 export const UNIT_SIZE_KEYS = ['2', '2.5', '3.5', '5', '7.1', '10'] as const;
@@ -43,7 +45,10 @@ const perJob = z.object({ ...labelled, perJob: priceRangeSchema });
 export const ADD_ON_UNITS = ['perIndoorUnit', 'perSystem', 'perJob', 'annual'] as const;
 
 // ---------------------------------------------------------------- the quote form (website wizard)
-const optionValue = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase words and hyphens').max(40);
+const optionValue = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase words and hyphens')
+  .max(40);
 export const FIELD_MODES = ['required', 'optional', 'hidden'] as const;
 export type FieldMode = (typeof FIELD_MODES)[number];
 
@@ -51,16 +56,37 @@ export type FieldMode = (typeof FIELD_MODES)[number];
  * Email and phone both set to "optional" means the visitor can give either one, but must give
  * at least one (so the team can always reply). The website and the API both apply this rule.
  */
-export const contactNeedsEither = (c: { email: FieldMode; phone: FieldMode }) => c.email === 'optional' && c.phone === 'optional';
+export const contactNeedsEither = (c: { email: FieldMode; phone: FieldMode }) =>
+  c.email === 'optional' && c.phone === 'optional';
 /** title = short label in the progress bar; heading = the big question (*words* in red); intro under it. */
-const step = z.object({ title: required(40, 'Step label'), heading: required(120, 'Heading'), intro: trimmed(200, 'Intro') });
+const step = z.object({
+  title: required(40, 'Step label'),
+  heading: required(120, 'Heading'),
+  intro: trimmed(200, 'Intro'),
+});
 
 export const DEFAULT_QUOTE_FORM = {
   steps: {
-    property: { title: 'Property', heading: 'Tell us about your *property*', intro: 'This helps us recommend the right type of system.' },
-    rooms: { title: 'Rooms', heading: 'Which *rooms* need air conditioning?', intro: 'Add each room and its size — we’ll work out the cooling power needed as you type.' },
-    options: { title: 'Options', heading: 'Choose your *system & options*', intro: 'Not sure? Leave the defaults — they suit most homes.' },
-    details: { title: 'Your details', heading: 'Where should we send your *estimate*?', intro: 'We’ll email you a copy and call to arrange your free, no-obligation survey.' },
+    property: {
+      title: 'Property',
+      heading: 'Tell us about your *property*',
+      intro: 'This helps us recommend the right type of system.',
+    },
+    rooms: {
+      title: 'Rooms',
+      heading: 'Which *rooms* need air conditioning?',
+      intro: 'Add each room and its size — we’ll work out the cooling power needed as you type.',
+    },
+    options: {
+      title: 'Options',
+      heading: 'Choose your *system & options*',
+      intro: 'Not sure? Leave the defaults — they suit most homes.',
+    },
+    details: {
+      title: 'Your details',
+      heading: 'Where should we send your *estimate*?',
+      intro: 'We’ll email you a copy and call to arrange your free, no-obligation survey.',
+    },
   },
   buildingTypes: {
     domestic: [
@@ -97,7 +123,14 @@ export const DEFAULT_QUOTE_FORM = {
   maxRooms: 12,
   maxRoomLengthM: 60,
   // Short contact step: first name, phone or email (both optional = either one), postcode. The rest is optional.
-  contact: { lastName: 'optional', email: 'optional', phone: 'optional', postcode: 'required', callbackTime: 'optional', notes: 'optional' },
+  contact: {
+    lastName: 'optional',
+    email: 'optional',
+    phone: 'optional',
+    postcode: 'required',
+    callbackTime: 'optional',
+    notes: 'optional',
+  },
   callbackTimes: [
     { value: 'morning', label: 'Morning', hint: '8am – 12pm' },
     { value: 'afternoon', label: 'Afternoon', hint: '12pm – 5pm' },
@@ -110,7 +143,11 @@ export const DEFAULT_QUOTE_FORM = {
   successMessage: 'One of our engineers will call you to confirm the details and arrange a free survey.',
 } as const;
 
-const choice = z.object({ value: optionValue, label: required(60, 'Option'), icon: z.enum(ICON_NAMES).default('home') });
+const choice = z.object({
+  value: optionValue,
+  label: required(60, 'Option'),
+  icon: z.enum(ICON_NAMES).default('home'),
+});
 const sizeChoice = z.object({ value: optionValue, label: required(60, 'Option') });
 const unique = <T extends { value: string }>(a: T[]) => new Set(a.map((x) => x.value)).size === a.length;
 
@@ -161,7 +198,10 @@ export type QuoteForm = z.infer<typeof quoteFormSchema>;
 export const ROUTING_MODES = ['unassigned', 'person', 'round_robin'] as const;
 export const quoteRoutingSchema = z
   .object({ mode: z.enum(ROUTING_MODES), personId: z.string().uuid().nullable().default(null) })
-  .refine((r) => r.mode !== 'person' || !!r.personId, { path: ['personId'], message: 'Choose who receives new requests' });
+  .refine((r) => r.mode !== 'person' || !!r.personId, {
+    path: ['personId'],
+    message: 'Choose who receives new requests',
+  });
 export type QuoteRouting = z.infer<typeof quoteRoutingSchema>;
 
 export const quoteEstimatorSchema = z.object({
@@ -181,11 +221,31 @@ export const quoteEstimatorSchema = z.object({
   }),
   roomTypes: z.object(
     Object.fromEntries(
-      (['bedroom', 'living', 'office', 'kitchen', 'loft', 'conservatory', 'gardenRoom', 'openPlan', 'commercial', 'serverRoom'] as const).map(
-        (k) => [k, z.object({ ...labelled, loadMultiplier: multiplier(3) })],
-      ),
+      (
+        [
+          'bedroom',
+          'living',
+          'office',
+          'kitchen',
+          'loft',
+          'conservatory',
+          'gardenRoom',
+          'openPlan',
+          'commercial',
+          'serverRoom',
+        ] as const
+      ).map((k) => [k, z.object({ ...labelled, loadMultiplier: multiplier(3) })]),
     ) as Record<
-      'bedroom' | 'living' | 'office' | 'kitchen' | 'loft' | 'conservatory' | 'gardenRoom' | 'openPlan' | 'commercial' | 'serverRoom',
+      | 'bedroom'
+      | 'living'
+      | 'office'
+      | 'kitchen'
+      | 'loft'
+      | 'conservatory'
+      | 'gardenRoom'
+      | 'openPlan'
+      | 'commercial'
+      | 'serverRoom',
       z.ZodObject<{ label: z.ZodString; loadMultiplier: z.ZodNumber }>
     >,
   ),
@@ -194,7 +254,13 @@ export const quoteEstimatorSchema = z.object({
     new: z.object({ ...hinted, perSystem: priceRangeSchema, multiplier: multiplier(2) }),
     replacement: z.object({ ...hinted, perSystem: priceRangeSchema, multiplier: multiplier(2) }),
   }),
-  pipework: z.object({ upTo5: perSystem, '6to15': perSystem, '16to25': perSystem, over25: perSystem, unsure: perSystem }),
+  pipework: z.object({
+    upTo5: perSystem,
+    '6to15': perSystem,
+    '16to25': perSystem,
+    over25: perSystem,
+    unsure: perSystem,
+  }),
   outdoorMounting: z.object({ wallLow: perSystem, wallHigh: perSystem, ground: perSystem, roof: perSystem }),
   floorLevel: z.object({ ground: perJob, first: perJob, second: perJob, fourth: perJob }),
   electrics: z.object({ existing: perSystem, newCircuit: perSystem, unsure: perSystem }),
@@ -207,7 +273,12 @@ export const quoteEstimatorSchema = z.object({
       ]),
     ) as Record<
       'wifi' | 'condensatePump' | 'extendedWarranty' | 'maintenancePlan',
-      z.ZodObject<{ label: z.ZodString; hint: z.ZodString; unit: z.ZodEnum<{ [K in (typeof ADD_ON_UNITS)[number]]: K }>; price: typeof priceRangeSchema }>
+      z.ZodObject<{
+        label: z.ZodString;
+        hint: z.ZodString;
+        unit: z.ZodEnum<{ [K in (typeof ADD_ON_UNITS)[number]]: K }>;
+        price: typeof priceRangeSchema;
+      }>
     >,
   ),
   /** The website quote form: steps, options, which contact fields are asked, messages. */

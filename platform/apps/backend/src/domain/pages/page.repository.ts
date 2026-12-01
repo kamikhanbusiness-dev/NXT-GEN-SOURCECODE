@@ -21,7 +21,14 @@ export interface PageRepository {
   update(
     id: string,
     expectedVersion: number,
-    patch: { draft?: PageDocument; published?: PageDocument | null; publishedAt?: Date | null; publishedBy?: string | null; slug?: string; deletedAt?: Date },
+    patch: {
+      draft?: PageDocument;
+      published?: PageDocument | null;
+      publishedAt?: Date | null;
+      publishedBy?: string | null;
+      slug?: string;
+      deletedAt?: Date;
+    },
   ): Promise<Versioned<Page>>;
   addRevision(pageId: string, doc: PageDocument, note: string): Promise<number>;
   listRevisions(pageId: string): Promise<PageRevision[]>;

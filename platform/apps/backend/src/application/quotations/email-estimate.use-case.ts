@@ -1,5 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { buildEstimateEmailSchema, calculateEstimate, formatRange, quoteEstimatorSchema, type QuoteEstimator } from '@nxtgen/shared-types';
+import {
+  buildEstimateEmailSchema,
+  calculateEstimate,
+  formatRange,
+  quoteEstimatorSchema,
+  type QuoteEstimator,
+} from '@nxtgen/shared-types';
 import { REPOSITORIES } from '../../domain/shared/repository';
 import { type PricingRepository } from '../../domain/services/pricing.repository';
 import { type SiteRepository } from '../../domain/site/site.repository';
@@ -11,7 +17,6 @@ import { SPAM_GUARD, SpamGuard } from '../ports/spam-guard.port';
 import { greetingName } from './greeting-name';
 
 const pounds = (n: number) => Math.round(n * 100);
-
 
 /**
  * "Email me my estimate" from the instant quote wizard, for visitors not ready to request a survey.
@@ -53,8 +58,16 @@ export class EmailEstimateUseCase {
       return { sent: true };
     }
 
-    const estimate = calculateEstimate(cfg, { propertyType: req.propertyType, unit: req.unit, rooms: req.rooms, ...req.options });
-    if (!estimate.installRange) throw new AppError('VALIDATION_FAILED', 'Add the size of at least one room', { fields: { rooms: ['Add the size of at least one room'] } });
+    const estimate = calculateEstimate(cfg, {
+      propertyType: req.propertyType,
+      unit: req.unit,
+      rooms: req.rooms,
+      ...req.options,
+    });
+    if (!estimate.installRange)
+      throw new AppError('VALIDATION_FAILED', 'Add the size of at least one room', {
+        fields: { rooms: ['Add the size of at least one room'] },
+      });
 
     const f = cfg.form;
     const building = f.buildingTypes[req.propertyType].find((b) => b.value === req.building)?.label ?? req.building;
@@ -78,7 +91,11 @@ export class EmailEstimateUseCase {
       phone: null,
       postcode: null,
       source: 'quote_form',
-      message: [`Asked for their estimate by email before finishing the online quote.`, `Estimate: ${install}${annual ? ` (+ maintenance ${annual}/yr)` : ''}`, ...summary].join('\n'),
+      message: [
+        `Asked for their estimate by email before finishing the online quote.`,
+        `Estimate: ${install}${annual ? ` (+ maintenance ${annual}/yr)` : ''}`,
+        ...summary,
+      ].join('\n'),
       attribution: { ...(req.attribution ?? {}), form: 'website-quote-email-estimate' },
       serviceId: service?.id ?? null,
       estimatedValueMinor: pounds(estimate.installRange[0]),

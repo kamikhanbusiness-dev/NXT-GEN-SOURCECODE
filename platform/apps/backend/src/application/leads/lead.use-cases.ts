@@ -164,7 +164,10 @@ export class LeadUseCases {
         currency: q.currency,
         submittedAt: q.submittedAt,
         validUntil: q.validUntil,
-        jobStage: jobStage(q.status, appointments.filter((a) => a.quotationId === q.id)),
+        jobStage: jobStage(
+          q.status,
+          appointments.filter((a) => a.quotationId === q.id),
+        ),
       })),
       appointments: appointments.map((a) => ({
         id: a.id,

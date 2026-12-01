@@ -14,7 +14,13 @@ import { UploadsModule } from './uploads.module';
 /** Website CMS: pages (blocks + revisions), blog, site settings, menus, media library, public read API. */
 @Module({
   imports: [UploadsModule],
-  controllers: [AdminPagesController, AdminPostsController, AdminSiteController, AdminMediaController, PublicCmsController],
+  controllers: [
+    AdminPagesController,
+    AdminPostsController,
+    AdminSiteController,
+    AdminMediaController,
+    PublicCmsController,
+  ],
   providers: [PageUseCases, PostUseCases, SiteUseCases, MediaUseCases, PublicCmsQueries],
 })
 export class CmsModule {}

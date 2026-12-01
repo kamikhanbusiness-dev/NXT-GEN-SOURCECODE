@@ -14,9 +14,39 @@ import { z } from 'zod';
 
 // ---------------------------------------------------------------- shared vocab (mirrors the website's design system)
 export const ICON_NAMES = [
-  'phone', 'mail', 'check', 'checkCircle', 'arrowRight', 'snowflake', 'wrench', 'gauge', 'shield', 'star', 'clock',
-  'mapPin', 'home', 'building', 'thermometer', 'sun', 'users', 'calendar', 'award', 'leaf', 'wind', 'pound', 'info',
-  'sparkles', 'ruler', 'server', 'quote', 'engineer', 'trophy', 'globe', 'card', 'briefcase', 'chat',
+  'phone',
+  'mail',
+  'check',
+  'checkCircle',
+  'arrowRight',
+  'snowflake',
+  'wrench',
+  'gauge',
+  'shield',
+  'star',
+  'clock',
+  'mapPin',
+  'home',
+  'building',
+  'thermometer',
+  'sun',
+  'users',
+  'calendar',
+  'award',
+  'leaf',
+  'wind',
+  'pound',
+  'info',
+  'sparkles',
+  'ruler',
+  'server',
+  'quote',
+  'engineer',
+  'trophy',
+  'globe',
+  'card',
+  'briefcase',
+  'chat',
 ] as const;
 export const SCENE_NAMES = ['remote', 'angled', 'outdoor', 'service', 'van', 'office'] as const;
 export const BACKGROUNDS = ['white', 'ice', 'grey', 'brand', 'navy'] as const;
@@ -38,7 +68,11 @@ export const linkHref = z
   .max(500)
   .refine(
     (v) =>
-      v === '{phoneHref}' || /^\/(?!\/)[^\s]*$/.test(v) || /^#[\w-]+$/.test(v) || /^https?:\/\/[^\s]+$/.test(v) || /^(tel|mailto):[^\s]+$/.test(v),
+      v === '{phoneHref}' ||
+      /^\/(?!\/)[^\s]*$/.test(v) ||
+      /^#[\w-]+$/.test(v) ||
+      /^https?:\/\/[^\s]+$/.test(v) ||
+      /^(tel|mailto):[^\s]+$/.test(v),
     'Use a page path like /contact, a full https:// URL, tel:, mailto: or {phoneHref}',
   );
 
@@ -60,7 +94,10 @@ export const mediaSchema = z.discriminatedUnion('kind', [
    */
   z.object({
     kind: z.literal('illustration'),
-    name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Choose an illustration').max(80),
+    name: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Choose an illustration')
+      .max(80),
     alt: trimmed(160, 'Alt text'),
   }),
   z.object({
@@ -253,8 +290,24 @@ export const postsBlock = z.object({
 });
 
 export const blockSchema = z.discriminatedUnion('type', [
-  heroBlock, pageHeroBlock, serviceDetailsBlock, splitBlock, quickQuizBlock, featuresBlock, processBlock, statsBlock, servicesBlock,
-  reviewsBlock, faqBlock, brandsBlock, teamBlock, ctaBlock, richTextBlock, areasBlock, contactBlock, postsBlock,
+  heroBlock,
+  pageHeroBlock,
+  serviceDetailsBlock,
+  splitBlock,
+  quickQuizBlock,
+  featuresBlock,
+  processBlock,
+  statsBlock,
+  servicesBlock,
+  reviewsBlock,
+  faqBlock,
+  brandsBlock,
+  teamBlock,
+  ctaBlock,
+  richTextBlock,
+  areasBlock,
+  contactBlock,
+  postsBlock,
 ]);
 export type Block = z.infer<typeof blockSchema>;
 export type BlockType = Block['type'];
@@ -267,9 +320,17 @@ export const seoSchema = z.object({
   /** Shown under the title in Google. 120–160 characters is ideal. */
   description: trimmed(170, 'Meta description').optional(),
   /** Social sharing image (1200×630). */
-  ogImage: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  ogImage: z
+    .string()
+    .url()
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
   /** Leave empty to use this page's own URL. */
-  canonical: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  canonical: z
+    .string()
+    .url()
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
   noindex: z.boolean().default(false),
 });
 export type Seo = z.infer<typeof seoSchema>;
@@ -288,17 +349,26 @@ export const pageDocumentSchema = z
       if (ids.has(b.id)) ctx.addIssue({ code: 'custom', path: ['blocks', i, 'id'], message: 'Duplicate block id' });
       ids.add(b.id);
       if (b.anchor) {
-        if (anchors.has(b.anchor)) ctx.addIssue({ code: 'custom', path: ['blocks', i, 'anchor'], message: `Anchor #${b.anchor} is used twice` });
+        if (anchors.has(b.anchor))
+          ctx.addIssue({ code: 'custom', path: ['blocks', i, 'anchor'], message: `Anchor #${b.anchor} is used twice` });
         anchors.add(b.anchor);
       }
     });
     const heroes = doc.blocks.filter((b) => !b.hidden && (b.type === 'hero' || b.type === 'page_hero')).length;
-    if (heroes > 1) ctx.addIssue({ code: 'custom', path: ['blocks'], message: 'A page can show only one hero (it holds the page’s main heading, H1)' });
+    if (heroes > 1)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['blocks'],
+        message: 'A page can show only one hero (it holds the page’s main heading, H1)',
+      });
   });
 export type PageDocument = z.infer<typeof pageDocumentSchema>;
 
 /** Parses a stored document for rendering: drops invalid blocks instead of failing the whole page. */
-export function parsePageForRender(raw: unknown): { doc: PageDocument | null; skipped: { index: number; type: unknown; issues: string[] }[] } {
+export function parsePageForRender(raw: unknown): {
+  doc: PageDocument | null;
+  skipped: { index: number; type: unknown; issues: string[] }[];
+} {
   if (!raw || typeof raw !== 'object') return { doc: null, skipped: [] };
   const r = raw as { title?: unknown; seo?: unknown; blocks?: unknown };
   const skipped: { index: number; type: unknown; issues: string[] }[] = [];
@@ -306,11 +376,20 @@ export function parsePageForRender(raw: unknown): { doc: PageDocument | null; sk
   (Array.isArray(r.blocks) ? r.blocks : []).forEach((b, index) => {
     const parsed = blockSchema.safeParse(b);
     if (parsed.success) blocks.push(parsed.data);
-    else skipped.push({ index, type: (b as { type?: unknown })?.type, issues: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) });
+    else
+      skipped.push({
+        index,
+        type: (b as { type?: unknown })?.type,
+        issues: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
+      });
   });
   const seo = seoSchema.safeParse(r.seo ?? {});
   return {
-    doc: { title: typeof r.title === 'string' ? r.title : '', seo: seo.success ? seo.data : { noindex: false }, blocks },
+    doc: {
+      title: typeof r.title === 'string' ? r.title : '',
+      seo: seo.success ? seo.data : { noindex: false },
+      blocks,
+    },
     skipped,
   };
 }

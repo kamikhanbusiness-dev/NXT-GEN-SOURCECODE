@@ -12,7 +12,10 @@ export function Breadcrumbs() {
         {crumbs.map((m, i) => {
           const last = i === crumbs.length - 1;
           return (
-            <li key={m.pathname} className={last ? 'flex min-w-0 items-center gap-1' : 'hidden items-center gap-1 md:flex'}>
+            <li
+              key={m.pathname}
+              className={last ? 'flex min-w-0 items-center gap-1' : 'hidden items-center gap-1 md:flex'}
+            >
               {i > 0 && <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden />}
               {last ? (
                 <span aria-current="page" className="truncate font-medium text-foreground">

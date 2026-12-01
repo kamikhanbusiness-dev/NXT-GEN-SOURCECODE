@@ -28,10 +28,17 @@ export class SiteUseCases {
     // Live mega menus (auto) can't also have fixed children: one source of truth per menu.
     items.forEach((item, i) => {
       if (item.auto && item.children?.length) {
-        throw new AppError('VALIDATION_FAILED', `“${item.label}” lists ${item.auto} automatically, so it can't have its own sub-items`, { fields: { [`items.${i}.children`]: ['Remove the sub-items or turn off the automatic list'] } });
+        throw new AppError(
+          'VALIDATION_FAILED',
+          `“${item.label}” lists ${item.auto} automatically, so it can't have its own sub-items`,
+          { fields: { [`items.${i}.children`]: ['Remove the sub-items or turn off the automatic list'] } },
+        );
       }
       item.children?.forEach((c, j) => {
-        if (c.children?.length) throw new AppError('VALIDATION_FAILED', 'Menus can be at most two levels deep', { fields: { [`items.${i}.children.${j}.children`]: ['Too deep'] } });
+        if (c.children?.length)
+          throw new AppError('VALIDATION_FAILED', 'Menus can be at most two levels deep', {
+            fields: { [`items.${i}.children.${j}.children`]: ['Too deep'] },
+          });
       });
     });
     const saved = await this.site.saveMenu(key, items, version);

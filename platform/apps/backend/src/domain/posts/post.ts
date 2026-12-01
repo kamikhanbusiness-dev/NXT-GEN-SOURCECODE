@@ -25,13 +25,28 @@ export const isLive = (p: Pick<Post, 'status' | 'publishedAt'>, now: Date) =>
 
 export const PostPolicy = {
   /** Publish now, or schedule when `at` is in the future. Thin posts are refused (SEO + quality). */
-  publish(post: Pick<Post, 'body' | 'title' | 'excerpt'>, at: Date | undefined, now: Date): { status: PostStatus; publishedAt: Date } {
-    const words = post.body.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+  publish(
+    post: Pick<Post, 'body' | 'title' | 'excerpt'>,
+    at: Date | undefined,
+    now: Date,
+  ): { status: PostStatus; publishedAt: Date } {
+    const words = post.body
+      .replace(/<[^>]*>/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
     if (words < 50) {
-      throw new DomainError('VALIDATION_FAILED', `This article has ${words} words. Write at least 50 before publishing.`, { fields: { body: ['Too short to publish'] } });
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        `This article has ${words} words. Write at least 50 before publishing.`,
+        { fields: { body: ['Too short to publish'] } },
+      );
     }
     if (!post.excerpt.trim()) {
-      throw new DomainError('VALIDATION_FAILED', 'Add a short excerpt before publishing (it is shown on the blog page and in search results).', { fields: { excerpt: ['Required to publish'] } });
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'Add a short excerpt before publishing (it is shown on the blog page and in search results).',
+        { fields: { excerpt: ['Required to publish'] } },
+      );
     }
     const when = at ?? now;
     return { status: when.getTime() > now.getTime() ? 'scheduled' : 'published', publishedAt: when };

@@ -21,7 +21,9 @@ export class PageVersionDto {
 
 export class RenamePageDto {
   @IsInt() @Min(1) version!: number;
-  @Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, { message: 'Use lowercase words separated by hyphens' }) @MaxLength(80) slug!: string;
+  @Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, { message: 'Use lowercase words separated by hyphens' })
+  @MaxLength(80)
+  slug!: string;
 }
 
 export class PageSummaryResponse {
@@ -41,7 +43,10 @@ export class PageSummaryResponse {
 export class PageDetailResponse extends PageSummaryResponse {
   /** PageDocument (see pageDocumentSchema in @nxtgen/shared-types) */
   @ApiProperty({ type: 'object', additionalProperties: true }) draft!: Record<string, unknown>;
-  @ApiProperty({ type: 'object', additionalProperties: true, nullable: true }) published!: Record<string, unknown> | null;
+  @ApiProperty({ type: 'object', additionalProperties: true, nullable: true }) published!: Record<
+    string,
+    unknown
+  > | null;
 }
 
 export class PageRevisionResponse {

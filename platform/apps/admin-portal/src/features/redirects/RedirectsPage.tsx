@@ -8,7 +8,8 @@ export const RedirectsPage = () => (
   <ResourcePage
     cfg={{
       title: 'Redirects',
-      description: 'Send visitors from an old address to a new one. Use a permanent (301) redirect when a page has moved for good.',
+      description:
+        'Send visitors from an old address to a new one. Use a permanent (301) redirect when a page has moved for good.',
       path: '/admin/v1/redirects',
       sortable: ['from_path', 'status_code', 'created_at'],
       defaultSort: 'from_path',
@@ -27,7 +28,12 @@ export const RedirectsPage = () => (
         {
           id: 'status_code',
           header: 'Type',
-          cell: ({ row }) => <Badge tone={row.original.statusCode === 301 || row.original.statusCode === 308 ? 'info' : 'neutral'}>{row.original.statusCode === 301 || row.original.statusCode === 308 ? 'Permanent' : 'Temporary'} · {row.original.statusCode}</Badge>,
+          cell: ({ row }) => (
+            <Badge tone={row.original.statusCode === 301 || row.original.statusCode === 308 ? 'info' : 'neutral'}>
+              {row.original.statusCode === 301 || row.original.statusCode === 308 ? 'Permanent' : 'Temporary'} ·{' '}
+              {row.original.statusCode}
+            </Badge>
+          ),
         },
         bool('isActive', 'Status', 'Active', 'Off'),
         when('created_at', 'Added'),
@@ -39,8 +45,25 @@ export const RedirectsPage = () => (
         mapRow: (r) => ({ ...r, statusCode: String(r.statusCode) }),
         toBody: (b) => ({ ...b, statusCode: b.statusCode ? Number(b.statusCode) : undefined }),
         fields: [
-          { name: 'fromPath', label: 'Old address', type: 'text', required: true, max: 300, pattern: /^\/[^\s?#]*$/, patternMessage: 'Start with / and leave out the domain, e.g. /old-page', hint: 'e.g. /air-con-nottingham' },
-          { name: 'toPath', label: 'New address', type: 'text', required: true, max: 500, pattern: /^(\/[^\s]*|https?:\/\/[^\s]+)$/, patternMessage: 'Use a path like /services or a full https:// URL' },
+          {
+            name: 'fromPath',
+            label: 'Old address',
+            type: 'text',
+            required: true,
+            max: 300,
+            pattern: /^\/[^\s?#]*$/,
+            patternMessage: 'Start with / and leave out the domain, e.g. /old-page',
+            hint: 'e.g. /air-con-nottingham',
+          },
+          {
+            name: 'toPath',
+            label: 'New address',
+            type: 'text',
+            required: true,
+            max: 500,
+            pattern: /^(\/[^\s]*|https?:\/\/[^\s]+)$/,
+            patternMessage: 'Use a path like /services or a full https:// URL',
+          },
           {
             name: 'statusCode',
             label: 'Type',
@@ -51,7 +74,14 @@ export const RedirectsPage = () => (
               { value: '302', label: 'Temporary (302): it will come back' },
             ],
           },
-          { name: 'note', label: 'Note', type: 'text', max: 200, wide: true, hint: 'Why it exists, e.g. “Old WordPress URL”.' },
+          {
+            name: 'note',
+            label: 'Note',
+            type: 'text',
+            max: 200,
+            wide: true,
+            hint: 'Why it exists, e.g. “Old WordPress URL”.',
+          },
           { name: 'isActive', label: 'Active', type: 'switch' },
         ],
       },

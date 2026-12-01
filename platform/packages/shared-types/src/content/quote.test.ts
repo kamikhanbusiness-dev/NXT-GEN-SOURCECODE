@@ -29,7 +29,12 @@ describe('site content defaults', () => {
   it('fills the content group for settings saved before it existed', () => {
     expect(withContentDefaults(undefined)).toEqual(DEFAULT_SITE_CONTENT);
     expect(withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer.callTitle).toBe('Talk to us');
-    expect(withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer.payments).toEqual(['visa', 'mastercard', 'paypal', 'finance']);
+    expect(withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer.payments).toEqual([
+      'visa',
+      'mastercard',
+      'paypal',
+      'finance',
+    ]);
     expect(withContentDefaults({ footer: { callTitle: '' } })).toEqual(DEFAULT_SITE_CONTENT); // invalid → defaults
   });
   it('defaults content when parsing old settings', () => {
@@ -44,8 +49,9 @@ describe('trust points', () => {
     expect(c.quotePage.highlights).toEqual([{ icon: 'shield', text: 'Fully insured' }]);
   });
   it('keeps the chosen icon', () => {
-    const c = withContentDefaults({ quotePage: { ...DEFAULT_SITE_CONTENT.quotePage, highlights: [{ icon: 'pound', text: 'Fixed prices' }] } });
+    const c = withContentDefaults({
+      quotePage: { ...DEFAULT_SITE_CONTENT.quotePage, highlights: [{ icon: 'pound', text: 'Fixed prices' }] },
+    });
     expect(c.quotePage.highlights[0]).toEqual({ icon: 'pound', text: 'Fixed prices' });
   });
 });
-

@@ -26,16 +26,30 @@ export class KyselyMediaRepository implements MediaRepository {
 
   async list(filter: { q?: string }, paging: Paging): Promise<ListResult<MediaItem>> {
     let q = this.database.db.selectFrom('media').where('deleted_at', 'is', null);
-    if (filter.q) q = q.where((eb) => eb.or([eb('file_name', 'ilike', likePattern(filter.q!)), eb('alt', 'ilike', likePattern(filter.q!))]));
+    if (filter.q)
+      q = q.where((eb) =>
+        eb.or([eb('file_name', 'ilike', likePattern(filter.q!)), eb('alt', 'ilike', likePattern(filter.q!))]),
+      );
     const [rows, count] = await Promise.all([
-      q.selectAll().orderBy(sql.ref(paging.sort), paging.dir).orderBy('id').limit(paging.pageSize).offset((paging.page - 1) * paging.pageSize).execute(),
+      q
+        .selectAll()
+        .orderBy(sql.ref(paging.sort), paging.dir)
+        .orderBy('id')
+        .limit(paging.pageSize)
+        .offset((paging.page - 1) * paging.pageSize)
+        .execute(),
       q.select((eb) => eb.fn.countAll<number>().as('n')).executeTakeFirstOrThrow(),
     ]);
     return { items: rows.map(toItem), total: Number(count.n) };
   }
 
   async findById(id: string): Promise<MediaItem | null> {
-    const r = await this.database.db.selectFrom('media').selectAll().where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
+    const r = await this.database.db
+      .selectFrom('media')
+      .selectAll()
+      .where('id', '=', id)
+      .where('deleted_at', 'is', null)
+      .executeTakeFirst();
     return r ? toItem(r) : null;
   }
 
@@ -71,7 +85,12 @@ export class KyselyMediaRepository implements MediaRepository {
   }
 
   async remove(id: string): Promise<boolean> {
-    const r = await this.database.db.updateTable('media').set({ deleted_at: new Date() }).where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
+    const r = await this.database.db
+      .updateTable('media')
+      .set({ deleted_at: new Date() })
+      .where('id', '=', id)
+      .where('deleted_at', 'is', null)
+      .executeTakeFirst();
     return Number(r.numUpdatedRows) > 0;
   }
 }

@@ -1,5 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { withContentDefaults, type MenuItem, type PageDocument, type QuoteEstimator, type SiteSettings } from '@nxtgen/shared-types';
+import {
+  withContentDefaults,
+  type MenuItem,
+  type PageDocument,
+  type QuoteEstimator,
+  type SiteSettings,
+} from '@nxtgen/shared-types';
 import { pagePath } from '../../domain/pages/page';
 import type { PageRepository, PublishedPage } from '../../domain/pages/page.repository';
 import type { PostRepository } from '../../domain/posts/post.repository';
@@ -34,12 +40,23 @@ export class PublicCmsQueries {
 
   /** Everything the header and footer need, in one cached call. */
   async layout() {
-    const [settings, menus, services, areas] = await Promise.all([this.site.getSettings(), this.site.getMenus(), this.reader.services(), this.reader.areas()]);
+    const [settings, menus, services, areas] = await Promise.all([
+      this.site.getSettings(),
+      this.site.getMenus(),
+      this.reader.services(),
+      this.reader.areas(),
+    ]);
     if (!settings) throw AppError.notFound('Site settings');
     return {
       // Settings saved before the `content` group existed get the default copy.
-      settings: { ...(settings.data as SiteSettings), content: withContentDefaults((settings.data as Partial<SiteSettings>).content) },
-      menus: { header: menus.header.data, topbar: menus.topbar.data, footer: menus.footer.data } as Record<string, MenuItem[]>,
+      settings: {
+        ...(settings.data as SiteSettings),
+        content: withContentDefaults((settings.data as Partial<SiteSettings>).content),
+      },
+      menus: { header: menus.header.data, topbar: menus.topbar.data, footer: menus.footer.data } as Record<
+        string,
+        MenuItem[]
+      >,
       nav: {
         services: services.map((s) => ({ slug: s.slug, name: s.name, icon: s.icon, summary: s.summary })),
         areas: areas.filter((a) => a.kind !== 'region').map((a) => ({ slug: a.slug, name: a.name })),
@@ -92,10 +109,20 @@ export class PublicCmsQueries {
     ]);
     const now = new Date().toISOString();
     return [
-      ...pages.filter((p) => !p.noindex).map((p) => ({ path: pagePath(p.slug), lastModified: p.updatedAt.toISOString(), priority: p.slug === 'home' ? 1 : 0.8 })),
+      ...pages
+        .filter((p) => !p.noindex)
+        .map((p) => ({
+          path: pagePath(p.slug),
+          lastModified: p.updatedAt.toISOString(),
+          priority: p.slug === 'home' ? 1 : 0.8,
+        })),
       ...services.map((s) => ({ path: `/services/${s.slug}`, lastModified: now, priority: 0.9 })),
-      ...areas.filter((a) => a.kind !== 'region').map((a) => ({ path: `/areas/${a.slug}`, lastModified: now, priority: 0.7 })),
-      ...posts.filter((p) => !p.noindex).map((p) => ({ path: `/blog/${p.slug}`, lastModified: p.updatedAt.toISOString(), priority: 0.6 })),
+      ...areas
+        .filter((a) => a.kind !== 'region')
+        .map((a) => ({ path: `/areas/${a.slug}`, lastModified: now, priority: 0.7 })),
+      ...posts
+        .filter((p) => !p.noindex)
+        .map((p) => ({ path: `/blog/${p.slug}`, lastModified: p.updatedAt.toISOString(), priority: 0.6 })),
     ];
   }
 }

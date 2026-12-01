@@ -3,19 +3,49 @@ import * as React from 'react';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { AlertCircle, CalendarClock, Eye, EyeOff, ImageIcon, Loader2, MoreHorizontal, Newspaper, PenLine, Plus, Rocket, Save, Search, Trash2, X } from 'lucide-react';
+import {
+  AlertCircle,
+  CalendarClock,
+  Eye,
+  EyeOff,
+  ImageIcon,
+  Loader2,
+  MoreHorizontal,
+  Newspaper,
+  PenLine,
+  Plus,
+  Rocket,
+  Save,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { POST_STATUSES, postSchema, readingMinutes, type PostInput, type PostStatus } from '@nxtgen/shared-types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { useConfirm } from '@/components/common/ConfirmDialog';
-import { Grid2, Section, SwitchField, TextAreaField, TextField, issuesToErrors, type Errors } from '@/components/cms/fields';
+import {
+  Grid2,
+  Section,
+  SwitchField,
+  TextAreaField,
+  TextField,
+  issuesToErrors,
+  type Errors,
+} from '@/components/cms/fields';
 import { RichTextEditor } from '@/components/cms/RichTextEditor';
 import { MediaPickerDialog } from '@/features/media/MediaLibrary';
 import { raw } from '@/components/resource/ResourcePage';
@@ -36,17 +66,31 @@ interface Post extends PostInput {
 }
 
 const api = {
-  list: (q: { page: number; status?: string; q?: string }) => raw('GET', '/admin/v1/posts', undefined, { pageSize: 20, ...q }) as Promise<{ items: Post[]; total: number; totalPages: number; page: number }>,
+  list: (q: { page: number; status?: string; q?: string }) =>
+    raw('GET', '/admin/v1/posts', undefined, { pageSize: 20, ...q }) as Promise<{
+      items: Post[];
+      total: number;
+      totalPages: number;
+      page: number;
+    }>,
   get: (id: string) => raw('GET', `/admin/v1/posts/${id}`) as Promise<Post>,
   create: (p: PostInput) => raw('POST', '/admin/v1/posts', p) as Promise<Post>,
-  update: (id: string, version: number, post: PostInput) => raw('PATCH', `/admin/v1/posts/${id}`, { version, post }) as Promise<Post>,
-  publish: (id: string, version: number, publishAt?: string) => raw('POST', `/admin/v1/posts/${id}/publish`, { version, publishAt }) as Promise<Post>,
-  unpublish: (id: string, version: number) => raw('POST', `/admin/v1/posts/${id}/unpublish`, { version }) as Promise<Post>,
+  update: (id: string, version: number, post: PostInput) =>
+    raw('PATCH', `/admin/v1/posts/${id}`, { version, post }) as Promise<Post>,
+  publish: (id: string, version: number, publishAt?: string) =>
+    raw('POST', `/admin/v1/posts/${id}/publish`, { version, publishAt }) as Promise<Post>,
+  unpublish: (id: string, version: number) =>
+    raw('POST', `/admin/v1/posts/${id}/unpublish`, { version }) as Promise<Post>,
   remove: (id: string, version: number) => raw('DELETE', `/admin/v1/posts/${id}`, { version }),
   preview: (id: string) => raw('POST', `/admin/v1/posts/${id}/preview-link`) as Promise<{ url: string }>,
 };
 
-const TONE: Record<PostStatus, 'neutral' | 'info' | 'success' | 'warning'> = { draft: 'neutral', scheduled: 'info', published: 'success', archived: 'neutral' };
+const TONE: Record<PostStatus, 'neutral' | 'info' | 'success' | 'warning'> = {
+  draft: 'neutral',
+  scheduled: 'info',
+  published: 'success',
+  archived: 'neutral',
+};
 export const PostStatusBadge = ({ p }: { p: Pick<Post, 'status' | 'publishedAt'> }) => (
   <Badge tone={TONE[p.status]}>
     {p.status === 'scheduled' && <CalendarClock />}
@@ -69,7 +113,11 @@ export function PostsListPage() {
     }, 300);
     return () => clearTimeout(t);
   }, [q]);
-  const list = useQuery({ queryKey: ['posts', status, query, page], queryFn: () => api.list({ page, status: status || undefined, q: query || undefined }), placeholderData: keepPreviousData });
+  const list = useQuery({
+    queryKey: ['posts', status, query, page],
+    queryFn: () => api.list({ page, status: status || undefined, q: query || undefined }),
+    placeholderData: keepPreviousData,
+  });
 
   return (
     <>
@@ -88,7 +136,11 @@ export function PostsListPage() {
         }
       />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex flex-wrap gap-0.5 rounded-lg border bg-muted/60 p-0.5" role="tablist" aria-label="Filter by status">
+        <div
+          className="inline-flex flex-wrap gap-0.5 rounded-lg border bg-muted/60 p-0.5"
+          role="tablist"
+          aria-label="Filter by status"
+        >
           {['', ...POST_STATUSES].map((s) => (
             <button
               key={s || 'all'}
@@ -98,7 +150,10 @@ export function PostsListPage() {
                 setStatus(s);
                 setPage(1);
               }}
-              className={cn('h-8 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:text-foreground', status === s && 'bg-card text-foreground shadow-card')}
+              className={cn(
+                'h-8 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:text-foreground',
+                status === s && 'bg-card text-foreground shadow-card',
+              )}
             >
               {s ? titleCase(s) : 'All'}
             </button>
@@ -106,7 +161,13 @@ export function PostsListPage() {
         </div>
         <div className="relative sm:w-72">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles…" aria-label="Search articles" className="pl-8" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search articles…"
+            aria-label="Search articles"
+            className="pl-8"
+          />
         </div>
       </div>
       {list.error ? (
@@ -124,7 +185,11 @@ export function PostsListPage() {
           <EmptyState
             icon={Newspaper}
             title={query || status ? 'No articles match' : 'No articles yet'}
-            description={query || status ? 'Try another filter.' : 'Answer the questions customers ask you most: costs, sizing, servicing, heat pumps.'}
+            description={
+              query || status
+                ? 'Try another filter.'
+                : 'Answer the questions customers ask you most: costs, sizing, servicing, heat pumps.'
+            }
             action={
               can('editor') &&
               !query &&
@@ -149,14 +214,20 @@ export function PostsListPage() {
                 className="group flex w-full items-center gap-4 rounded-xl border bg-card p-3 text-left shadow-card transition-colors hover:border-foreground/15"
               >
                 <span className="relative grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted">
-                  {p.coverUrl ? <img src={p.coverUrl} alt="" className="size-full object-cover" loading="lazy" /> : <ImageIcon className="size-5 text-muted-foreground/60" />}
+                  {p.coverUrl ? (
+                    <img src={p.coverUrl} alt="" className="size-full object-cover" loading="lazy" />
+                  ) : (
+                    <ImageIcon className="size-5 text-muted-foreground/60" />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-[14px] font-medium group-hover:text-primary">{p.title}</span>
                     <PostStatusBadge p={p} />
                   </span>
-                  <span className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">{p.excerpt || 'No excerpt'}</span>
+                  <span className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">
+                    {p.excerpt || 'No excerpt'}
+                  </span>
                   <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                     {p.category && <span>{p.category}</span>}
                     <span>{p.readingMinutes} min read</span>
@@ -177,7 +248,12 @@ export function PostsListPage() {
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((x) => x - 1)}>
               Previous
             </Button>
-            <Button variant="outline" size="sm" disabled={page >= list.data.totalPages} onClick={() => setPage((x) => x + 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= list.data.totalPages}
+              onClick={() => setPage((x) => x + 1)}
+            >
               Next
             </Button>
           </div>
@@ -188,7 +264,18 @@ export function PostsListPage() {
 }
 
 // ---------------------------------------------------------------- editor
-const EMPTY: PostInput = { title: '', slug: '', excerpt: '', body: '', coverUrl: undefined, coverAlt: '', category: '', tags: [], authorName: '', seo: { noindex: false } };
+const EMPTY: PostInput = {
+  title: '',
+  slug: '',
+  excerpt: '',
+  body: '',
+  coverUrl: undefined,
+  coverAlt: '',
+  category: '',
+  tags: [],
+  authorName: '',
+  seo: { noindex: false },
+};
 const toInput = (p: Post): PostInput => ({
   title: p.title,
   slug: p.slug,
@@ -202,7 +289,17 @@ const toInput = (p: Post): PostInput => ({
   seo: (p.seo as PostInput['seo']) ?? { noindex: false },
 });
 
-function ScheduleDialog({ open, onOpenChange, onSchedule, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onSchedule: (iso: string) => void; busy: boolean }) {
+function ScheduleDialog({
+  open,
+  onOpenChange,
+  onSchedule,
+  busy,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onSchedule: (iso: string) => void;
+  busy: boolean;
+}) {
   const [at, setAt] = React.useState('');
   const min = new Date(Date.now() + 5 * 60_000).toISOString().slice(0, 16);
   React.useEffect(() => {
@@ -211,8 +308,17 @@ function ScheduleDialog({ open, onOpenChange, onSchedule, busy }: { open: boolea
   const valid = !!at && new Date(at).getTime() > Date.now();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Schedule publishing" description="The article goes live automatically at this time (UK time on your computer).">
-        <Input type="datetime-local" value={at} min={min} onChange={(e) => setAt(e.target.value)} aria-label="Publish at" />
+      <DialogContent
+        title="Schedule publishing"
+        description="The article goes live automatically at this time (UK time on your computer)."
+      >
+        <Input
+          type="datetime-local"
+          value={at}
+          min={min}
+          onChange={(e) => setAt(e.target.value)}
+          aria-label="Publish at"
+        />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
@@ -235,7 +341,13 @@ export function PostEditorPage() {
   const confirm = useConfirm();
   const { can, me } = useAuth();
   const readOnly = !can('editor');
-  const q = useQuery({ queryKey: ['posts', 'one', id], queryFn: () => api.get(id!), enabled: !isNew, staleTime: Infinity, refetchOnWindowFocus: false });
+  const q = useQuery({
+    queryKey: ['posts', 'one', id],
+    queryFn: () => api.get(id!),
+    enabled: !isNew,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
 
   const [post, setPost] = React.useState<Post | null>(null);
   const [form, setForm] = React.useState<PostInput>(() => ({ ...EMPTY, authorName: me?.fullName ?? '' }));
@@ -257,7 +369,10 @@ export function PostEditorPage() {
   }, [q.data, post?.id]);
 
   const parsed = React.useMemo(() => postSchema.safeParse(form), [form]);
-  const errors: Errors = { ...(showErrors && !parsed.success ? issuesToErrors(parsed.error.issues) : {}), ...serverErrors };
+  const errors: Errors = {
+    ...(showErrors && !parsed.success ? issuesToErrors(parsed.error.issues) : {}),
+    ...serverErrors,
+  };
   const dirty = JSON.stringify(form) !== saved;
   const set = <K extends keyof PostInput>(k: K, v: PostInput[K]) => {
     setServerErrors((e) => {
@@ -277,7 +392,12 @@ export function PostEditorPage() {
   );
   React.useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    void confirm({ title: 'Leave without saving?', description: 'Your changes to this article will be lost.', confirmLabel: 'Leave', destructive: true }).then((ok) => (ok ? blocker.proceed() : blocker.reset()));
+    void confirm({
+      title: 'Leave without saving?',
+      description: 'Your changes to this article will be lost.',
+      confirmLabel: 'Leave',
+      destructive: true,
+    }).then((ok) => (ok ? blocker.proceed() : blocker.reset()));
   }, [blocker.state]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => {
     if (!dirty) return;
@@ -306,8 +426,12 @@ export function PostEditorPage() {
       } else toast.success('Saved');
     },
     onError: (e) => {
-      if (e instanceof ApiError && Object.keys(e.fields).length) setServerErrors(Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k.replace(/^post\./, ''), v[0]!])));
-      else if (e instanceof ApiError && e.code === 'DUPLICATE') setServerErrors({ slug: 'Another article already uses this address' });
+      if (e instanceof ApiError && Object.keys(e.fields).length)
+        setServerErrors(
+          Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k.replace(/^post\./, ''), v[0]!])),
+        );
+      else if (e instanceof ApiError && e.code === 'DUPLICATE')
+        setServerErrors({ slug: 'Another article already uses this address' });
       if (!(e instanceof ApiError && e.code === 'VALIDATION_FAILED' && !Object.keys(e.fields).length)) toastError(e);
       else toast.error(e.message);
     },
@@ -334,9 +458,19 @@ export function PostEditorPage() {
         return;
       }
       setPost(p);
-      toast.success(a === 'unpublish' ? 'Article unpublished' : p.status === 'scheduled' ? `Scheduled for ${dateTime(p.publishedAt)}` : 'Published', {
-        action: p.status === 'published' ? { label: 'View', onClick: () => window.open(siteUrl(`/blog/${p.slug}`), '_blank', 'noopener') } : undefined,
-      });
+      toast.success(
+        a === 'unpublish'
+          ? 'Article unpublished'
+          : p.status === 'scheduled'
+            ? `Scheduled for ${dateTime(p.publishedAt)}`
+            : 'Published',
+        {
+          action:
+            p.status === 'published'
+              ? { label: 'View', onClick: () => window.open(siteUrl(`/blog/${p.slug}`), '_blank', 'noopener') }
+              : undefined,
+        },
+      );
     },
     onError: toastError,
   });
@@ -371,7 +505,12 @@ export function PostEditorPage() {
         meta={
           <>
             {post ? <PostStatusBadge p={post} /> : <Badge>Not saved yet</Badge>}
-            {dirty && <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-warning" />Unsaved changes</span>}
+            {dirty && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-1.5 rounded-full bg-warning" />
+                Unsaved changes
+              </span>
+            )}
             {post && !dirty && <span>Saved {ago(post.updatedAt)}</span>}
             <span>{minutes} min read</span>
           </>
@@ -391,7 +530,12 @@ export function PostEditorPage() {
                   Preview
                 </Button>
               )}
-              <Button variant="outline" size="sm" onClick={() => save.mutate()} disabled={save.isPending || (!dirty && !isNew)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => save.mutate()}
+                disabled={save.isPending || (!dirty && !isNew)}
+              >
                 {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
                 {isNew ? 'Save draft' : 'Save'}
               </Button>
@@ -435,7 +579,15 @@ export function PostEditorPage() {
                         <DropdownMenuItem
                           className="text-destructive [&_svg]:text-destructive"
                           onSelect={async () => {
-                            if (await confirm({ title: 'Delete this article?', description: 'Add a redirect if other sites link to it.', confirmLabel: 'Delete', destructive: true })) lifecycle.mutate('delete');
+                            if (
+                              await confirm({
+                                title: 'Delete this article?',
+                                description: 'Add a redirect if other sites link to it.',
+                                confirmLabel: 'Delete',
+                                destructive: true,
+                              })
+                            )
+                              lifecycle.mutate('delete');
                           }}
                         >
                           <Trash2 />
@@ -465,8 +617,23 @@ export function PostEditorPage() {
                 if (!slugTouched) set('slug', slugify(v).slice(0, 100));
               }}
             />
-            <TextAreaField label="Excerpt" max={300} rows={2} value={form.excerpt} error={errors.excerpt} onChange={(v) => set('excerpt', v)} hint="One or two sentences shown on the blog list and in social shares." />
-            <RichTextEditor label="Body" value={form.body} onChange={(v) => set('body', v)} error={errors.body} minHeight={360} placeholder="Write the article. Use headings to break it into sections." />
+            <TextAreaField
+              label="Excerpt"
+              max={300}
+              rows={2}
+              value={form.excerpt}
+              error={errors.excerpt}
+              onChange={(v) => set('excerpt', v)}
+              hint="One or two sentences shown on the blog list and in social shares."
+            />
+            <RichTextEditor
+              label="Body"
+              value={form.body}
+              onChange={(v) => set('body', v)}
+              error={errors.body}
+              minHeight={360}
+              placeholder="Write the article. Use headings to break it into sections."
+            />
           </Section>
         </div>
 
@@ -480,15 +647,30 @@ export function PostEditorPage() {
                     <Button size="sm" variant="outline" onClick={() => setPicker(true)}>
                       Replace
                     </Button>
-                    <Button size="icon-sm" variant="outline" aria-label="Remove cover" onClick={() => set('coverUrl', undefined)}>
+                    <Button
+                      size="icon-sm"
+                      variant="outline"
+                      aria-label="Remove cover"
+                      onClick={() => set('coverUrl', undefined)}
+                    >
                       <X />
                     </Button>
                   </div>
                 </div>
-                <TextField label="Alt text" max={160} value={form.coverAlt} error={errors.coverAlt} onChange={(v) => set('coverAlt', v)} />
+                <TextField
+                  label="Alt text"
+                  max={160}
+                  value={form.coverAlt}
+                  error={errors.coverAlt}
+                  onChange={(v) => set('coverAlt', v)}
+                />
               </div>
             ) : (
-              <button type="button" onClick={() => setPicker(true)} className="grid aspect-[16/9] place-items-center rounded-lg border border-dashed text-[13px] text-muted-foreground hover:border-primary hover:text-primary">
+              <button
+                type="button"
+                onClick={() => setPicker(true)}
+                className="grid aspect-[16/9] place-items-center rounded-lg border border-dashed text-[13px] text-muted-foreground hover:border-primary hover:text-primary"
+              >
                 <span className="flex flex-col items-center gap-1.5">
                   <ImageIcon className="size-5" />
                   Choose a cover image
@@ -510,7 +692,13 @@ export function PostEditorPage() {
               }}
             />
             <Grid2>
-              <TextField label="Category" max={60} value={form.category} onChange={(v) => set('category', v)} placeholder="Advice" />
+              <TextField
+                label="Category"
+                max={60}
+                value={form.category}
+                onChange={(v) => set('category', v)}
+                placeholder="Advice"
+              />
               <TextField label="Author" max={80} value={form.authorName} onChange={(v) => set('authorName', v)} />
             </Grid2>
             <div className="grid gap-1.5">
@@ -519,9 +707,22 @@ export function PostEditorPage() {
               </label>
               <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card p-1.5 shadow-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
                 {form.tags.map((t) => (
-                  <span key={t} className="inline-flex h-7 items-center gap-1 rounded-md border bg-muted pl-2 pr-1 text-xs font-medium">
+                  <span
+                    key={t}
+                    className="inline-flex h-7 items-center gap-1 rounded-md border bg-muted pl-2 pr-1 text-xs font-medium"
+                  >
                     {t}
-                    <button type="button" aria-label={`Remove ${t}`} className="grid size-5 place-items-center rounded hover:bg-background" onClick={() => set('tags', form.tags.filter((x) => x !== t))}>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${t}`}
+                      className="grid size-5 place-items-center rounded hover:bg-background"
+                      onClick={() =>
+                        set(
+                          'tags',
+                          form.tags.filter((x) => x !== t),
+                        )
+                      }
+                    >
                       <X className="size-3" />
                     </button>
                   </span>
@@ -547,9 +748,30 @@ export function PostEditorPage() {
             </div>
           </Section>
           <Section title="Search engines">
-            <TextField label="SEO title" max={70} ideal={[30, 60]} value={seo.title ?? ''} onChange={(v) => set('seo', { ...seo, title: v || undefined })} placeholder={form.title} error={errors['seo.title']} />
-            <TextAreaField label="Meta description" max={170} ideal={[120, 160]} rows={3} value={seo.description ?? ''} onChange={(v) => set('seo', { ...seo, description: v || undefined })} error={errors['seo.description']} hint="Leave empty to use the excerpt." />
-            <SwitchField label="Hide from search engines" value={seo.noindex} onChange={(noindex) => set('seo', { ...seo, noindex })} />
+            <TextField
+              label="SEO title"
+              max={70}
+              ideal={[30, 60]}
+              value={seo.title ?? ''}
+              onChange={(v) => set('seo', { ...seo, title: v || undefined })}
+              placeholder={form.title}
+              error={errors['seo.title']}
+            />
+            <TextAreaField
+              label="Meta description"
+              max={170}
+              ideal={[120, 160]}
+              rows={3}
+              value={seo.description ?? ''}
+              onChange={(v) => set('seo', { ...seo, description: v || undefined })}
+              error={errors['seo.description']}
+              hint="Leave empty to use the excerpt."
+            />
+            <SwitchField
+              label="Hide from search engines"
+              value={seo.noindex}
+              onChange={(noindex) => set('seo', { ...seo, noindex })}
+            />
           </Section>
         </div>
       </fieldset>
@@ -562,7 +784,12 @@ export function PostEditorPage() {
           if (!form.coverAlt) set('coverAlt', m.alt);
         }}
       />
-      <ScheduleDialog open={scheduling} onOpenChange={setScheduling} busy={lifecycle.isPending} onSchedule={(publishAt) => lifecycle.mutate({ publishAt })} />
+      <ScheduleDialog
+        open={scheduling}
+        onOpenChange={setScheduling}
+        busy={lifecycle.isPending}
+        onSchedule={(publishAt) => lifecycle.mutate({ publishAt })}
+      />
     </>
   );
 }

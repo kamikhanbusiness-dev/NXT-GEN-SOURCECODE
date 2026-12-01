@@ -65,7 +65,12 @@ export class SubmitWebsiteQuoteUseCase {
     const verdict = await this.spam.check({ honeypot: req.website, startedAt: req.startedAt });
     if (verdict === 'silent_drop') {
       this.log.warn('dropped bot submission for the website quote');
-      return { reference: 'Q-RECEIVED', title: cfg.form.successTitle, message: cfg.form.successMessage, estimate: null };
+      return {
+        reference: 'Q-RECEIVED',
+        title: cfg.form.successTitle,
+        message: cfg.form.successMessage,
+        estimate: null,
+      };
     }
 
     // Authoritative price, from the current settings.
@@ -75,7 +80,10 @@ export class SubmitWebsiteQuoteUseCase {
       rooms: req.rooms,
       ...req.options,
     });
-    if (!estimate.installRange) throw new AppError('VALIDATION_FAILED', 'Add the size of at least one room', { fields: { rooms: ['Add the size of at least one room'] } });
+    if (!estimate.installRange)
+      throw new AppError('VALIDATION_FAILED', 'Add the size of at least one room', {
+        fields: { rooms: ['Add the size of at least one room'] },
+      });
     const [minGBP, maxGBP] = estimate.installRange;
 
     const c = req.contact;
@@ -95,7 +103,8 @@ export class SubmitWebsiteQuoteUseCase {
 
     // Routing rule (Quote estimator → Who handles new requests).
     let assignee: { id: string; fullName: string } | null = null;
-    if (cfg.routing.mode === 'person' && cfg.routing.personId) assignee = await this.quotations.findAssignable(cfg.routing.personId);
+    if (cfg.routing.mode === 'person' && cfg.routing.personId)
+      assignee = await this.quotations.findAssignable(cfg.routing.personId);
     else if (cfg.routing.mode === 'round_robin') assignee = await this.quotations.nextRoundRobinAssignee();
 
     const summary = [
@@ -227,14 +236,23 @@ export class SubmitWebsiteQuoteUseCase {
         topic: 'quotation.assigned',
         aggregateType: 'quotation',
         aggregateId: quotation.id,
-        payload: { assigneeId: assignee.id, label: `Website quote ${quotation.reference} (${customerName})`, path: `/quotations/${quotation.id}` },
+        payload: {
+          assigneeId: assignee.id,
+          label: `Website quote ${quotation.reference} (${customerName})`,
+          path: `/quotations/${quotation.id}`,
+        },
       });
 
     return {
       reference: quotation.reference,
       title: cfg.form.successTitle,
       message: cfg.form.successMessage,
-      estimate: { min: minGBP, max: maxGBP, annualMin: estimate.annualRange?.[0] ?? null, annualMax: estimate.annualRange?.[1] ?? null },
+      estimate: {
+        min: minGBP,
+        max: maxGBP,
+        annualMin: estimate.annualRange?.[0] ?? null,
+        annualMax: estimate.annualRange?.[1] ?? null,
+      },
     };
   }
 }

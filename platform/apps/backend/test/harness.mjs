@@ -10,16 +10,15 @@ export const BASE = `http://127.0.0.1:${PORT}`;
 let server;
 
 // Same issuer the API expects from Supabase Auth when SUPABASE_URL is configured.
-const ISSUER = process.env.SUPABASE_JWT_ISSUER ?? (process.env.SUPABASE_URL ? `${process.env.SUPABASE_URL}/auth/v1` : undefined);
+const ISSUER =
+  process.env.SUPABASE_JWT_ISSUER ?? (process.env.SUPABASE_URL ? `${process.env.SUPABASE_URL}/auth/v1` : undefined);
 
 export const token = (sub) => {
-  const jwt = new SignJWT({ role: 'authenticated', aud: 'authenticated', email: `${sub}@e2e.test` }).setProtectedHeader({ alg: 'HS256' });
+  const jwt = new SignJWT({ role: 'authenticated', aud: 'authenticated', email: `${sub}@e2e.test` }).setProtectedHeader(
+    { alg: 'HS256' },
+  );
   if (ISSUER) jwt.setIssuer(ISSUER);
-  return jwt
-    .setSubject(sub)
-    .setIssuedAt()
-    .setExpirationTime('1h')
-    .sign(new TextEncoder().encode(SECRET));
+  return jwt.setSubject(sub).setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(SECRET));
 };
 
 /** Each anonymous request looks like a different visitor (the API trusts one proxy hop), so per-visitor

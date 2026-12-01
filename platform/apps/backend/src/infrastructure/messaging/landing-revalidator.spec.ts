@@ -12,7 +12,12 @@ describe('LandingRevalidator', () => {
     warnings = [];
     fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200 });
     global.fetch = fetchMock as unknown as typeof fetch;
-    revalidator = new LandingRevalidator(async () => revision, 'http://site.test/api/revalidate', 's3cret-s3cret-s3cret', (m) => warnings.push(m));
+    revalidator = new LandingRevalidator(
+      async () => revision,
+      'http://site.test/api/revalidate',
+      's3cret-s3cret-s3cret',
+      (m) => warnings.push(m),
+    );
   });
 
   it('notifies on the first call after boot, so edits made while the API was down go live', async () => {

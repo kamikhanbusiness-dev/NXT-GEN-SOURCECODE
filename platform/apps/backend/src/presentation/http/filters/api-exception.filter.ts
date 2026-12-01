@@ -27,7 +27,10 @@ function fromPg(e: {
   switch (e.code) {
     case '23505':
       if (e.constraint === 'appointments_one_active_per_quotation')
-        return new AppError('INVALID_TRANSITION', 'This quotation already has a booked job. Reschedule that one instead.');
+        return new AppError(
+          'INVALID_TRANSITION',
+          'This quotation already has a booked job. Reschedule that one instead.',
+        );
       return new AppError('DUPLICATE', 'A record with these details already exists', { constraint: e.constraint });
     case '23P01':
       if (e.constraint === 'service_pricing_no_overlap') {

@@ -13,6 +13,11 @@ import { UploadsModule } from './uploads.module';
 /** /public/v1: the read-only, cached, rate-limited surface consumed by the landing page. */
 @Module({
   imports: [ContentModule, FormsModule, QuotationsModule, UploadsModule, BookingsModule, LeadsModule],
-  controllers: [PublicContentController, PublicFormsController, PublicEngagementController, PublicQuoteRequestsController],
+  controllers: [
+    PublicContentController,
+    PublicFormsController,
+    PublicEngagementController,
+    PublicQuoteRequestsController,
+  ],
 })
 export class PublicSiteModule {}

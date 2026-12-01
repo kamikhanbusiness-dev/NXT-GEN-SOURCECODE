@@ -20,7 +20,8 @@ export class PublicQuoteRequestsController {
   @SubmitThrottle()
   @ApiOperation({
     summary: 'Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead',
-    description: 'Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.',
+    description:
+      'Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.',
   })
   @ApiBody({ schema: { type: 'object', additionalProperties: true } })
   @ApiOkResponse({ type: QuoteRequestReceipt })
@@ -32,7 +33,8 @@ export class PublicQuoteRequestsController {
   @Post('email-estimate')
   @SubmitThrottle()
   @ApiOperation({
-    summary: 'Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template',
+    summary:
+      'Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template',
     description:
       'Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.',
   })

@@ -107,7 +107,15 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
         .select(['full_name', 'email', 'phone', 'postcode', 'message'])
         .where('id', '=', payload.leadId)
         .executeTakeFirst();
-      if (l) return { ...payload, fullName: l.full_name, email: l.email, phone: l.phone, postcode: l.postcode, message: l.message };
+      if (l)
+        return {
+          ...payload,
+          fullName: l.full_name,
+          email: l.email,
+          phone: l.phone,
+          postcode: l.postcode,
+          message: l.message,
+        };
     }
     if (typeof payload.assigneeId === 'string' && !payload.assigneeEmail) {
       const u = await this.database.root

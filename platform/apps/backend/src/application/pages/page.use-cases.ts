@@ -50,11 +50,25 @@ export class PageUseCases {
 
   async create(dto: CreatePageDto) {
     PagePolicy.assertSlugAvailable(dto.slug);
-    if (await this.pages.slugTaken(dto.slug)) throw new AppError('DUPLICATE', `A page at /${dto.slug} already exists`, { fields: { slug: ['Already in use'] } });
+    if (await this.pages.slugTaken(dto.slug))
+      throw new AppError('DUPLICATE', `A page at /${dto.slug} already exists`, {
+        fields: { slug: ['Already in use'] },
+      });
     const draft: PageDocument = {
       title: dto.title,
       seo: { noindex: false },
-      blocks: [{ id: 'hero-1', type: 'page_hero', hidden: false, title: dto.title, body: '', tone: 'light', showActions: true, showServiceChips: false }],
+      blocks: [
+        {
+          id: 'hero-1',
+          type: 'page_hero',
+          hidden: false,
+          title: dto.title,
+          body: '',
+          tone: 'light',
+          showActions: true,
+          showServiceChips: false,
+        },
+      ],
     };
     return this.summary(await this.pages.create({ slug: dto.slug, kind: 'custom', draft }));
   }
@@ -69,7 +83,11 @@ export class PageUseCases {
     const page = await this.require(id);
     PagePolicy.assertPublishable(page);
     const p = unwrap(
-      await this.pages.update(id, dto.version, { published: page.draft, publishedAt: new Date(), publishedBy: currentActor().id }),
+      await this.pages.update(id, dto.version, {
+        published: page.draft,
+        publishedAt: new Date(),
+        publishedBy: currentActor().id,
+      }),
       'Page',
       id,
     );
@@ -79,13 +97,16 @@ export class PageUseCases {
 
   async unpublish(id: string, version: number) {
     PagePolicy.assertCustom(await this.require(id), 'unpublished');
-    return this.summary(unwrap(await this.pages.update(id, version, { published: null, publishedAt: null }), 'Page', id));
+    return this.summary(
+      unwrap(await this.pages.update(id, version, { published: null, publishedAt: null }), 'Page', id),
+    );
   }
 
   /** Throws away unpublished edits. */
   async discardDraft(id: string, version: number) {
     const page = await this.require(id);
-    if (!page.published) throw new AppError('VALIDATION_FAILED', 'This page has never been published, so there is nothing to go back to');
+    if (!page.published)
+      throw new AppError('VALIDATION_FAILED', 'This page has never been published, so there is nothing to go back to');
     const p = unwrap(await this.pages.update(id, version, { draft: page.published }), 'Page', id);
     return { ...this.summary(p), draft: p.draft, published: p.published };
   }
@@ -105,7 +126,10 @@ export class PageUseCases {
   async rename(id: string, dto: RenamePageDto) {
     PagePolicy.assertCustom(await this.require(id), 'renamed');
     PagePolicy.assertSlugAvailable(dto.slug);
-    if (await this.pages.slugTaken(dto.slug, id)) throw new AppError('DUPLICATE', `A page at /${dto.slug} already exists`, { fields: { slug: ['Already in use'] } });
+    if (await this.pages.slugTaken(dto.slug, id))
+      throw new AppError('DUPLICATE', `A page at /${dto.slug} already exists`, {
+        fields: { slug: ['Already in use'] },
+      });
     return this.summary(unwrap(await this.pages.update(id, dto.version, { slug: dto.slug }), 'Page', id));
   }
 

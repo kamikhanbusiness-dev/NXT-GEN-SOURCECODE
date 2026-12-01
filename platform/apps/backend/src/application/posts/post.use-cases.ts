@@ -29,7 +29,12 @@ export class PostUseCases {
   async list(q: ListPostsQueryDto) {
     const { items, total } = await this.posts.list(
       { q: q.q, status: q.status },
-      { page: q.page, pageSize: q.pageSize, sort: safeSort(q.sort, SORTABLE, 'updated_at'), dir: q.sort ? q.dir : 'desc' },
+      {
+        page: q.page,
+        pageSize: q.pageSize,
+        sort: safeSort(q.sort, SORTABLE, 'updated_at'),
+        dir: q.sort ? q.dir : 'desc',
+      },
     );
     return toPage(items.map(withReading), total, q.page, q.pageSize);
   }
@@ -39,13 +44,36 @@ export class PostUseCases {
   }
 
   async create(input: PostInput) {
-    if (await this.posts.slugTaken(input.slug)) throw new AppError('DUPLICATE', `An article at /blog/${input.slug} already exists`, { fields: { slug: ['Already in use'] } });
-    return withReading(await this.posts.create({ ...input, body: sanitizeRichText(input.body), coverUrl: input.coverUrl ?? null, status: 'draft' }));
+    if (await this.posts.slugTaken(input.slug))
+      throw new AppError('DUPLICATE', `An article at /blog/${input.slug} already exists`, {
+        fields: { slug: ['Already in use'] },
+      });
+    return withReading(
+      await this.posts.create({
+        ...input,
+        body: sanitizeRichText(input.body),
+        coverUrl: input.coverUrl ?? null,
+        status: 'draft',
+      }),
+    );
   }
 
   async update(id: string, version: number, input: PostInput) {
-    if (await this.posts.slugTaken(input.slug, id)) throw new AppError('DUPLICATE', `An article at /blog/${input.slug} already exists`, { fields: { slug: ['Already in use'] } });
-    return withReading(unwrap(await this.posts.update(id, version, { ...input, body: sanitizeRichText(input.body), coverUrl: input.coverUrl ?? null }), 'Article', id));
+    if (await this.posts.slugTaken(input.slug, id))
+      throw new AppError('DUPLICATE', `An article at /blog/${input.slug} already exists`, {
+        fields: { slug: ['Already in use'] },
+      });
+    return withReading(
+      unwrap(
+        await this.posts.update(id, version, {
+          ...input,
+          body: sanitizeRichText(input.body),
+          coverUrl: input.coverUrl ?? null,
+        }),
+        'Article',
+        id,
+      ),
+    );
   }
 
   async publish(id: string, dto: PublishPostDto) {
@@ -56,7 +84,9 @@ export class PostUseCases {
   }
 
   async unpublish(id: string, version: number) {
-    return withReading(unwrap(await this.posts.update(id, version, { status: 'draft', publishedAt: null }), 'Article', id));
+    return withReading(
+      unwrap(await this.posts.update(id, version, { status: 'draft', publishedAt: null }), 'Article', id),
+    );
   }
 
   async remove(id: string, version: number) {
@@ -66,7 +96,10 @@ export class PostUseCases {
   async previewLink(id: string) {
     const post = await this.require(id);
     const { token, expiresAt } = this.previews.issue('post', post.slug);
-    return { url: `${this.env.SITE_URL}/api/preview?kind=post&slug=${encodeURIComponent(post.slug)}&token=${encodeURIComponent(token)}`, expiresAt };
+    return {
+      url: `${this.env.SITE_URL}/api/preview?kind=post&slug=${encodeURIComponent(post.slug)}&token=${encodeURIComponent(token)}`,
+      expiresAt,
+    };
   }
 
   private async require(id: string): Promise<Post> {

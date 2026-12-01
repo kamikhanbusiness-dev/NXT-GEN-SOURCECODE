@@ -20,7 +20,12 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { QUOTATION_STATUSES, type QuotationStatus, QUOTATION_CHANNELS, type QuotationChannel } from '@nxtgen/shared-types';
+import {
+  QUOTATION_STATUSES,
+  type QuotationStatus,
+  QUOTATION_CHANNELS,
+  type QuotationChannel,
+} from '@nxtgen/shared-types';
 import { PageQueryDto } from '../../shared/pagination/pagination';
 import { ActivityNoteResponse, LeadResponse } from '../leads/leads.dto';
 import { FormVersionResponse } from '../forms/forms.dto';

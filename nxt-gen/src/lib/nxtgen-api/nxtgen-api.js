@@ -1537,10 +1537,14 @@ function createLandingClient(opts) {
     raw,
     layout: () => unwrap(raw.GET("/public/v1/layout")),
     page: (slug) => unwrap(raw.GET("/public/v1/pages/{slug}", { params: { path: { slug } } })),
-    previewPage: (slug, token) => unwrap(raw.GET("/public/v1/preview/pages/{slug}", { params: { path: { slug }, query: { token } }, cache: "no-store" })),
+    previewPage: (slug, token) => unwrap(
+      raw.GET("/public/v1/preview/pages/{slug}", { params: { path: { slug }, query: { token } }, cache: "no-store" })
+    ),
     posts: (page = 1, pageSize = 12, category) => unwrap(raw.GET("/public/v1/posts", { params: { query: { page, pageSize, category } } })),
     post: (slug) => unwrap(raw.GET("/public/v1/posts/{slug}", { params: { path: { slug } } })),
-    previewPost: (slug, token) => unwrap(raw.GET("/public/v1/preview/posts/{slug}", { params: { path: { slug }, query: { token } }, cache: "no-store" })),
+    previewPost: (slug, token) => unwrap(
+      raw.GET("/public/v1/preview/posts/{slug}", { params: { path: { slug }, query: { token } }, cache: "no-store" })
+    ),
     redirects: () => unwrap(raw.GET("/public/v1/redirects")),
     sitemap: () => unwrap(raw.GET("/public/v1/sitemap")),
     services: () => unwrap(raw.GET("/public/v1/services")),

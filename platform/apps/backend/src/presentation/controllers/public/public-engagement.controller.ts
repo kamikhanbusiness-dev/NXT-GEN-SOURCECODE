@@ -83,7 +83,12 @@ export class PublicEngagementController {
       message: dto.message,
       source: dto.kind,
       attribution: dto.attribution,
-      activityLabel: dto.kind === 'callback' ? 'Callback requested' : dto.kind === 'quote_form' ? 'Online quote request' : 'Contact form message',
+      activityLabel:
+        dto.kind === 'callback'
+          ? 'Callback requested'
+          : dto.kind === 'quote_form'
+            ? 'Online quote request'
+            : 'Contact form message',
     });
     return { received: true };
   }

@@ -18,7 +18,10 @@ export class PublicPageResponse {
   title!: string;
   @ApiProperty({ type: PublicSeo }) seo!: PublicSeo;
   /** Ordered blocks; shape per type is defined by blockSchema in @nxtgen/shared-types */
-  @ApiProperty({ type: 'array', items: { type: 'object', additionalProperties: true } }) blocks!: Record<string, unknown>[];
+  @ApiProperty({ type: 'array', items: { type: 'object', additionalProperties: true } }) blocks!: Record<
+    string,
+    unknown
+  >[];
   publishedAt!: string | null;
   updatedAt!: string;
 }
@@ -211,7 +214,10 @@ export class PublicLayoutResponse {
   /** SiteSettings (siteSettingsSchema in @nxtgen/shared-types) */
   @ApiProperty({ type: 'object', additionalProperties: true }) settings!: Record<string, unknown>;
   /** header, topbar, footer: MenuItem[] */
-  @ApiProperty({ type: 'object', additionalProperties: { type: 'array', items: { type: 'object' } } }) menus!: Record<string, unknown[]>;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'array', items: { type: 'object' } } }) menus!: Record<
+    string,
+    unknown[]
+  >;
   @ApiProperty({ type: PublicNav }) nav!: PublicNav;
 }
 

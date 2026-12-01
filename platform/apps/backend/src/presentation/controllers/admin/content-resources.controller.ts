@@ -18,8 +18,6 @@ import {
   ContentListQueryDto,
   CreateFaqCategoryDto,
   CreateFaqDto,
-  
-  
   CreateReviewDto,
   CreateServiceAreaDto,
   CreateServiceCategoryDto,
@@ -27,8 +25,6 @@ import {
   CreateTestimonialDto,
   UpdateFaqCategoryDto,
   UpdateFaqDto,
-  
-  
   UpdateReviewDto,
   UpdateServiceAreaDto,
   UpdateServiceCategoryDto,
@@ -151,8 +147,6 @@ export const ServiceAreasController = contentController(
   CreateServiceAreaDto,
   UpdateServiceAreaDto,
 );
-
-
 
 export const ReviewsController = contentController(
   RESOURCES.reviews,

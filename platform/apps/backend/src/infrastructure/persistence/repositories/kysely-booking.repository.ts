@@ -69,7 +69,9 @@ export class KyselyBookingRepository implements BookingRepository {
 
   /** Atomic capacity claim via app.claim_slot (works for every caller allowed to book, BUSINESS-RULES #8). */
   async claimSlot(id: string): Promise<boolean> {
-    const { rows } = await sql<{ claimed: boolean }>`select app.claim_slot(${id}::uuid) as claimed`.execute(this.database.db);
+    const { rows } = await sql<{ claimed: boolean }>`select app.claim_slot(${id}::uuid) as claimed`.execute(
+      this.database.db,
+    );
     return rows[0]?.claimed === true;
   }
 

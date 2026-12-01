@@ -8,7 +8,10 @@ export class SiteSettingsResponse {
 }
 
 export class MenuResponse {
-  @ApiProperty({ type: 'array', items: { type: 'object', additionalProperties: true } }) data!: Record<string, unknown>[];
+  @ApiProperty({ type: 'array', items: { type: 'object', additionalProperties: true } }) data!: Record<
+    string,
+    unknown
+  >[];
   version!: number;
   updatedAt!: Date;
 }

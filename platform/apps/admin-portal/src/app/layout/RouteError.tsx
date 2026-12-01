@@ -7,14 +7,20 @@ export function RouteError() {
   const error = useRouteError();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   // A new deployment renamed the lazy chunks this tab still points at: a reload fixes it.
-  const staleBundle = error instanceof Error && /dynamically imported module|Importing a module script failed/i.test(error.message);
-  const message = error instanceof Error ? error.message : isRouteErrorResponse(error) ? error.statusText : String(error);
+  const staleBundle =
+    error instanceof Error && /dynamically imported module|Importing a module script failed/i.test(error.message);
+  const message =
+    error instanceof Error ? error.message : isRouteErrorResponse(error) ? error.statusText : String(error);
 
   return (
     <div className="grid min-h-[60vh] place-items-center px-4 py-16">
       <div className="max-w-md text-center">
         <div className="mx-auto mb-4 grid size-11 place-items-center rounded-xl border bg-card shadow-card">
-          {notFound ? <Compass className="size-5 text-muted-foreground" /> : <AlertTriangle className="size-5 text-destructive" />}
+          {notFound ? (
+            <Compass className="size-5 text-muted-foreground" />
+          ) : (
+            <AlertTriangle className="size-5 text-destructive" />
+          )}
         </div>
         <h1 className="text-lg font-semibold">
           {notFound ? 'Page not found' : staleBundle ? 'A new version is available' : 'This screen hit a problem'}

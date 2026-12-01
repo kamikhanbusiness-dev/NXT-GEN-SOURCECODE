@@ -35,7 +35,12 @@ export function Sidebar({
   return (
     <nav aria-label="Main" className="flex h-full min-h-0 flex-col">
       <div className={cn('flex h-14 shrink-0 items-center gap-2.5 px-4', collapsed && 'justify-center px-0')}>
-        <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-lg" onClick={onNavigate} aria-label="NXTGEN Admin home">
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-2.5 rounded-lg"
+          onClick={onNavigate}
+          aria-label="NXTGEN Admin home"
+        >
           <BrandMark />
           {!collapsed && (
             <span className="min-w-0 leading-tight">
@@ -63,13 +68,20 @@ export function Sidebar({
           {!collapsed && (
             <>
               <span className="flex-1 text-left">Search…</span>
-              <kbd className="rounded border bg-muted px-1 font-sans text-[10.5px] font-medium">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+              <kbd className="rounded border bg-muted px-1 font-sans text-[10.5px] font-medium">
+                {isMac ? '⌘' : 'Ctrl'} K
+              </kbd>
             </>
           )}
         </button>
       </div>
 
-      <div className={cn('scrollbar-thin min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-3', collapsed && 'px-2')}>
+      <div
+        className={cn(
+          'scrollbar-thin min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-3',
+          collapsed && 'px-2',
+        )}
+      >
         {NAV.map((group) => {
           const items = group.items.filter((i) => !i.role || can(i.role));
           if (!items.length) return null;
@@ -99,7 +111,10 @@ export function Sidebar({
                       {({ isActive }) => (
                         <>
                           <Icon
-                            className={cn('size-4 shrink-0 transition-colors', isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')}
+                            className={cn(
+                              'size-4 shrink-0 transition-colors',
+                              isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
+                            )}
                             aria-hidden
                           />
                           {!collapsed && <span className="truncate">{label}</span>}
@@ -114,7 +129,12 @@ export function Sidebar({
         })}
       </div>
 
-      <div className={cn('flex shrink-0 items-center gap-1 border-t border-sidebar-border p-3', collapsed && 'flex-col px-2')}>
+      <div
+        className={cn(
+          'flex shrink-0 items-center gap-1 border-t border-sidebar-border p-3',
+          collapsed && 'flex-col px-2',
+        )}
+      >
         <a
           href={import.meta.env.VITE_LANDING_URL ?? '#'}
           target="_blank"

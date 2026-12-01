@@ -70,11 +70,19 @@ export function checkFile(file: File): string | null {
 export async function uploadMedia(file: File): Promise<MediaItem> {
   const problem = checkFile(file);
   if (problem) throw new ApiError(400, 'VALIDATION_FAILED', problem);
-  const ticket = (await raw('POST', '/admin/v1/media/uploads', { mime: file.type, fileName: file.name, size: file.size })) as {
+  const ticket = (await raw('POST', '/admin/v1/media/uploads', {
+    mime: file.type,
+    fileName: file.name,
+    size: file.size,
+  })) as {
     path: string;
     uploadUrl: string;
   };
-  const put = await fetch(ticket.uploadUrl, { method: 'PUT', body: file, headers: { 'content-type': file.type, 'x-upsert': 'false' } });
+  const put = await fetch(ticket.uploadUrl, {
+    method: 'PUT',
+    body: file,
+    headers: { 'content-type': file.type, 'x-upsert': 'false' },
+  });
   if (!put.ok) throw new ApiError(put.status, 'INTERNAL', `Upload of ${file.name} failed (${put.status}). Try again.`);
   const { width, height } = await dimensions(file);
   return (await raw('POST', '/admin/v1/media', {

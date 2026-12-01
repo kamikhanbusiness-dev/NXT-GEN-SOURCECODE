@@ -24,9 +24,14 @@ export class PreviewTokens {
     const expected = this.sign(payload);
     const ok = sig.length === expected.length && timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
     if (!ok) throw new AppError('FORBIDDEN', 'Invalid preview link');
-    const { k, s, e } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { k: string; s: string; e: number };
+    const { k, s, e } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      k: string;
+      s: string;
+      e: number;
+    };
     if (k !== kind || s !== slug) throw new AppError('FORBIDDEN', 'This preview link is for a different item');
-    if (e * 1000 < Date.now()) throw new AppError('FORBIDDEN', 'This preview link has expired. Open the preview again from the admin portal.');
+    if (e * 1000 < Date.now())
+      throw new AppError('FORBIDDEN', 'This preview link has expired. Open the preview again from the admin portal.');
   }
 
   private sign(payload: string): string {

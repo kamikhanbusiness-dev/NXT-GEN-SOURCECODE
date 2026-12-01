@@ -25,7 +25,8 @@ export class DbSessionInterceptor implements NestInterceptor {
     const ctx = RequestContextStore.get();
     const actor = ctx?.actor;
     const override = this.reflector.get<DbMode | undefined>(DB_SESSION_MODE, context.getHandler());
-    const mode: DbMode = override ?? (actor ? 'admin' : req.method === 'GET' || req.method === 'HEAD' ? 'public_read' : 'api');
+    const mode: DbMode =
+      override ?? (actor ? 'admin' : req.method === 'GET' || req.method === 'HEAD' ? 'public_read' : 'api');
     return from(
       this.database.withSession(mode, actor, ctx?.requestId ?? 'none', () =>
         lastValueFrom(next.handle(), { defaultValue: undefined }),

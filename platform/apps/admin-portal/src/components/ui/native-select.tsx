@@ -76,7 +76,10 @@ export const NativeSelect = React.forwardRef<HTMLButtonElement, Props>(
         >
           <S.Value>{selected?.label ?? <span className="text-muted-foreground">Select…</span>}</S.Value>
           <S.Icon asChild>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+            <ChevronDown
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+              aria-hidden
+            />
           </S.Icon>
         </S.Trigger>
         <S.Portal>

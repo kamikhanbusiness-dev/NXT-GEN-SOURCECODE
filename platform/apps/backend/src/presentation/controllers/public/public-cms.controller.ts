@@ -2,7 +2,13 @@ import { Controller, Get, Header, Param, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { PublicCmsQueries } from '../../../application/content/public-cms.queries';
 import {
-  PublicLayoutResponse, PublicPageResponse, PublicQuoteEstimator, PublicPost, PublicPostPage, RedirectRule, SitemapEntry,
+  PublicLayoutResponse,
+  PublicPageResponse,
+  PublicQuoteEstimator,
+  PublicPost,
+  PublicPostPage,
+  RedirectRule,
+  SitemapEntry,
 } from '../../../application/content/public.dto';
 import { DbSessionMode } from '../../http/decorators/db-session.decorator';
 import { Public, PublicCache } from '../../http/decorators/route.decorators';

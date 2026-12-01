@@ -64,7 +64,8 @@ function NewPageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       navigate(`/pages/${p.id}`);
     },
     onError: (e) => {
-      if (e instanceof ApiError && Object.keys(e.fields).length) setErrors(Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k, v[0]!])));
+      if (e instanceof ApiError && Object.keys(e.fields).length)
+        setErrors(Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k, v[0]!])));
       else if (e instanceof ApiError && e.code === 'DUPLICATE') setErrors({ slug: 'A page already uses this address' });
       else toastError(e);
     },
@@ -72,7 +73,10 @@ function NewPageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   const slugOk = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="New page" description="It starts as a draft. Add blocks, preview it, then publish when ready.">
+      <DialogContent
+        title="New page"
+        description="It starts as a draft. Add blocks, preview it, then publish when ready."
+      >
         <form
           className="grid gap-4"
           onSubmit={(e) => {
@@ -101,7 +105,12 @@ function NewPageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             hint={slug ? siteUrl(`/${slug}`) : 'Filled in from the title.'}
             onChange={(v) => {
               setTouched(true);
-              setSlug(v.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80));
+              setSlug(
+                v
+                  .toLowerCase()
+                  .replace(/[^a-z0-9-]/g, '-')
+                  .slice(0, 80),
+              );
             }}
           />
           <DialogFooter>
@@ -122,11 +131,18 @@ function NewPageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 function Row({ p }: { p: PageSummary }) {
   const navigate = useNavigate();
   return (
-    <tr className="group cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40" onClick={() => navigate(`/pages/${p.id}`)}>
+    <tr
+      className="group cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/40"
+      onClick={() => navigate(`/pages/${p.id}`)}
+    >
       <td className="py-3 pl-4 pr-3">
         <Link to={`/pages/${p.id}`} className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
           <span className="grid size-8 shrink-0 place-items-center rounded-lg border bg-muted/50 text-muted-foreground">
-            {p.kind === 'system' ? <Lock className="size-3.5" aria-label="Built-in page" /> : <FileStack className="size-3.5" />}
+            {p.kind === 'system' ? (
+              <Lock className="size-3.5" aria-label="Built-in page" />
+            ) : (
+              <FileStack className="size-3.5" />
+            )}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-medium">{p.title}</span>
@@ -148,7 +164,13 @@ function Row({ p }: { p: PageSummary }) {
             className="opacity-60 group-hover:opacity-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <a href={siteUrl(p.path)} target="_blank" rel="noreferrer" aria-label={`Open ${p.title} on the website`} title="Open on the website">
+            <a
+              href={siteUrl(p.path)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open ${p.title} on the website`}
+              title="Open on the website"
+            >
               <ExternalLink />
             </a>
           </Button>

@@ -3,13 +3,23 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { postSchema, type PostInput } from '@nxtgen/shared-types';
 import { PostUseCases } from '../../../application/posts/post.use-cases';
-import { ListPostsQueryDto, PostPageResponse, PostResponse, PostVersionDto, PublishPostDto } from '../../../application/posts/posts.dto';
+import {
+  ListPostsQueryDto,
+  PostPageResponse,
+  PostResponse,
+  PostVersionDto,
+  PublishPostDto,
+} from '../../../application/posts/posts.dto';
 import { PreviewLinkResponse } from '../../../application/pages/pages.dto';
 import { AdminApi, Roles } from '../../http/decorators/route.decorators';
 import { Id } from '../../http/decorators/id-param.decorator';
 import { ZodBody } from '../../http/pipes/zod-body.pipe';
 
-const postBodySchema = { type: 'object', additionalProperties: true, description: 'PostInput (postSchema in @nxtgen/shared-types)' };
+const postBodySchema = {
+  type: 'object',
+  additionalProperties: true,
+  description: 'PostInput (postSchema in @nxtgen/shared-types)',
+};
 const updateBody = z.object({ version: z.number().int().min(1), post: postSchema });
 
 @ApiTags('admin: blog')

@@ -27,7 +27,10 @@ export class LandingRevalidator {
         body: JSON.stringify({ revision }),
         signal: AbortSignal.timeout(5000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}${res.status === 401 ? ' (secrets differ: LANDING_REVALIDATE_SECRET vs NXTGEN_REVALIDATE_SECRET)' : ''}`);
+      if (!res.ok)
+        throw new Error(
+          `HTTP ${res.status}${res.status === 401 ? ' (secrets differ: LANDING_REVALIDATE_SECRET vs NXTGEN_REVALIDATE_SECRET)' : ''}`,
+        );
       this.lastNotifiedRevision = revision;
       return true;
     } catch (e) {

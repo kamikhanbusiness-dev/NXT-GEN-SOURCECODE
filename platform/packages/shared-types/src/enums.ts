@@ -27,7 +27,15 @@ export const QUOTATION_TRANSITIONS: Record<QuotationStatus, readonly QuotationSt
   expired: ['in_review'],
 };
 /** Where a quotation came from (DB check constraint quotations_channel_check). */
-export const QUOTATION_CHANNELS = ['website_quote', 'quote_form', 'phone', 'email', 'referral', 'walk_in', 'other'] as const;
+export const QUOTATION_CHANNELS = [
+  'website_quote',
+  'quote_form',
+  'phone',
+  'email',
+  'referral',
+  'walk_in',
+  'other',
+] as const;
 export type QuotationChannel = (typeof QUOTATION_CHANNELS)[number];
 export const OPEN_QUOTATION_STATUSES: readonly QuotationStatus[] = ['new', 'in_review', 'quoted'];
 

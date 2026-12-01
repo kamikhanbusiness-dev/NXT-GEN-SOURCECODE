@@ -89,7 +89,8 @@ const ZERO: Range = [0, 0];
 
 export const formatGBP = (n: number) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(n);
-export const formatRange = ([min, max]: Range) => (min === max ? formatGBP(min) : `${formatGBP(min)} – ${formatGBP(max)}`);
+export const formatRange = ([min, max]: Range) =>
+  min === max ? formatGBP(min) : `${formatGBP(min)} – ${formatGBP(max)}`;
 
 const priceFor = (P: C, unitType: UnitType, size: UnitSizeKw): Range | undefined =>
   P.unitTypes[unitType].perIndoorUnit[String(size) as keyof C['unitTypes'][UnitType]['perIndoorUnit']];
@@ -148,26 +149,50 @@ export function calculateEstimate(P: C, input: EstimateInput): Estimate {
   const totalBtu = rooms.reduce((n, r) => n + r.loadBtu, 0);
 
   const notes: string[] = [];
-  if (!indoorUnitCount) return { rooms, indoorUnitCount, systemCount, totalKw, totalBtu, lines: [], installRange: null, annualRange: null, notes };
+  if (!indoorUnitCount)
+    return {
+      rooms,
+      indoorUnitCount,
+      systemCount,
+      totalKw,
+      totalBtu,
+      lines: [],
+      installRange: null,
+      annualRange: null,
+      notes,
+    };
 
   const lines: LineItem[] = [];
   const push = (label: string, range: Range) => {
     if (range[1] > 0) lines.push({ label, range });
   };
 
-  const multiplier = P.installType[input.installType ?? 'new'].multiplier * P.propertyMultiplier[input.propertyType ?? 'domestic'];
-  const indoor = rooms.flatMap((r) => r.indoorUnits).reduce<Range>((sum, size) => add(sum, priceFor(P, unitType, size) ?? ZERO), ZERO);
+  const multiplier =
+    P.installType[input.installType ?? 'new'].multiplier * P.propertyMultiplier[input.propertyType ?? 'domestic'];
+  const indoor = rooms
+    .flatMap((r) => r.indoorUnits)
+    .reduce<Range>((sum, size) => add(sum, priceFor(P, unitType, size) ?? ZERO), ZERO);
   push(
     `${ut.label}: ${systemCount} outdoor, ${indoorUnitCount} indoor unit${indoorUnitCount > 1 ? 's' : ''}`,
     scale(add(scale(ut.systemBase, systemCount), indoor), multiplier),
   );
 
-  const perSystem = (label: string, r: Range) => push(systemCount > 1 ? `${label} (×${systemCount})` : label, scale(r, systemCount));
+  const perSystem = (label: string, r: Range) =>
+    push(systemCount > 1 ? `${label} (×${systemCount})` : label, scale(r, systemCount));
   perSystem('Removal of old system', P.installType[input.installType ?? 'new'].perSystem);
-  perSystem(`Extra pipework (${P.pipework[input.pipework ?? 'upTo5'].label})`, P.pipework[input.pipework ?? 'upTo5'].perSystem);
-  perSystem(`Outdoor mounting (${P.outdoorMounting[input.outdoorMounting ?? 'wallLow'].label})`, P.outdoorMounting[input.outdoorMounting ?? 'wallLow'].perSystem);
+  perSystem(
+    `Extra pipework (${P.pipework[input.pipework ?? 'upTo5'].label})`,
+    P.pipework[input.pipework ?? 'upTo5'].perSystem,
+  );
+  perSystem(
+    `Outdoor mounting (${P.outdoorMounting[input.outdoorMounting ?? 'wallLow'].label})`,
+    P.outdoorMounting[input.outdoorMounting ?? 'wallLow'].perSystem,
+  );
   perSystem('Electrical supply', P.electrics[input.electrics ?? 'existing'].perSystem);
-  push(`Access (${P.floorLevel[input.floorLevel ?? 'ground'].label})`, P.floorLevel[input.floorLevel ?? 'ground'].perJob);
+  push(
+    `Access (${P.floorLevel[input.floorLevel ?? 'ground'].label})`,
+    P.floorLevel[input.floorLevel ?? 'ground'].perJob,
+  );
 
   let annualRange: Range | null = null;
   for (const key of input.addOns ?? []) {
@@ -180,11 +205,17 @@ export function calculateEstimate(P: C, input: EstimateInput): Estimate {
   }
 
   const total = lines.reduce<Range>((sum, l) => add(sum, l.range), ZERO);
-  const roundRange = (r: Range): Range => [Math.floor(r[0] / P.roundTo) * P.roundTo, Math.ceil(r[1] / P.roundTo) * P.roundTo];
+  const roundRange = (r: Range): Range => [
+    Math.floor(r[0] / P.roundTo) * P.roundTo,
+    Math.ceil(r[1] / P.roundTo) * P.roundTo,
+  ];
 
-  if (rooms.some((r) => r.indoorUnits.length > 1)) notes.push('Larger rooms have been split across more than one indoor unit.');
-  if (input.electrics === 'unsure' || input.pipework === 'unsure') notes.push('“Not sure” answers widen the range until our surveyor confirms.');
-  if (rooms.some((r) => r.loadKw > 10)) notes.push('Very large spaces usually suit ducted or cassette systems — we’ll advise at survey.');
+  if (rooms.some((r) => r.indoorUnits.length > 1))
+    notes.push('Larger rooms have been split across more than one indoor unit.');
+  if (input.electrics === 'unsure' || input.pipework === 'unsure')
+    notes.push('“Not sure” answers widen the range until our surveyor confirms.');
+  if (rooms.some((r) => r.loadKw > 10))
+    notes.push('Very large spaces usually suit ducted or cassette systems — we’ll advise at survey.');
 
   let installRange = roundRange(total);
   const floor = P.minimumInstallPrice;

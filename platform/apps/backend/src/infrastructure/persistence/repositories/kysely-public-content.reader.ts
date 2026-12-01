@@ -321,7 +321,11 @@ export class KyselyPublicContentReader implements PublicContentReader {
   }
 
   async redirects() {
-    const rows = await this.database.db.selectFrom('redirects').select(['from_path', 'to_path', 'status_code']).orderBy('from_path').execute();
+    const rows = await this.database.db
+      .selectFrom('redirects')
+      .select(['from_path', 'to_path', 'status_code'])
+      .orderBy('from_path')
+      .execute();
     return rows.map((r) => ({ from: r.from_path, to: r.to_path, status: r.status_code }));
   }
 }

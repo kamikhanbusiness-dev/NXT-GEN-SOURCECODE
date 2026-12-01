@@ -54,7 +54,15 @@ function useUploader() {
   return { upload, pending };
 }
 
-function DropZone({ onFiles, compact, disabled }: { onFiles: (f: File[]) => void; compact?: boolean; disabled?: boolean }) {
+function DropZone({
+  onFiles,
+  compact,
+  disabled,
+}: {
+  onFiles: (f: File[]) => void;
+  compact?: boolean;
+  disabled?: boolean;
+}) {
   const [over, setOver] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
   return (
@@ -76,12 +84,22 @@ function DropZone({ onFiles, compact, disabled }: { onFiles: (f: File[]) => void
         disabled && 'opacity-60',
       )}
     >
-      <div className={cn('grid place-items-center rounded-lg bg-secondary text-secondary-foreground', compact ? 'size-8' : 'size-10')}>
+      <div
+        className={cn(
+          'grid place-items-center rounded-lg bg-secondary text-secondary-foreground',
+          compact ? 'size-8' : 'size-10',
+        )}
+      >
         <UploadCloud className={compact ? 'size-4' : 'size-5'} aria-hidden />
       </div>
       <div className={cn('text-[13px]', compact && 'text-left')}>
         <p>
-          <button type="button" disabled={disabled} className="font-medium text-primary hover:underline" onClick={() => input.current?.click()}>
+          <button
+            type="button"
+            disabled={disabled}
+            className="font-medium text-primary hover:underline"
+            onClick={() => input.current?.click()}
+          >
             Choose images
           </button>{' '}
           or drag them here
@@ -124,22 +142,42 @@ function MediaGrid({
     return () => clearTimeout(t);
   }, [q]);
   const [page, setPage] = React.useState(1);
-  const list = useQuery({ queryKey: [...KEY, debounced, page], queryFn: () => listMedia({ q: debounced || undefined, page }), placeholderData: keepPreviousData });
+  const list = useQuery({
+    queryKey: [...KEY, debounced, page],
+    queryFn: () => listMedia({ q: debounced || undefined, page }),
+    placeholderData: keepPreviousData,
+  });
   const { upload, pending } = useUploader();
 
   return (
     <div className="grid gap-4">
-      {canUpload && <DropZone compact={compact} onFiles={(f) => void upload(f).then((ok) => ok.length && onUploaded?.(ok))} />}
+      {canUpload && (
+        <DropZone compact={compact} onFiles={(f) => void upload(f).then((ok) => ok.length && onUploaded?.(ok))} />
+      )}
       <div className="relative max-w-xs">
         <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or alt text…" aria-label="Search images" className="pl-8" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search by name or alt text…"
+          aria-label="Search images"
+          className="pl-8"
+        />
       </div>
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : (
-        <ul className={cn('grid gap-3', compact ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5')}>
+        <ul
+          className={cn(
+            'grid gap-3',
+            compact ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
+          )}
+        >
           {pending.map((name) => (
-            <li key={`p-${name}`} className="grid aspect-square place-items-center rounded-xl border bg-muted/50 text-xs text-muted-foreground">
+            <li
+              key={`p-${name}`}
+              className="grid aspect-square place-items-center rounded-xl border bg-muted/50 text-xs text-muted-foreground"
+            >
               <span className="flex flex-col items-center gap-2 px-2 text-center">
                 <Loader2 className="size-4 animate-spin" />
                 <span className="line-clamp-2 break-all">{name}</span>
@@ -174,7 +212,9 @@ function MediaGrid({
                       </span>
                     )}
                     {!m.alt.trim() && (
-                      <span className="absolute left-2 top-2 rounded-md bg-warning px-1.5 py-0.5 text-[10px] font-medium text-white">No alt text</span>
+                      <span className="absolute left-2 top-2 rounded-md bg-warning px-1.5 py-0.5 text-[10px] font-medium text-white">
+                        No alt text
+                      </span>
                     )}
                   </button>
                 </li>
@@ -182,7 +222,15 @@ function MediaGrid({
         </ul>
       )}
       {list.data && list.data.items.length === 0 && !pending.length && (
-        <EmptyState icon={ImagePlus} title={debounced ? 'No images match' : 'No images yet'} description={debounced ? 'Try another word.' : 'Upload photos of installs, the team and the van to use across the website.'} />
+        <EmptyState
+          icon={ImagePlus}
+          title={debounced ? 'No images match' : 'No images yet'}
+          description={
+            debounced
+              ? 'Try another word.'
+              : 'Upload photos of installs, the team and the van to use across the website.'
+          }
+        />
       )}
       {list.data && list.data.totalPages > 1 && (
         <div className="flex items-center justify-between text-[13px] text-muted-foreground">
@@ -193,7 +241,12 @@ function MediaGrid({
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Previous
             </Button>
-            <Button variant="outline" size="sm" disabled={page >= list.data.totalPages} onClick={() => setPage((p) => p + 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= list.data.totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
               Next
             </Button>
           </div>
@@ -237,7 +290,10 @@ function Details({ item, onClose }: { item: MediaItem; onClose: () => void }) {
     }
   };
   return (
-    <aside className="animate-slide-in rounded-xl border bg-card shadow-card lg:sticky lg:top-20" aria-label="Image details">
+    <aside
+      className="animate-slide-in rounded-xl border bg-card shadow-card lg:sticky lg:top-20"
+      aria-label="Image details"
+    >
       <div className="aspect-[4/3] overflow-hidden rounded-t-xl border-b bg-[repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
         <img src={item.url} alt={item.alt} className="size-full object-contain" />
       </div>
@@ -310,9 +366,17 @@ export function MediaLibraryPage() {
   }, [params, setParams]);
   return (
     <>
-      <PageHeader title="Media library" description="Images for pages, blog posts and the team section. Good alt text helps SEO and accessibility." />
+      <PageHeader
+        title="Media library"
+        description="Images for pages, blog posts and the team section. Good alt text helps SEO and accessibility."
+      />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
-        <MediaGrid canUpload={can('editor')} selectedId={selected?.id} onSelect={setSelected} onUploaded={(m) => setSelected(m[0]!)} />
+        <MediaGrid
+          canUpload={can('editor')}
+          selectedId={selected?.id}
+          onSelect={setSelected}
+          onUploaded={(m) => setSelected(m[0]!)}
+        />
         {selected ? (
           <Details item={selected} onClose={() => setSelected(null)} />
         ) : (
@@ -326,7 +390,15 @@ export function MediaLibraryPage() {
 }
 
 /** Dialog for choosing (or uploading) an image. */
-export function MediaPickerDialog({ open, onOpenChange, onPick }: { open: boolean; onOpenChange: (o: boolean) => void; onPick: (m: MediaItem) => void }) {
+export function MediaPickerDialog({
+  open,
+  onOpenChange,
+  onPick,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onPick: (m: MediaItem) => void;
+}) {
   const { can } = useAuth();
   const [selected, setSelected] = React.useState<MediaItem | null>(null);
   React.useEffect(() => {
@@ -334,12 +406,24 @@ export function MediaPickerDialog({ open, onOpenChange, onPick }: { open: boolea
   }, [open]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Choose an image" description="Pick from the library or upload a new one." className="max-w-3xl">
+      <DialogContent
+        title="Choose an image"
+        description="Pick from the library or upload a new one."
+        className="max-w-3xl"
+      >
         <div className="max-h-[60vh] overflow-y-auto pr-1">
-          <MediaGrid compact canUpload={can('editor')} selectedId={selected?.id} onSelect={setSelected} onUploaded={(m) => setSelected(m[0]!)} />
+          <MediaGrid
+            compact
+            canUpload={can('editor')}
+            selectedId={selected?.id}
+            onSelect={setSelected}
+            onUploaded={(m) => setSelected(m[0]!)}
+          />
         </div>
         <div className="flex items-center justify-between gap-3 border-t pt-4">
-          <p className="min-w-0 truncate text-[13px] text-muted-foreground">{selected ? selected.fileName : 'No image selected'}</p>
+          <p className="min-w-0 truncate text-[13px] text-muted-foreground">
+            {selected ? selected.fileName : 'No image selected'}
+          </p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel

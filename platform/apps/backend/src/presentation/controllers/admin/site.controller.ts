@@ -2,10 +2,22 @@ import { Controller, Get, Param, ParseEnumPipe, Put } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
-  MENU_KEYS, menuSchema, quoteEstimatorSchema, siteSettingsSchema, type MenuItem, type MenuKey, type QuoteEstimator, type SiteSettings,
+  MENU_KEYS,
+  menuSchema,
+  quoteEstimatorSchema,
+  siteSettingsSchema,
+  type MenuItem,
+  type MenuKey,
+  type QuoteEstimator,
+  type SiteSettings,
 } from '@nxtgen/shared-types';
 import { SiteUseCases } from '../../../application/site/site.use-cases';
-import { MenuResponse, MenusResponse, QuoteEstimatorResponse, SiteSettingsResponse } from '../../../application/site/site.dto';
+import {
+  MenuResponse,
+  MenusResponse,
+  QuoteEstimatorResponse,
+  SiteSettingsResponse,
+} from '../../../application/site/site.dto';
 import { AdminApi, Roles } from '../../http/decorators/route.decorators';
 import { ZodBody } from '../../http/pipes/zod-body.pipe';
 
@@ -43,7 +55,12 @@ export class AdminSiteController {
   @Put('menus/:key')
   @Roles('admin')
   @ApiParam({ name: 'key', enum: MENU_KEYS })
-  @ApiBody({ schema: { type: 'object', properties: { version: { type: 'integer' }, items: { type: 'array', items: objectBody } } } })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { version: { type: 'integer' }, items: { type: 'array', items: objectBody } },
+    },
+  })
   @ApiOkResponse({ type: MenuResponse })
   saveMenu(
     @Param('key', new ParseEnumPipe(MENU_KEYS)) key: MenuKey,
@@ -60,10 +77,18 @@ export class AdminSiteController {
 
   @Put('quote-estimator')
   @Roles('admin')
-  @ApiOperation({ summary: 'Save the online quote estimator (labels, prices, multipliers). Live on the website within seconds.' })
+  @ApiOperation({
+    summary: 'Save the online quote estimator (labels, prices, multipliers). Live on the website within seconds.',
+  })
   @ApiBody({ schema: { type: 'object', properties: { version: { type: 'integer' }, data: objectBody } } })
   @ApiOkResponse({ type: QuoteEstimatorResponse })
-  saveQuoteEstimator(@ZodBody(z.object({ version: z.number().int().min(1), data: quoteEstimatorSchema })) body: { version: number; data: QuoteEstimator }) {
+  saveQuoteEstimator(
+    @ZodBody(z.object({ version: z.number().int().min(1), data: quoteEstimatorSchema }))
+    body: {
+      version: number;
+      data: QuoteEstimator;
+    },
+  ) {
     return this.site.saveQuoteEstimator(body.data, body.version);
   }
 }

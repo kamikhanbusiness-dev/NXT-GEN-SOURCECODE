@@ -16,7 +16,19 @@ export class NotificationsQueryDto {
 
 export class AdminNotificationDto {
   id!: string;
-  @ApiProperty({ enum: ['callback', 'quote_request', 'enquiry', 'lead', 'quotation', 'booking', 'booking_moved', 'booking_cancelled', 'review'] })
+  @ApiProperty({
+    enum: [
+      'callback',
+      'quote_request',
+      'enquiry',
+      'lead',
+      'quotation',
+      'booking',
+      'booking_moved',
+      'booking_cancelled',
+      'review',
+    ],
+  })
   kind!: string;
   title!: string;
   body!: string;

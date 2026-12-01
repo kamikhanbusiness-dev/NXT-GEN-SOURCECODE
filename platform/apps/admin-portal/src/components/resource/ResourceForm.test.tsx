@@ -8,7 +8,15 @@ const leadFields: FieldSpec[] = [
   { name: 'email', label: 'Email', type: 'text', email: true, nullable: true },
   { name: 'phone', label: 'Phone', type: 'text', phone: true, nullable: true },
   { name: 'postcode', label: 'Postcode', type: 'text', postcode: true, nullable: true },
-  { name: 'status', label: 'Status', type: 'select', options: [{ value: 'new', label: 'New' }, { value: 'lost', label: 'Lost' }] },
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    options: [
+      { value: 'new', label: 'New' },
+      { value: 'lost', label: 'Lost' },
+    ],
+  },
   { name: 'lostReason', label: 'Lost reason', type: 'text', showIf: (v) => v.status === 'lost' },
 ];
 const eitherContact = (v: Record<string, unknown>): Record<string, string> =>
@@ -17,7 +25,15 @@ const eitherContact = (v: Record<string, unknown>): Record<string, string> =>
 function setup(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ResourceForm open title="New lead" fields={leadFields} onClose={() => {}} onSubmit={onSubmit} validate={eitherContact} defaults={{ status: 'new' }} />
+      <ResourceForm
+        open
+        title="New lead"
+        fields={leadFields}
+        onClose={() => {}}
+        onSubmit={onSubmit}
+        validate={eitherContact}
+        defaults={{ status: 'new' }}
+      />
     </QueryClientProvider>,
   );
   const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -53,7 +69,13 @@ describe('ResourceForm validation', () => {
     submit();
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     const body = onSubmit.mock.calls[0]![0] as Record<string, unknown>;
-    expect(body).toMatchObject({ fullName: 'Jane Smith', phone: '07700 900000', postcode: 'NG1 1AA', email: null, status: 'new' });
+    expect(body).toMatchObject({
+      fullName: 'Jane Smith',
+      phone: '07700 900000',
+      postcode: 'NG1 1AA',
+      email: null,
+      status: 'new',
+    });
     expect(body).not.toHaveProperty('lostReason');
   });
 
@@ -65,7 +87,17 @@ describe('ResourceForm validation', () => {
   it('shows and validates the conditional field once its condition is met', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ResourceForm open title="Edit lead" fields={leadFields} onClose={() => {}} onSubmit={vi.fn()} defaults={{ status: 'lost' }} validate={(v): Record<string, string> => (v.status === 'lost' && !v.lostReason ? { lostReason: 'Say why the lead was lost' } : {})} />
+        <ResourceForm
+          open
+          title="Edit lead"
+          fields={leadFields}
+          onClose={() => {}}
+          onSubmit={vi.fn()}
+          defaults={{ status: 'lost' }}
+          validate={(v): Record<string, string> =>
+            v.status === 'lost' && !v.lostReason ? { lostReason: 'Say why the lead was lost' } : {}
+          }
+        />
       </QueryClientProvider>,
     );
     expect(screen.getByLabelText(/Lost reason/)).toBeInTheDocument();

@@ -11,7 +11,10 @@ export const Tabs = TB.Root;
 
 export const TabsList = ({ className, ...p }: React.ComponentProps<typeof TB.List>) => (
   <TB.List
-    className={cn('inline-flex h-9 items-center gap-0.5 rounded-lg border bg-muted/60 p-0.5 text-muted-foreground', className)}
+    className={cn(
+      'inline-flex h-9 items-center gap-0.5 rounded-lg border bg-muted/60 p-0.5 text-muted-foreground',
+      className,
+    )}
     {...p}
   />
 );

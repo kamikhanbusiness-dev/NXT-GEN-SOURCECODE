@@ -15,9 +15,37 @@ const valid = {
   building: 'semi',
   size: 'medium',
   unit: 'm',
-  rooms: [{ name: 'Main bedroom', type: 'bedroom', length: 3, width: 3, ceilingHeight: 2.4, insulation: 'average', sun: 'medium', occupants: 2 }],
-  options: { unitType: 'wallSplit', installType: 'new', pipework: 'upTo5', outdoorMounting: 'wallLow', floorLevel: 'ground', electrics: 'existing', addOns: [] },
-  contact: { firstName: 'Sarah', lastName: 'Jones', email: 'sarah@example.com', phone: '07123 456789', postcode: 'NG1 5FS', callbackTime: 'morning', notes: '', consent: true },
+  rooms: [
+    {
+      name: 'Main bedroom',
+      type: 'bedroom',
+      length: 3,
+      width: 3,
+      ceilingHeight: 2.4,
+      insulation: 'average',
+      sun: 'medium',
+      occupants: 2,
+    },
+  ],
+  options: {
+    unitType: 'wallSplit',
+    installType: 'new',
+    pipework: 'upTo5',
+    outdoorMounting: 'wallLow',
+    floorLevel: 'ground',
+    electrics: 'existing',
+    addOns: [],
+  },
+  contact: {
+    firstName: 'Sarah',
+    lastName: 'Jones',
+    email: 'sarah@example.com',
+    phone: '07123 456789',
+    postcode: 'NG1 5FS',
+    callbackTime: 'morning',
+    notes: '',
+    consent: true,
+  },
 };
 const errorsOf = (c: QuoteEstimator, input: unknown) => {
   const r = buildQuoteRequestSchema(c).safeParse(input);
@@ -33,7 +61,10 @@ describe('shared quote estimate', () => {
   });
 
   it('follows the admin settings (a higher minimum moves the price)', () => {
-    const e = calculateEstimate(cfg((c) => (c.minimumInstallPrice = 2000)), valid as never);
+    const e = calculateEstimate(
+      cfg((c) => (c.minimumInstallPrice = 2000)),
+      valid as never,
+    );
     expect(e.installRange![0]).toBe(2000);
   });
 });
@@ -44,7 +75,10 @@ describe('quote request validation (built from admin settings)', () => {
   });
 
   it('requires consent and checks UK phone and postcode', () => {
-    const e = errorsOf(cfg(), { ...valid, contact: { ...valid.contact, consent: false, phone: '12345', postcode: 'nope' } });
+    const e = errorsOf(cfg(), {
+      ...valid,
+      contact: { ...valid.contact, consent: false, phone: '12345', postcode: 'nope' },
+    });
     expect(e['contact.consent']).toMatch(/agree/);
     expect(e['contact.phone']).toMatch(/UK phone/);
     expect(e['contact.postcode']).toMatch(/postcode/);
@@ -52,7 +86,9 @@ describe('quote request validation (built from admin settings)', () => {
 
   it('only accepts property options that exist in the settings', () => {
     expect(errorsOf(cfg(), { ...valid, building: 'castle' }).building).toBe('Choose the type of property');
-    expect(errorsOf(cfg(), { ...valid, options: { ...valid.options, unitType: 'free-unit' } })['options.unitType']).toBeDefined();
+    expect(
+      errorsOf(cfg(), { ...valid, options: { ...valid.options, unitType: 'free-unit' } })['options.unitType'],
+    ).toBeDefined();
   });
 
   it('enforces the room limits from the settings', () => {
@@ -61,9 +97,13 @@ describe('quote request validation (built from admin settings)', () => {
       x.form.maxRoomLengthM = 10;
     });
     expect(errorsOf(c, { ...valid, rooms: [valid.rooms[0], valid.rooms[0]] }).rooms).toMatch(/up to 1 rooms/);
-    expect(errorsOf(c, { ...valid, rooms: [{ ...valid.rooms[0], length: 12 }] })['rooms.0.length']).toBe('Must be between 1 and 10 m');
+    expect(errorsOf(c, { ...valid, rooms: [{ ...valid.rooms[0], length: 12 }] })['rooms.0.length']).toBe(
+      'Must be between 1 and 10 m',
+    );
     // feet are converted: 30 ft ≈ 9.1 m is fine
-    expect(errorsOf(c, { ...valid, unit: 'ft', rooms: [{ ...valid.rooms[0], length: 30, width: 12, ceilingHeight: 8 }] })).toEqual({});
+    expect(
+      errorsOf(c, { ...valid, unit: 'ft', rooms: [{ ...valid.rooms[0], length: 30, width: 12, ceilingHeight: 8 }] }),
+    ).toEqual({});
   });
 
   it('honours required / optional / hidden contact fields', () => {
@@ -86,7 +126,10 @@ describe('quote request validation (built from admin settings)', () => {
 
   it('settings must keep email or phone required (or both optional)', () => {
     const withContact = (email: string, phone: string) =>
-      quoteEstimatorSchema.safeParse({ ...cfg(), form: { ...cfg().form, contact: { ...cfg().form.contact, email, phone } } }).success;
+      quoteEstimatorSchema.safeParse({
+        ...cfg(),
+        form: { ...cfg().form, contact: { ...cfg().form.contact, email, phone } },
+      }).success;
     expect(withContact('optional', 'hidden')).toBe(false);
     expect(withContact('hidden', 'hidden')).toBe(false);
     expect(withContact('optional', 'optional')).toBe(true);
@@ -103,7 +146,9 @@ describe('quote request validation (built from admin settings)', () => {
     expect(neither['contact.phone']).toBe('Enter a phone number or an email address');
     expect(neither['contact.email']).toBe('Enter a phone number or an email address');
     // a bad value is still reported as bad, not as missing
-    expect(errorsOf(either, { ...valid, contact: { ...valid.contact, email: '', phone: '123' } })['contact.phone']).toMatch(/UK phone/);
+    expect(
+      errorsOf(either, { ...valid, contact: { ...valid.contact, email: '', phone: '123' } })['contact.phone'],
+    ).toMatch(/UK phone/);
   });
 });
 
@@ -119,7 +164,9 @@ describe('"email me my estimate" request', () => {
   });
 
   it('always requires a valid email and consent', () => {
-    expect(errs({ ...body, contact: { ...body.contact, email: '' } })['contact.email']).toBe('Enter your email address');
+    expect(errs({ ...body, contact: { ...body.contact, email: '' } })['contact.email']).toBe(
+      'Enter your email address',
+    );
     expect(errs({ ...body, contact: { ...body.contact, email: 'nope' } })['contact.email']).toMatch(/valid email/);
     expect(errs({ ...body, contact: { ...body.contact, consent: false } })['contact.consent']).toMatch(/agree/);
   });
@@ -130,7 +177,11 @@ describe('"email me my estimate" request', () => {
   });
 
   it('drops anything else the visitor sends (no free text reaches the email)', () => {
-    const r = buildEstimateEmailSchema(cfg()).parse({ ...body, contact: { ...body.contact, notes: 'buy cheap pills' }, message: 'spam' });
+    const r = buildEstimateEmailSchema(cfg()).parse({
+      ...body,
+      contact: { ...body.contact, notes: 'buy cheap pills' },
+      message: 'spam',
+    });
     expect(r.contact).toEqual({ firstName: 'Sarah', email: 'sarah@example.com', consent: true });
     expect('message' in r).toBe(false);
   });

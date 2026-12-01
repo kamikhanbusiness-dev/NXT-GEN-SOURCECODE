@@ -57,7 +57,8 @@ export function AppShell() {
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key !== '[' || e.metaKey || e.ctrlKey || t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      if (e.key !== '[' || e.metaKey || e.ctrlKey || t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName))
+        return;
       toggleCollapsed();
     };
     window.addEventListener('keydown', onKey);
@@ -100,7 +101,13 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur-md backdrop-saturate-150 lg:px-6">
-          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="lg:hidden"
+            aria-label="Open menu"
+            onClick={() => setMobileOpen(true)}
+          >
             <Menu />
           </Button>
           <Breadcrumbs />

@@ -18,7 +18,12 @@ export class MediaUseCases {
   async list(q: ListMediaQueryDto) {
     const { items, total } = await this.media.list(
       { q: q.q },
-      { page: q.page, pageSize: q.pageSize, sort: safeSort(q.sort, ['created_at', 'file_name', 'size_bytes'] as const, 'created_at'), dir: q.sort ? q.dir : 'desc' },
+      {
+        page: q.page,
+        pageSize: q.pageSize,
+        sort: safeSort(q.sort, ['created_at', 'file_name', 'size_bytes'] as const, 'created_at'),
+        dir: q.sort ? q.dir : 'desc',
+      },
     );
     return toPage(items, total, q.page, q.pageSize);
   }
@@ -27,8 +32,14 @@ export class MediaUseCases {
   async register(dto: RegisterMediaDto) {
     if (this.storage.enabled) {
       const info = await this.storage.info(MEDIA_BUCKET, dto.path);
-      if (!info) throw new AppError('VALIDATION_FAILED', 'The upload did not finish. Please try again.', { fields: { path: ['File not found in storage'] } });
-      if (info.mime && info.mime !== dto.mime) throw new AppError('VALIDATION_FAILED', 'The uploaded file type does not match', { fields: { mime: ['Mismatch'] } });
+      if (!info)
+        throw new AppError('VALIDATION_FAILED', 'The upload did not finish. Please try again.', {
+          fields: { path: ['File not found in storage'] },
+        });
+      if (info.mime && info.mime !== dto.mime)
+        throw new AppError('VALIDATION_FAILED', 'The uploaded file type does not match', {
+          fields: { mime: ['Mismatch'] },
+        });
     }
     return this.media.create({
       path: dto.path,

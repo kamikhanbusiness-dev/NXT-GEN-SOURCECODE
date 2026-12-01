@@ -49,7 +49,9 @@ export function LoginPage() {
         <div className="rounded-2xl border bg-card p-6 shadow-pop">
           {status === 'no_access' ? (
             <div role="alert" className="space-y-3 text-center text-[13.5px]">
-              <p>Your account is signed in but does not have access to the admin portal. Ask a super admin to invite you.</p>
+              <p>
+                Your account is signed in but does not have access to the admin portal. Ask a super admin to invite you.
+              </p>
               <Button variant="outline" onClick={() => void signOut()}>
                 Use a different account
               </Button>
@@ -57,15 +59,32 @@ export function LoginPage() {
           ) : (
             <form onSubmit={onSubmit} className="grid gap-4" noValidate>
               {error && (
-                <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/8 px-3 py-2 text-[13px] text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/20 bg-destructive/8 px-3 py-2 text-[13px] text-destructive"
+                >
                   {error}
                 </p>
               )}
               <FormRow label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
-                <Input id="email" type="email" autoComplete="username" autoFocus placeholder="you@nxtgenaircon.co.uk" aria-invalid={!!form.formState.errors.email} {...form.register('email')} />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="username"
+                  autoFocus
+                  placeholder="you@nxtgenaircon.co.uk"
+                  aria-invalid={!!form.formState.errors.email}
+                  {...form.register('email')}
+                />
               </FormRow>
               <FormRow label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
-                <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!form.formState.errors.password} {...form.register('password')} />
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  aria-invalid={!!form.formState.errors.password}
+                  {...form.register('password')}
+                />
               </FormRow>
               <Button type="submit" size="lg" className="mt-1 w-full" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
@@ -74,7 +93,9 @@ export function LoginPage() {
             </form>
           )}
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">Forgotten your password? Ask a super admin to send a new invite.</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Forgotten your password? Ask a super admin to send a new invite.
+        </p>
       </div>
     </div>
   );

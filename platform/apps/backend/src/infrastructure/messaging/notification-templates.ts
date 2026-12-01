@@ -57,7 +57,11 @@ export function renderNotification(topic: string, p: Record<string, any>, env: E
       break;
     case 'lead.created': {
       // Website call-backs, enquiries and instant-quote requests (manual leads made in the portal are not emailed).
-      const kinds: Record<string, string> = { callback: 'Call-back request', contact_form: 'New enquiry', quote_form: 'Online quote request' };
+      const kinds: Record<string, string> = {
+        callback: 'Call-back request',
+        contact_form: 'New enquiry',
+        quote_form: 'Online quote request',
+      };
       const label = kinds[p.source as string];
       if (admin && label)
         out.push({
@@ -117,7 +121,11 @@ export function renderNotification(topic: string, p: Record<string, any>, env: E
     }
     case 'review.submitted':
       if (admin)
-        out.push({ to: admin, subject: `New ${p.rating ?? ''}★ review waiting for approval`, text: `${env.ADMIN_PORTAL_URL}/reviews?status=pending` });
+        out.push({
+          to: admin,
+          subject: `New ${p.rating ?? ''}★ review waiting for approval`,
+          text: `${env.ADMIN_PORTAL_URL}/reviews?status=pending`,
+        });
       break;
     case 'lead.assigned':
     case 'quotation.assigned':

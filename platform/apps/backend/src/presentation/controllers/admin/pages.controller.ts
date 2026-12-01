@@ -4,7 +4,13 @@ import { z } from 'zod';
 import { pageDocumentSchema, type PageDocument } from '@nxtgen/shared-types';
 import { PageUseCases } from '../../../application/pages/page.use-cases';
 import {
-  CreatePageDto, PageDetailResponse, PageRevisionResponse, PageSummaryResponse, PageVersionDto, PreviewLinkResponse, PublishPageDto,
+  CreatePageDto,
+  PageDetailResponse,
+  PageRevisionResponse,
+  PageSummaryResponse,
+  PageVersionDto,
+  PreviewLinkResponse,
+  PublishPageDto,
   RenamePageDto,
 } from '../../../application/pages/pages.dto';
 import { AdminApi, Roles } from '../../http/decorators/route.decorators';
@@ -40,7 +46,13 @@ export class AdminPagesController {
 
   @Put(':id/draft')
   @ApiOperation({ summary: 'Save the draft document (validated against the block schemas; rich text sanitised)' })
-  @ApiBody({ schema: { type: 'object', properties: { version: { type: 'integer' }, doc: { type: 'object', additionalProperties: true } }, required: ['version', 'doc'] } })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { version: { type: 'integer' }, doc: { type: 'object', additionalProperties: true } },
+      required: ['version', 'doc'],
+    },
+  })
   @ApiOkResponse({ type: PageDetailResponse })
   saveDraft(@Id() id: string, @ZodBody(saveDraftBody) body: { version: number; doc: PageDocument }) {
     return this.pages.saveDraft(id, body.version, body.doc);

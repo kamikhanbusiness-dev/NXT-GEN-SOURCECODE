@@ -127,12 +127,16 @@ export function createLandingClient(opts: LandingClientOptions) {
     layout: () => unwrap(raw.GET('/public/v1/layout')),
     page: (slug: string) => unwrap(raw.GET('/public/v1/pages/{slug}', { params: { path: { slug } } })),
     previewPage: (slug: string, token: string) =>
-      unwrap(raw.GET('/public/v1/preview/pages/{slug}', { params: { path: { slug }, query: { token } }, cache: 'no-store' })),
+      unwrap(
+        raw.GET('/public/v1/preview/pages/{slug}', { params: { path: { slug }, query: { token } }, cache: 'no-store' }),
+      ),
     posts: (page = 1, pageSize = 12, category?: string) =>
       unwrap(raw.GET('/public/v1/posts', { params: { query: { page, pageSize, category } } })),
     post: (slug: string) => unwrap(raw.GET('/public/v1/posts/{slug}', { params: { path: { slug } } })),
     previewPost: (slug: string, token: string) =>
-      unwrap(raw.GET('/public/v1/preview/posts/{slug}', { params: { path: { slug }, query: { token } }, cache: 'no-store' })),
+      unwrap(
+        raw.GET('/public/v1/preview/posts/{slug}', { params: { path: { slug }, query: { token } }, cache: 'no-store' }),
+      ),
     redirects: () => unwrap(raw.GET('/public/v1/redirects')),
     sitemap: () => unwrap(raw.GET('/public/v1/sitemap')),
     services: () => unwrap(raw.GET('/public/v1/services')),
@@ -149,8 +153,10 @@ export function createLandingClient(opts: LandingClientOptions) {
     /** Website instant quote → quotation (validated + priced on the server). Throws NxtgenApiError with field errors. */
     submitQuoteRequest: (body: Record<string, unknown>) => unwrap(raw.POST('/public/v1/quote-requests', { body })),
     /** "Email me my estimate": server re-prices the answers and emails the visitor a fixed template. */
-    emailEstimate: (body: Record<string, unknown>) => unwrap(raw.POST('/public/v1/quote-requests/email-estimate', { body })),
-    quoteEstimator: async () => (await unwrap(raw.GET('/public/v1/quote-estimator'))).data as unknown as QuoteEstimatorData,
+    emailEstimate: (body: Record<string, unknown>) =>
+      unwrap(raw.POST('/public/v1/quote-requests/email-estimate', { body })),
+    quoteEstimator: async () =>
+      (await unwrap(raw.GET('/public/v1/quote-estimator'))).data as unknown as QuoteEstimatorData,
     form: (key: string) => unwrap(raw.GET('/public/v1/forms/{key}', { params: { path: { key } } })),
 
     /** Validate client-side first with `validateSubmission(form.schema, answers)` for instant feedback. */

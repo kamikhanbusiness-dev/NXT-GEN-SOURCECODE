@@ -9,7 +9,11 @@ export class KyselySiteRepository implements SiteRepository {
   constructor(private readonly database: Database) {}
 
   async getSettings(): Promise<Versioned<SiteSettings> | null> {
-    const r = await this.database.db.selectFrom('site_settings').select(['data', 'version', 'updated_at']).where('id', '=', 1).executeTakeFirst();
+    const r = await this.database.db
+      .selectFrom('site_settings')
+      .select(['data', 'version', 'updated_at'])
+      .where('id', '=', 1)
+      .executeTakeFirst();
     return r ? { data: r.data as unknown as SiteSettings, version: r.version, updatedAt: r.updated_at } : null;
   }
 
@@ -29,7 +33,9 @@ export class KyselySiteRepository implements SiteRepository {
     const out = {} as Record<MenuKey, Versioned<MenuItem[]>>;
     for (const key of MENU_KEYS) {
       const r = rows.find((x) => x.key === key);
-      out[key] = r ? { data: r.items as unknown as MenuItem[], version: r.version, updatedAt: r.updated_at } : { data: [], version: 0, updatedAt: new Date(0) };
+      out[key] = r
+        ? { data: r.items as unknown as MenuItem[], version: r.version, updatedAt: r.updated_at }
+        : { data: [], version: 0, updatedAt: new Date(0) };
     }
     return out;
   }
@@ -56,7 +62,11 @@ export class KyselySiteRepository implements SiteRepository {
   }
 
   async getQuoteEstimator(): Promise<Versioned<QuoteEstimator> | null> {
-    const r = await this.database.db.selectFrom('quote_estimator').select(['data', 'version', 'updated_at']).where('id', '=', 1).executeTakeFirst();
+    const r = await this.database.db
+      .selectFrom('quote_estimator')
+      .select(['data', 'version', 'updated_at'])
+      .where('id', '=', 1)
+      .executeTakeFirst();
     return r ? { data: r.data as unknown as QuoteEstimator, version: r.version, updatedAt: r.updated_at } : null;
   }
 

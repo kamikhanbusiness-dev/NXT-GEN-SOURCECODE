@@ -136,7 +136,12 @@ export class CreateServiceAreaDto {
   @IsOptional() @IsString() @MaxLength(5000) intro?: string;
   /** e.g. "15 minutes" */
   @IsOptional() @IsString() @MaxLength(40) driveTime?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(6) @IsString({ each: true }) @MaxLength(80, { each: true }) highlights?: string[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(6)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  highlights?: string[];
   @IsOptional() @IsObject() seo?: Record<string, unknown>;
   @IsOptional() @IsBoolean() isActive?: boolean;
   @IsOptional() @IsInt() sortOrder?: number;

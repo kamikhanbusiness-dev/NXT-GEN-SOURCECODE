@@ -39,7 +39,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ErrorState } from '@/components/common/ErrorState';
 import { useConfirm } from '@/components/common/ConfirmDialog';
-import { Section, SwitchField, TextAreaField, TextField, hasErrorUnder, issuesToErrors, type Errors } from '@/components/cms/fields';
+import {
+  Section,
+  SwitchField,
+  TextAreaField,
+  TextField,
+  hasErrorUnder,
+  issuesToErrors,
+  type Errors,
+} from '@/components/cms/fields';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { toastError } from '@/lib/toast-error';
@@ -55,7 +63,15 @@ type SaveState = 'saved' | 'dirty' | 'saving' | 'invalid' | 'error';
 const stable = (d: PageDocument) => JSON.stringify(d);
 
 // ---------------------------------------------------------------- add block
-function AddBlockDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenChange: (o: boolean) => void; onAdd: (t: BlockType) => void }) {
+function AddBlockDialog({
+  open,
+  onOpenChange,
+  onAdd,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onAdd: (t: BlockType) => void;
+}) {
   const [q, setQ] = React.useState('');
   React.useEffect(() => {
     if (open) setQ('');
@@ -64,7 +80,11 @@ function AddBlockDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenCh
   const types = Object.keys(BLOCKS) as BlockType[];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Add a block" description="Blocks stack from top to bottom. You can reorder them afterwards." className="max-w-2xl">
+      <DialogContent
+        title="Add a block"
+        description="Blocks stack from top to bottom. You can reorder them afterwards."
+        className="max-w-2xl"
+      >
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
@@ -192,8 +212,12 @@ function Outline({
               }}
               className={cn('relative min-w-0', drag === i && 'opacity-40')}
             >
-              {over === i && drag !== null && <span className="absolute -top-[3px] left-2 right-2 h-0.5 rounded bg-primary" aria-hidden />}
-              {over === i + 1 && i === blocks.length - 1 && drag !== null && <span className="absolute -bottom-[3px] left-2 right-2 h-0.5 rounded bg-primary" aria-hidden />}
+              {over === i && drag !== null && (
+                <span className="absolute -top-[3px] left-2 right-2 h-0.5 rounded bg-primary" aria-hidden />
+              )}
+              {over === i + 1 && i === blocks.length - 1 && drag !== null && (
+                <span className="absolute -bottom-[3px] left-2 right-2 h-0.5 rounded bg-primary" aria-hidden />
+              )}
               <button
                 type="button"
                 onClick={() => onSelect(b.id)}
@@ -204,12 +228,24 @@ function Outline({
                   b.hidden && 'opacity-60',
                 )}
               >
-                {!readOnly && <GripVertical className="size-3.5 shrink-0 cursor-grab text-muted-foreground/60 group-hover:text-muted-foreground" aria-hidden />}
-                <span className={cn('grid size-7 shrink-0 place-items-center rounded-md', active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+                {!readOnly && (
+                  <GripVertical
+                    className="size-3.5 shrink-0 cursor-grab text-muted-foreground/60 group-hover:text-muted-foreground"
+                    aria-hidden
+                  />
+                )}
+                <span
+                  className={cn(
+                    'grid size-7 shrink-0 place-items-center rounded-md',
+                    active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                  )}
+                >
                   <d.icon className="size-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-[13px] font-medium', bad && 'text-destructive')}>{blockTitle(b)}</span>
+                  <span className={cn('block truncate text-[13px] font-medium', bad && 'text-destructive')}>
+                    {blockTitle(b)}
+                  </span>
                   <span className="block truncate text-[11.5px] text-muted-foreground">
                     {d.label}
                     {blockSummary(b) && ` · ${blockSummary(b)}`}
@@ -238,20 +274,48 @@ function GooglePreview({ title, description, url }: { title: string; description
     <div className="rounded-lg border bg-card p-4" aria-label="Google search preview">
       <p className="mb-2 text-[11px] font-medium text-muted-foreground">Google preview</p>
       <p className="truncate text-xs text-[#4d5156] dark:text-[#bdc1c6]">{url.replace(/^https?:\/\//, '')}</p>
-      <p className="mt-0.5 truncate text-[17px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{title || 'Page title'}</p>
-      <p className="mt-0.5 line-clamp-2 text-[13px] text-[#4d5156] dark:text-[#bdc1c6]">{description || 'Add a meta description so Google shows your own summary instead of picking text from the page.'}</p>
+      <p className="mt-0.5 truncate text-[17px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">
+        {title || 'Page title'}
+      </p>
+      <p className="mt-0.5 line-clamp-2 text-[13px] text-[#4d5156] dark:text-[#bdc1c6]">
+        {description ||
+          'Add a meta description so Google shows your own summary instead of picking text from the page.'}
+      </p>
     </div>
   );
 }
 
-function PageSettings({ doc, page, onChange, errors, readOnly }: { doc: PageDocument; page: PageDetail; onChange: (d: PageDocument) => void; errors: Errors; readOnly: boolean }) {
+function PageSettings({
+  doc,
+  page,
+  onChange,
+  errors,
+  readOnly,
+}: {
+  doc: PageDocument;
+  page: PageDetail;
+  onChange: (d: PageDocument) => void;
+  errors: Errors;
+  readOnly: boolean;
+}) {
   const seo = doc.seo ?? { noindex: false };
   const setSeo = (patch: Partial<typeof seo>) => onChange({ ...doc, seo: { ...seo, ...patch } });
   const template = '%s | NXTGEN Air Conditioning';
   return (
     <div className="grid gap-5">
-      <Section title="Page" description={page.kind === 'system' ? 'A built-in page: its address is fixed.' : `Lives at ${page.path}`}>
-        <TextField label="Page title" max={120} value={doc.title} onChange={(title) => onChange({ ...doc, title })} error={errors.title} disabled={readOnly} hint="Shown in the browser tab and used for the SEO title unless you set one below." />
+      <Section
+        title="Page"
+        description={page.kind === 'system' ? 'A built-in page: its address is fixed.' : `Lives at ${page.path}`}
+      >
+        <TextField
+          label="Page title"
+          max={120}
+          value={doc.title}
+          onChange={(title) => onChange({ ...doc, title })}
+          error={errors.title}
+          disabled={readOnly}
+          hint="Shown in the browser tab and used for the SEO title unless you set one below."
+        />
       </Section>
       <Section title="Search engines" description="How this page appears on Google and when shared on social media.">
         <TextField
@@ -276,24 +340,65 @@ function PageSettings({ doc, page, onChange, errors, readOnly }: { doc: PageDocu
           hint="120–160 characters is ideal: what the page offers and why to click."
           disabled={readOnly}
         />
-        <GooglePreview title={template.replace('%s', seo.title || doc.title)} description={seo.description ?? ''} url={siteUrl(page.path)} />
-        <TextField label="Social sharing image" value={seo.ogImage ?? ''} onChange={(v) => setSeo({ ogImage: v || undefined })} error={errors['seo.ogImage']} placeholder="https://…" hint="Optional, 1200 × 630 px. Copy an image address from the Media library." mono disabled={readOnly} />
-        <TextField label="Canonical URL" value={seo.canonical ?? ''} onChange={(v) => setSeo({ canonical: v || undefined })} error={errors['seo.canonical']} placeholder={siteUrl(page.path)} hint="Leave empty unless this page duplicates another one." mono disabled={readOnly} />
-        <SwitchField label="Hide from search engines" hint="Adds noindex. Use for thank-you pages or private offers." value={seo.noindex} onChange={(noindex) => setSeo({ noindex })} disabled={readOnly} />
+        <GooglePreview
+          title={template.replace('%s', seo.title || doc.title)}
+          description={seo.description ?? ''}
+          url={siteUrl(page.path)}
+        />
+        <TextField
+          label="Social sharing image"
+          value={seo.ogImage ?? ''}
+          onChange={(v) => setSeo({ ogImage: v || undefined })}
+          error={errors['seo.ogImage']}
+          placeholder="https://…"
+          hint="Optional, 1200 × 630 px. Copy an image address from the Media library."
+          mono
+          disabled={readOnly}
+        />
+        <TextField
+          label="Canonical URL"
+          value={seo.canonical ?? ''}
+          onChange={(v) => setSeo({ canonical: v || undefined })}
+          error={errors['seo.canonical']}
+          placeholder={siteUrl(page.path)}
+          hint="Leave empty unless this page duplicates another one."
+          mono
+          disabled={readOnly}
+        />
+        <SwitchField
+          label="Hide from search engines"
+          hint="Adds noindex. Use for thank-you pages or private offers."
+          value={seo.noindex}
+          onChange={(noindex) => setSeo({ noindex })}
+          disabled={readOnly}
+        />
       </Section>
     </div>
   );
 }
 
 // ---------------------------------------------------------------- dialogs
-function PublishDialog({ open, onOpenChange, onPublish, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onPublish: (note: string) => void; busy: boolean }) {
+function PublishDialog({
+  open,
+  onOpenChange,
+  onPublish,
+  busy,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onPublish: (note: string) => void;
+  busy: boolean;
+}) {
   const [note, setNote] = React.useState('');
   React.useEffect(() => {
     if (open) setNote('');
   }, [open]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Publish changes" description="The website updates within a few seconds. Earlier versions stay in History.">
+      <DialogContent
+        title="Publish changes"
+        description="The website updates within a few seconds. Earlier versions stay in History."
+      >
         <form
           className="grid gap-4"
           onSubmit={(e) => {
@@ -301,7 +406,14 @@ function PublishDialog({ open, onOpenChange, onPublish, busy }: { open: boolean;
             onPublish(note.trim());
           }}
         >
-          <TextField label="What changed? (optional)" max={200} value={note} onChange={setNote} placeholder="e.g. Updated summer offer" hint="Shown in the version history." />
+          <TextField
+            label="What changed? (optional)"
+            max={200}
+            value={note}
+            onChange={setNote}
+            placeholder="e.g. Updated summer offer"
+            hint="Shown in the version history."
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
@@ -317,11 +429,26 @@ function PublishDialog({ open, onOpenChange, onPublish, busy }: { open: boolean;
   );
 }
 
-function HistoryDialog({ id, open, onOpenChange, onRestore, canRestore }: { id: string; open: boolean; onOpenChange: (o: boolean) => void; onRestore: (n: number) => void; canRestore: boolean }) {
+function HistoryDialog({
+  id,
+  open,
+  onOpenChange,
+  onRestore,
+  canRestore,
+}: {
+  id: string;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onRestore: (n: number) => void;
+  canRestore: boolean;
+}) {
   const q = useQuery({ queryKey: ['pages', id, 'revisions'], queryFn: () => pagesApi.revisions(id), enabled: open });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Version history" description="Every publish is saved. Restoring loads that version into your draft; publish to make it live.">
+      <DialogContent
+        title="Version history"
+        description="Every publish is saved. Restoring loads that version into your draft; publish to make it live."
+      >
         <div className="max-h-[55vh] overflow-y-auto">
           {q.isPending ? (
             <div className="grid gap-2">
@@ -332,12 +459,23 @@ function HistoryDialog({ id, open, onOpenChange, onRestore, canRestore }: { id: 
           ) : q.error ? (
             <ErrorState error={q.error} onRetry={() => q.refetch()} />
           ) : !q.data?.length ? (
-            <p className="py-8 text-center text-[13px] text-muted-foreground">Not published yet. Versions appear here after the first publish.</p>
+            <p className="py-8 text-center text-[13px] text-muted-foreground">
+              Not published yet. Versions appear here after the first publish.
+            </p>
           ) : (
             <ol className="relative grid gap-1 border-l pl-5">
               {q.data.map((r, i) => (
-                <li key={r.revisionNo} className="relative flex items-start justify-between gap-3 rounded-lg px-2 py-2 hover:bg-accent/60">
-                  <span className={cn('absolute -left-[25px] top-3.5 size-2.5 rounded-full border-2 border-card', i === 0 ? 'bg-success' : 'bg-muted-foreground/40')} aria-hidden />
+                <li
+                  key={r.revisionNo}
+                  className="relative flex items-start justify-between gap-3 rounded-lg px-2 py-2 hover:bg-accent/60"
+                >
+                  <span
+                    className={cn(
+                      'absolute -left-[25px] top-3.5 size-2.5 rounded-full border-2 border-card',
+                      i === 0 ? 'bg-success' : 'bg-muted-foreground/40',
+                    )}
+                    aria-hidden
+                  />
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium">
                       Version {r.revisionNo}
@@ -369,15 +507,30 @@ function HistoryDialog({ id, open, onOpenChange, onRestore, canRestore }: { id: 
 
 function SaveIndicator({ state, savedAt }: { state: SaveState; savedAt: string | null }) {
   const map: Record<SaveState, { icon: React.ReactNode; text: string; cls?: string }> = {
-    saved: { icon: <Check className="size-3.5" />, text: savedAt ? `Draft saved ${ago(savedAt)}` : 'All changes saved' },
+    saved: {
+      icon: <Check className="size-3.5" />,
+      text: savedAt ? `Draft saved ${ago(savedAt)}` : 'All changes saved',
+    },
     dirty: { icon: <span className="size-1.5 rounded-full bg-warning" />, text: 'Unsaved changes' },
     saving: { icon: <Loader2 className="size-3.5 animate-spin" />, text: 'Saving draft…' },
-    invalid: { icon: <AlertCircle className="size-3.5" />, text: 'Fix the highlighted problems to save', cls: 'text-destructive' },
-    error: { icon: <CloudOff className="size-3.5" />, text: 'Not saved: retrying on next change', cls: 'text-destructive' },
+    invalid: {
+      icon: <AlertCircle className="size-3.5" />,
+      text: 'Fix the highlighted problems to save',
+      cls: 'text-destructive',
+    },
+    error: {
+      icon: <CloudOff className="size-3.5" />,
+      text: 'Not saved: retrying on next change',
+      cls: 'text-destructive',
+    },
   };
   const s = map[state];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs text-muted-foreground', s.cls)} role="status" aria-live="polite">
+    <span
+      className={cn('inline-flex items-center gap-1.5 text-xs text-muted-foreground', s.cls)}
+      role="status"
+      aria-live="polite"
+    >
       {s.icon}
       {s.text}
     </span>
@@ -392,7 +545,12 @@ export function PageEditorPage() {
   const confirm = useConfirm();
   const { can } = useAuth();
   const readOnly = !can('editor');
-  const q = useQuery({ queryKey: ['pages', id], queryFn: () => pagesApi.get(id), refetchOnWindowFocus: false, staleTime: Infinity });
+  const q = useQuery({
+    queryKey: ['pages', id],
+    queryFn: () => pagesApi.get(id),
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  });
 
   const [page, setPage] = React.useState<PageDetail | null>(null);
   const [doc, setDoc] = React.useState<PageDocument | null>(null);
@@ -405,7 +563,11 @@ export function PageEditorPage() {
   const saving = React.useRef<Promise<PageDetail | null> | null>(null);
 
   const load = React.useCallback((p: PageDetail) => {
-    const d = { title: p.draft.title ?? '', seo: p.draft.seo ?? { noindex: false }, blocks: p.draft.blocks ?? [] } as PageDocument;
+    const d = {
+      title: p.draft.title ?? '',
+      seo: p.draft.seo ?? { noindex: false },
+      blocks: p.draft.blocks ?? [],
+    } as PageDocument;
     setPage(p);
     setDoc(d);
     setSavedDoc(stable(d));
@@ -417,7 +579,10 @@ export function PageEditorPage() {
   }, [q.data, page, load]);
 
   const parsed = React.useMemo(() => (doc ? pageDocumentSchema.safeParse(doc) : null), [doc]);
-  const errors = React.useMemo<Errors>(() => (parsed && !parsed.success ? issuesToErrors(parsed.error.issues) : {}), [parsed]);
+  const errors = React.useMemo<Errors>(
+    () => (parsed && !parsed.success ? issuesToErrors(parsed.error.issues) : {}),
+    [parsed],
+  );
   const errorCount = Object.keys(errors).length;
   const dirty = !!doc && stable(doc) !== savedDoc;
 
@@ -443,7 +608,10 @@ export function PageEditorPage() {
       } catch (e) {
         setSaveState('error');
         if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') {
-          toast.error('Someone else saved this page', { description: 'Reload to see their changes. Your edits are still on screen.', action: { label: 'Reload', onClick: () => void q.refetch().then((r) => r.data && load(r.data)) } });
+          toast.error('Someone else saved this page', {
+            description: 'Reload to see their changes. Your edits are still on screen.',
+            action: { label: 'Reload', onClick: () => void q.refetch().then((r) => r.data && load(r.data)) },
+          });
         } else toastError(e);
         return null;
       } finally {
@@ -485,12 +653,19 @@ export function PageEditorPage() {
     window.addEventListener('beforeunload', h);
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty]);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
+  );
   React.useEffect(() => {
     if (blocker.state !== 'blocked') return;
     void (async () => {
       if (parsed?.success && (await saveNow())) return blocker.proceed();
-      const leave = await confirm({ title: 'Leave without saving?', description: 'Your latest changes have problems, so they could not be saved as a draft.', confirmLabel: 'Leave', destructive: true });
+      const leave = await confirm({
+        title: 'Leave without saving?',
+        description: 'Your latest changes have problems, so they could not be saved as a draft.',
+        confirmLabel: 'Leave',
+        destructive: true,
+      });
       if (leave) blocker.proceed();
       else blocker.reset();
     })();
@@ -506,7 +681,10 @@ export function PageEditorPage() {
       setPublishing(false);
       setPage((p) => (p ? { ...p, ...s } : p));
       void qc.invalidateQueries({ queryKey: ['pages'] });
-      toast.success('Published', { description: 'The website updates within a few seconds.', action: { label: 'View', onClick: () => window.open(siteUrl(s.path), '_blank', 'noopener') } });
+      toast.success('Published', {
+        description: 'The website updates within a few seconds.',
+        action: { label: 'View', onClick: () => window.open(siteUrl(s.path), '_blank', 'noopener') },
+      });
     },
     onError: toastError,
   });
@@ -524,7 +702,15 @@ export function PageEditorPage() {
     },
     onSuccess: (_, a) => {
       void qc.invalidateQueries({ queryKey: ['pages'] });
-      toast.success(a === 'discard' ? 'Changes discarded' : a === 'unpublish' ? 'Page taken offline' : a === 'delete' ? 'Page deleted' : 'Version restored into your draft');
+      toast.success(
+        a === 'discard'
+          ? 'Changes discarded'
+          : a === 'unpublish'
+            ? 'Page taken offline'
+            : a === 'delete'
+              ? 'Page deleted'
+              : 'Version restored into your draft',
+      );
     },
     onError: toastError,
   });
@@ -571,7 +757,12 @@ export function PageEditorPage() {
               <PageStatusBadge status={status} />
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <a href={siteUrl(page.path)} target="_blank" rel="noreferrer" className="font-mono text-[11.5px] text-muted-foreground hover:text-foreground">
+              <a
+                href={siteUrl(page.path)}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[11.5px] text-muted-foreground hover:text-foreground"
+              >
                 {page.path}
               </a>
               {!readOnly && <SaveIndicator state={saveState} savedAt={saveState === 'saved' ? page.updatedAt : null} />}
@@ -593,7 +784,12 @@ export function PageEditorPage() {
               Preview
             </Button>
             {!readOnly && (
-              <Button size="sm" onClick={() => setPublishing(true)} disabled={errorCount > 0 || (!dirty && page.status === 'published')} title={errorCount ? 'Fix the problems first' : undefined}>
+              <Button
+                size="sm"
+                onClick={() => setPublishing(true)}
+                disabled={errorCount > 0 || (!dirty && page.status === 'published')}
+                title={errorCount ? 'Fix the problems first' : undefined}
+              >
                 <Rocket />
                 {page.publishedAt ? 'Publish changes' : 'Publish'}
               </Button>
@@ -609,7 +805,15 @@ export function PageEditorPage() {
                   <DropdownMenuItem
                     disabled={page.status !== 'changed' && !dirty}
                     onSelect={async () => {
-                      if (await confirm({ title: 'Discard unpublished changes?', description: 'The draft goes back to what is live now.', confirmLabel: 'Discard', destructive: true })) action.mutate('discard');
+                      if (
+                        await confirm({
+                          title: 'Discard unpublished changes?',
+                          description: 'The draft goes back to what is live now.',
+                          confirmLabel: 'Discard',
+                          destructive: true,
+                        })
+                      )
+                        action.mutate('discard');
                     }}
                   >
                     <Undo2 />
@@ -618,7 +822,15 @@ export function PageEditorPage() {
                   {page.publishedAt && page.kind === 'custom' && (
                     <DropdownMenuItem
                       onSelect={async () => {
-                        if (await confirm({ title: 'Take this page offline?', description: 'Visitors get a “not found” page until you publish again.', confirmLabel: 'Unpublish', destructive: true })) action.mutate('unpublish');
+                        if (
+                          await confirm({
+                            title: 'Take this page offline?',
+                            description: 'Visitors get a “not found” page until you publish again.',
+                            confirmLabel: 'Unpublish',
+                            destructive: true,
+                          })
+                        )
+                          action.mutate('unpublish');
                       }}
                     >
                       <EyeOff />
@@ -631,7 +843,16 @@ export function PageEditorPage() {
                       <DropdownMenuItem
                         className="text-destructive [&_svg]:text-destructive"
                         onSelect={async () => {
-                          if (await confirm({ title: `Delete “${doc.title}”?`, description: 'The page and its history are removed. Add a redirect if other sites link to it.', confirmLabel: 'Delete page', destructive: true })) action.mutate('delete');
+                          if (
+                            await confirm({
+                              title: `Delete “${doc.title}”?`,
+                              description:
+                                'The page and its history are removed. Add a redirect if other sites link to it.',
+                              confirmLabel: 'Delete page',
+                              destructive: true,
+                            })
+                          )
+                            action.mutate('delete');
                         }}
                       >
                         <Trash2 />
@@ -649,7 +870,15 @@ export function PageEditorPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-[136px]">
           <div className="scrollbar-thin overflow-x-hidden rounded-xl border bg-card p-2 shadow-card lg:max-h-[calc(100dvh-160px)] lg:overflow-y-auto">
-            <Outline doc={doc} selected={selected} errors={errors} onSelect={setSelected} onChange={setBlocks} onAdd={() => setAdding(true)} readOnly={readOnly} />
+            <Outline
+              doc={doc}
+              selected={selected}
+              errors={errors}
+              onSelect={setSelected}
+              onChange={setBlocks}
+              onAdd={() => setAdding(true)}
+              readOnly={readOnly}
+            />
           </div>
         </aside>
 
@@ -670,7 +899,12 @@ export function PageEditorPage() {
               actions={
                 !readOnly && (
                   <>
-                    <Button variant="ghost" size="sm" onClick={() => updateBlock({ ...block, hidden: !block.hidden })} title={block.hidden ? 'Show on the website' : 'Hide without deleting'}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => updateBlock({ ...block, hidden: !block.hidden })}
+                      title={block.hidden ? 'Show on the website' : 'Hide without deleting'}
+                    >
                       {block.hidden ? <Eye /> : <EyeOff />}
                       {block.hidden ? 'Show' : 'Hide'}
                     </Button>
@@ -683,7 +917,11 @@ export function PageEditorPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           onSelect={() => {
-                            const copy = { ...structuredClone(block), id: newBlock(block.type).id, anchor: undefined } as Block;
+                            const copy = {
+                              ...structuredClone(block),
+                              id: newBlock(block.type).id,
+                              anchor: undefined,
+                            } as Block;
                             const next = [...doc.blocks];
                             next.splice(index + 1, 0, copy);
                             setBlocks(next);
@@ -697,7 +935,14 @@ export function PageEditorPage() {
                         <DropdownMenuItem
                           className="text-destructive [&_svg]:text-destructive"
                           onSelect={async () => {
-                            if (await confirm({ title: `Remove “${blockTitle(block)}”?`, description: 'You can undo this by discarding changes before you publish.', confirmLabel: 'Remove', destructive: true })) {
+                            if (
+                              await confirm({
+                                title: `Remove “${blockTitle(block)}”?`,
+                                description: 'You can undo this by discarding changes before you publish.',
+                                confirmLabel: 'Remove',
+                                destructive: true,
+                              })
+                            ) {
                               setBlocks(doc.blocks.filter((b) => b.id !== block.id));
                               setSelected(doc.blocks[index + 1]?.id ?? doc.blocks[index - 1]?.id ?? 'page');
                             }
@@ -717,7 +962,11 @@ export function PageEditorPage() {
               </fieldset>
             </Section>
           )}
-          {errors.blocks && <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] text-destructive">{errors.blocks}</p>}
+          {errors.blocks && (
+            <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] text-destructive">
+              {errors.blocks}
+            </p>
+          )}
         </div>
       </div>
 
@@ -733,14 +982,25 @@ export function PageEditorPage() {
           setSelected(b.id);
         }}
       />
-      <PublishDialog open={publishing} onOpenChange={setPublishing} busy={publish.isPending} onPublish={(note) => publish.mutate(note)} />
+      <PublishDialog
+        open={publishing}
+        onOpenChange={setPublishing}
+        busy={publish.isPending}
+        onPublish={(note) => publish.mutate(note)}
+      />
       <HistoryDialog
         id={id}
         open={history}
         onOpenChange={setHistory}
         canRestore={!readOnly}
         onRestore={async (n) => {
-          if (await confirm({ title: `Restore version ${n}?`, description: 'It replaces your current draft. The live page does not change until you publish.', confirmLabel: 'Restore' })) {
+          if (
+            await confirm({
+              title: `Restore version ${n}?`,
+              description: 'It replaces your current draft. The live page does not change until you publish.',
+              confirmLabel: 'Restore',
+            })
+          ) {
             setHistory(false);
             action.mutate({ restore: n });
           }

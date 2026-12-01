@@ -38,7 +38,9 @@ export class Database implements OnApplicationShutdown {
     // pg emits 'error' on the pool; unhandled, that crashes the process. The pool already discards the
     // broken client and opens a new one on next use, so log and carry on.
     this.pool.on('error', (err) => {
-      this.log.warn(`idle database connection dropped (${(err as { code?: string }).code ?? 'unknown'}): ${err.message}`);
+      this.log.warn(
+        `idle database connection dropped (${(err as { code?: string }).code ?? 'unknown'}): ${err.message}`,
+      );
     });
     this.root = new Kysely<DB>({ dialect: new PostgresDialect({ pool: this.pool }) });
   }
