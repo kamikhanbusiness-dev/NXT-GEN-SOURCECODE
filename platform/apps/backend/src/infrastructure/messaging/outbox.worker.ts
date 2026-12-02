@@ -30,8 +30,9 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   ) {}
 
   onApplicationBootstrap(): void {
-    if (this.env.OUTBOX_ENABLED) this.timer = setInterval(() => void this.tick(), 5_000);
-    if (this.env.JOBS_ENABLED) this.housekeepingTimer = setInterval(() => void this.housekeeping(), 15 * 60_000);
+    if (this.env.OUTBOX_ENABLED) this.timer = setInterval(() => this.safely('outbox tick', () => this.tick()), 5_000);
+    if (this.env.JOBS_ENABLED)
+      this.housekeepingTimer = setInterval(() => this.safely('housekeeping', () => this.housekeeping()), 15 * 60_000);
     if (this.env.LANDING_REVALIDATE_WEBHOOK) {
       const revalidator = new LandingRevalidator(
         () => this.database.contentRevision(),
@@ -39,9 +40,18 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
         this.env.LANDING_REVALIDATE_SECRET ?? '',
         (m) => this.log.warn(m),
       );
-      void revalidator.notifyIfChanged(); // right away on boot, then every 10 s
-      this.revisionTimer = setInterval(() => void revalidator.notifyIfChanged(), 10_000);
+      const notify = () => this.safely('landing revalidate', () => revalidator.notifyIfChanged());
+      notify(); // right away on boot, then every 10 s
+      this.revisionTimer = setInterval(notify, 10_000);
     }
+  }
+
+  /**
+   * Timer callbacks must never reject: an unhandled rejection kills the process (Node >= 15),
+   * so a database blip would take the whole API down. Log and let the next tick retry.
+   */
+  private safely(what: string, fn: () => Promise<unknown>): void {
+    fn().catch((e: unknown) => this.log.error(`${what} failed (will retry): ${(e as Error).message}`));
   }
 
   onApplicationShutdown(): void {
