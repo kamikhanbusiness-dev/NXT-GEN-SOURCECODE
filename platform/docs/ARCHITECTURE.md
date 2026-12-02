@@ -1,11 +1,11 @@
 # NXTGEN Platform: Architecture
 
 Admin Portal + Backend API that own **all** landing-page business content.
-The landing page (today `nxt-gen/`, Next.js) becomes a pure consumer of the public API.
+The website (`apps/website`, Next.js) is a pure consumer of the public API.
 
 ```
                 ┌──────────────────────────┐        ┌───────────────────────────┐
-  Admins ──────▶│  apps/admin-portal       │        │  Landing page (nxt-gen/)  │◀──── Visitors
+  Admins ──────▶│  apps/admin-portal       │        │  Website (apps/website)   │◀──── Visitors
   (browser)     │  Vite + React + shadcn   │        │  Next.js, server-rendered │
                 └──────┬─────────┬─────────┘        └──────┬──────────▲─────────┘
        Supabase Auth   │         │ Bearer JWT              │ GET /public/v1/*   │ ETag / 304
@@ -36,12 +36,13 @@ platform/
 │   │   ├── src/presentation/     controllers (admin/, public/) + HTTP pipeline (guards, interceptors, filters, pipes)
 │   │   ├── src/modules/          NestJS feature modules; core.module.ts binds ports → adapters
 │   │   └── test/                 black-box e2e against the built app + real Postgres
+│   ├── website/                Next.js 16 public website (own docs in apps/website/docs)
 │   ├── admin-portal/           Vite + React admin UI (components/ui, common, data-table, resource; features/<module>)
-│   └── landing-page-contract/  generated OpenAPI spec + typed client (+ standalone build vendored into nxt-gen)
+│   └── landing-page-contract/  generated OpenAPI spec + typed client (used by website + admin portal)
 ├── packages/shared-types/      enums, error envelope, form schema + validator shared by server and browser
 ├── supabase/                   migrations (RLS, triggers, constraints, storage), seed, CLI config
 ├── docker/ · docker-compose.yml  local stack (standalone Postgres shim, API, portal)
-├── scripts/                    sync-contract.mjs
+├── scripts/                    content snapshot + seed generators
 └── docs/                       ARCHITECTURE, BUSINESS-RULES, CONVENTIONS, adr/
 ```
 
@@ -133,5 +134,5 @@ Codes live in `packages/shared-types/src/errors.ts`. The admin portal maps them 
 **Not yet done**
 
 - Portal not exercised in a browser against real Supabase Auth (needs `supabase start` + an anon key).
-- `nxt-gen` reads services, FAQs and testimonials from the API (static fallback). Header/footer nav, areas, site config and the quote wizard are still static.
+- The website reads services, FAQs and testimonials from the API (static fallback). Header/footer nav, areas, site config and the quote wizard are still static.
 - Deploy job in CI is an outline (hosts not chosen).

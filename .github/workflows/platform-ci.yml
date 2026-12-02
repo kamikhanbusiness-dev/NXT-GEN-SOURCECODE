@@ -1,9 +1,9 @@
-# NXTGEN platform CI: lint/typecheck → unit tests → DB migrations + e2e → contract drift → build → deploy.
+# NXTGEN platform CI: lint/typecheck → unit tests → DB migrations + e2e → contract drift → build → migrate production.
 name: platform-ci
 
 on:
   pull_request:
-    paths: ['platform/**', 'nxt-gen/src/lib/nxtgen-api/**', '.github/workflows/platform-ci.yml']
+    paths: ['platform/**', '.github/workflows/platform-ci.yml']
   push:
     branches: [main]
     paths: ['platform/**', '.github/workflows/platform-ci.yml']
@@ -59,16 +59,17 @@ jobs:
           pnpm contract:generate
           git diff --exit-code -- apps/landing-page-contract/openapi.json apps/landing-page-contract/src/schema.d.ts \
             || (echo "::error::OpenAPI contract changed. Run 'pnpm contract:generate' and commit." && exit 1)
-      - name: Vendored client in nxt-gen is current
-        run: pnpm --filter @nxtgen/landing-page-contract build && node scripts/sync-contract.mjs --check
       - name: Build admin portal
         run: pnpm --filter @nxtgen/admin-portal build
         env: { VITE_API_URL: https://api.example.com, VITE_SUPABASE_URL: https://example.supabase.co, VITE_SUPABASE_ANON_KEY: ci }
+      - name: Build website
+        run: pnpm --filter @nxtgen/website build # no NXTGEN_API_URL: renders from the saved content snapshot
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
 
   deploy:
-    # Outline: wire to your hosts. Migrations run BEFORE the new API version starts (expand → migrate → contract).
+    # Migrations run BEFORE Render rolls out the new API (expand → migrate → contract). Render then auto-deploys
+    # the API (service nxt-gen), admin portal and website (render.yaml) from main.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: verify
     runs-on: ubuntu-latest
@@ -76,16 +77,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
+        with:
+          version: latest # older CLIs reject db.major_version = 17 in supabase/config.toml
       - name: Apply database migrations
         run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
         working-directory: platform
-      - name: Build & push API image
-        run: |
-          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker build -f apps/backend/Dockerfile -t ghcr.io/${{ github.repository }}/nxtgen-api:${{ github.sha }} .
-          docker push ghcr.io/${{ github.repository }}/nxtgen-api:${{ github.sha }}
-        working-directory: platform
-      - name: Roll out API (zero-downtime; /ready gates traffic)
-        run: echo "Deploy ghcr.io/…/nxtgen-api:${{ github.sha }} to Fly.io / Render / ECS here"
-      - name: Deploy admin portal (static)
-        run: echo "Upload apps/admin-portal/dist to Vercel / Netlify / Cloudflare Pages here"

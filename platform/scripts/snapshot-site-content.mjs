@@ -1,4 +1,4 @@
-// Saves the live public content (everything the website reads) to nxt-gen/src/content/cms-snapshot.json.
+// Saves the live public content (everything the website reads) to apps/website/src/content/cms-snapshot.json.
 // The website renders this snapshot when NXTGEN_API_URL is unset or the API is unreachable, through
 // the SAME components as live data, so the fallback can never drift from the real site.
 //
@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const API = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '../../nxt-gen/src/content/cms-snapshot.json');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '../apps/website/src/content/cms-snapshot.json');
 
 async function get(path) {
   const res = await fetch(`${API}/public/v1${path}`);

@@ -89,7 +89,7 @@ export const mediaSchema = z.discriminatedUnion('kind', [
   /** The illustrated coverage map of service areas. */
   z.object({ kind: z.literal('map') }),
   /**
-   * An illustration from the website's library (nxt-gen/public/illustrations, e.g. unDraw artwork
+   * An illustration from the website's library (apps/website/public/illustrations, e.g. unDraw artwork
    * recoloured to the brand). `name` is the file name without .svg; see manifest.json there.
    */
   z.object({

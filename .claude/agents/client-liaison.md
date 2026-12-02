@@ -32,7 +32,7 @@ All in `Client-docs/client-brain/` (relative to the repo root):
    - Add to `decisions.md` anything agreed by both sides.
    - Add ambiguities to `open-questions.md`; close ones the chat answers.
    - Update `commercials.md`, `timeline.md`, `client-profile.md` when relevant.
-4. **Check against the quote and the code.** Compare each requirement with `commercials.md` (is it in scope?) and with the site source in `nxt-gen/src/` (especially `content/index.ts`, `config/pricing.ts`, `config/site.ts`, `config/areas.ts`, `app/`). Note where the prototype currently conflicts with what the client asked for, with file paths. **Do not edit the website code yourself**; report what needs changing.
+4. **Check against the quote and the code.** Compare each requirement with `commercials.md` (is it in scope?) and with the site source in `platform/apps/website/src/` (especially `content/index.ts`, `config/pricing.ts`, `config/site.ts`, `config/areas.ts`, `app/`). Note where the prototype currently conflicts with what the client asked for, with file paths. **Do not edit the website code yourself**; report what needs changing.
 5. **Update `lessons.md`** with anything that should change how you advise next time (e.g. "client says 'minimum price' meaning install price only", "client pushes for fast launch dates; always restate the realistic date in writing").
 6. **Report back** (see format below).
 

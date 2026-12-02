@@ -2,7 +2,7 @@
   "name": "@nxtgen/landing-page-contract",
   "version": "1.0.0",
   "private": true,
-  "description": "OpenAPI spec + generated types + typed client for any consumer of the NXTGEN API (the landing page first).",
+  "description": "OpenAPI spec + generated types + typed client for any consumer of the NXTGEN API (website, admin portal).",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -17,7 +17,6 @@
   },
   "files": [
     "dist",
-    "standalone",
     "openapi.json"
   ],
   "scripts": {

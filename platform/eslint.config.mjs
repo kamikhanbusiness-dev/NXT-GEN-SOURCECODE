@@ -11,9 +11,10 @@ export default tseslint.config(
     ignores: [
       '**/dist/**',
       '**/dist-openapi/**',
-      '**/standalone/**',
       '**/node_modules/**',
       '**/coverage/**',
+      // Next.js app with its own ESLint config (eslint-config-next); linted via `pnpm --filter @nxtgen/website lint`.
+      'apps/website/**',
       'apps/landing-page-contract/src/schema.d.ts',
       'apps/backend/src/infrastructure/persistence/database/db.types.ts',
     ],
