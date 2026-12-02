@@ -29,7 +29,9 @@ export class Database implements OnApplicationShutdown {
     this.pool = new Pool({
       connectionString: env.DATABASE_URL,
       max: env.DATABASE_POOL_MAX,
-      ssl: env.DATABASE_SSL ? { rejectUnauthorized: true } : undefined,
+      // Always verify the server certificate; DATABASE_SSL_CA, when set, is the only CA trusted (Supabase's
+      // private root) instead of the system roots. Keep sslmode out of DATABASE_URL: pg lets URL params override this object.
+      ssl: env.DATABASE_SSL ? { rejectUnauthorized: true, ca: env.DATABASE_SSL_CA } : undefined,
       application_name: 'nxtgen-api',
       connectionTimeoutMillis: 5_000,
       idleTimeoutMillis: 30_000,
