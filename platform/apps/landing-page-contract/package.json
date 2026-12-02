@@ -13,6 +13,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.cjs"
+    },
     "./openapi.json": "./openapi.json"
   },
   "files": [
@@ -35,5 +40,6 @@
     "tsup": "^9.0.0",
     "typescript": "~5.9.3",
     "@nxtgen/shared-types": "workspace:*"
-  }
+  },
+  "sideEffects": false
 }

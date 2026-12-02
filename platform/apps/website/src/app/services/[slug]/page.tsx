@@ -13,6 +13,7 @@ import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageFallback } from "@/components/blocks/PageFallback";
+import { CmsImage } from "@/components/ui/cms-image";
 
 /** One landing page per active service (Content → Services), prerendered and refreshed on publish. */
 export async function generateStaticParams() {
@@ -100,8 +101,15 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
         title={service.name}
         art={
           image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- CMS media with required alt
-            <img src={image.url} alt={image.alt} className="w-full rounded-[1.25rem] object-cover shadow-[0_24px_60px_-20px_rgba(28,32,51,0.45)]" />
+            <CmsImage
+              src={image.url}
+              alt={image.alt}
+              width={1200}
+              height={900}
+              priority
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="h-auto w-full rounded-[1.25rem] object-cover shadow-[0_24px_60px_-20px_rgba(28,32,51,0.45)]"
+            />
           ) : (
             <Scene name={(summary?.scene ?? "remote") as SceneName} />
           )

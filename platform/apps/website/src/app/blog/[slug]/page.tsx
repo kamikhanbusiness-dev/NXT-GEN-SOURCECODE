@@ -11,6 +11,7 @@ import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { RichText } from "@/components/blocks/shared";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageFallback } from "@/components/blocks/PageFallback";
+import { CmsImage } from "@/components/ui/cms-image";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -94,8 +95,15 @@ async function PostPageContent({ params }: { params: PageProps<"/blog/[slug]">["
       <article className="bg-white py-16 sm:py-20">
         <Container className="max-w-3xl">
           {post.coverUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- CMS cover; alt is required when a cover is set
-            <img src={post.coverUrl} alt={post.coverAlt} className="mb-12 w-full rounded-[1.25rem] object-cover" />
+            <CmsImage
+              src={post.coverUrl}
+              alt={post.coverAlt}
+              width={1536}
+              height={864}
+              priority
+              sizes="(min-width: 768px) 768px, 100vw"
+              className="mb-12 h-auto w-full rounded-[1.25rem] object-cover"
+            />
           )}
           <RichText html={post.body} className="cms-prose text-lg leading-relaxed text-ink/85" />
           {post.tags.length > 0 && (
