@@ -1,4 +1,4 @@
-import { createLandingClient, NxtgenApiError } from "@nxtgen/landing-page-contract";
+import { createLandingClient, NxtgenApiError } from "@nxtgen/landing-page-contract/client";
 
 /**
  * Website enquiries (contact form, callback requests, online estimates) → Leads in the admin portal.
