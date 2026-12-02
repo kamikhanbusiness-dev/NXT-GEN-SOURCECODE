@@ -64,7 +64,7 @@ SUPABASE_JWT_SECRET=… node apps/backend/scripts/dev-token.mjs <admin-user-uuid
 
 ## Landing page integration (`nxt-gen/`)
 
-`nxt-gen` deploys on its own (Vercel), so it doesn't depend on the workspace. `pnpm contract:sync` builds a **self-contained**
+`nxt-gen` deploys on its own (Render, see `render.yaml`), so it doesn't depend on the workspace. `pnpm contract:sync` builds a **self-contained**
 client (no runtime deps) and vendors it to `nxt-gen/src/lib/nxtgen-api/`. CI fails if that copy is stale.
 
 - `nxt-gen/src/lib/cms.ts`: `getServices()`, `getFaqs()`, `getTestimonials()` as Next 16 `'use cache'` functions tagged `nxtgen`.

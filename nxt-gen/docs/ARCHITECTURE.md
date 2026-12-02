@@ -14,7 +14,7 @@ This doc describes **what exists today** (the prototype) and the **proposed targ
 |---|---|---|
 | Framework | Next.js **16.4.1** (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`) | 16.4.1 has 3 moderate advisories (fixed in 16.4.6). See D-009 |
 | UI | React 19.3, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/turbopack`, shadcn/ui (Radix) in `src/components/ui/` | `cn` helper comes from the `cn` package (shadcn's clsx + tailwind-merge replacement) |
-| Hosting | Vercel (prototype at `nxtgen-beta.vercel.app`) | No `vercel.json`; `.vercel/` is git-ignored |
+| Hosting | Render (`render.yaml` at repo root, service `nxtgen-aircon-website`); see D-017. Sections below describing Vercel/Neon are the superseded prototype plan | Free plan for the first month |
 | Backend | **None.** No API routes, Server Actions, database, email or auth | |
 | Analytics | None | |
 

@@ -6,11 +6,11 @@
 #  - The website and API sleep after 15 min idle; the first visit after that waits ~30-60 s.
 #    While the API sleeps the website renders its saved content snapshot (8 s timeout in src/lib/cms).
 #  - Free web services share 750 instance-hours / month per workspace.
-# To upgrade later: change `plan: free` to `plan: starter` on nxtgen-website (and the API in the dashboard).
+# To upgrade later: change `plan: free` to `plan: starter` on nxtgen-aircon-website (and the API in the dashboard).
 services:
   # Admin portal: Vite SPA. Static sites are free, never sleep and are served from a CDN.
   - type: web
-    name: nxtgen-admin
+    name: nxtgen-aircon-admin
     runtime: static
     rootDir: platform
     buildCommand: >-
@@ -44,11 +44,11 @@ services:
       - key: VITE_SUPABASE_ANON_KEY # Supabase → Project Settings → API keys → anon / publishable
         sync: false
       - key: VITE_LANDING_URL
-        value: https://nxtgen-website.onrender.com
+        value: https://nxtgen-aircon-website.onrender.com
 
   # Public website: Next.js needs a server (/api/revalidate, /api/preview, image optimisation).
   - type: web
-    name: nxtgen-website
+    name: nxtgen-aircon-website
     runtime: node
     plan: free
     rootDir: nxt-gen
@@ -59,7 +59,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_SITE_URL # switch to the real domain once DNS points here
-        value: https://nxtgen-website.onrender.com
+        value: https://nxtgen-aircon-website.onrender.com
       - key: NXTGEN_API_URL
         value: https://nxt-gen.onrender.com
       - key: NEXT_PUBLIC_NXTGEN_API_URL

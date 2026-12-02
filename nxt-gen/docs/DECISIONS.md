@@ -122,3 +122,8 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 - **What:** a separate monorepo at `platform/`: NestJS API (Clean Architecture) + Supabase Postgres/Auth + Vite admin portal + typed OpenAPI client. It covers all 12 modules (incl. bookings, leads and the form designer, which the 2026-10-15 quote did not cover).
 - **Details:** `platform/docs/adr/ADR-001-platform-architecture.md`, `platform/docs/ARCHITECTURE.md`, `platform/docs/BUSINESS-RULES.md`.
 - **Impact on nxt-gen:** none yet. The site still uses static content. Next step: switch `nxt-gen` to `@nxtgen/landing-page-contract` (see `platform/README.md`). Client-facing scope/pricing is unchanged until the developer decides otherwise. Flag it to the client-liaison before presenting any of these extra features to the client.
+
+## D-017 Host everything on Render (supersedes the Vercel hosting in D-001)
+- **Date:** 2026-12-02 · **Status:** accepted (developer decision)
+- **What:** API (`nxt-gen`), admin portal (`nxtgen-aircon-admin`, static site) and this website (`nxtgen-aircon-website`) all run on Render, defined in `render.yaml` except the hand-made API service. Vercel is no longer used.
+- **Plan:** free tier for the first month (services sleep after 15 min idle, ~30-60 s cold start; search indexing off). When the client pays, move the API and website to Render **Starter** and point the real domain at the website.

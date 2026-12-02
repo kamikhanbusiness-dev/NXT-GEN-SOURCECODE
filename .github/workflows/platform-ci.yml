@@ -86,6 +86,6 @@ jobs:
           docker push ghcr.io/${{ github.repository }}/nxtgen-api:${{ github.sha }}
         working-directory: platform
       - name: Roll out API (zero-downtime; /ready gates traffic)
-        run: echo "Deploy ghcr.io/…/nxtgen-api:${{ github.sha }} to Fly.io / Render / ECS here"
+        run: echo "Render auto-deploys the API (service nxt-gen) from main"
       - name: Deploy admin portal (static)
-        run: echo "Upload apps/admin-portal/dist to Vercel / Netlify / Cloudflare Pages here"
+        run: echo "Render auto-deploys the admin portal (render.yaml → nxtgen-aircon-admin) from main"
