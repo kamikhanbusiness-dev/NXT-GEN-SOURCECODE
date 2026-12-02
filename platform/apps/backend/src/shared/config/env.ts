@@ -29,6 +29,16 @@ export const envSchema = z
     DATABASE_URL: z.string().url(),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
     DATABASE_SSL: bool,
+    /**
+     * PEM of the CA that signs the database certificate (Supabase: Database settings → SSL
+     * Configuration → Download certificate). Supabase's CA is private, so verified TLS needs it.
+     * Literal "\n" sequences are accepted for single-line env editors.
+     */
+    DATABASE_SSL_CA: z
+      .string()
+      .optional()
+      .transform((v) => v?.replace(/\\n/g, '\n').trim())
+      .refine((v) => v === undefined || v.includes('-----BEGIN CERTIFICATE-----'), 'Must be a PEM certificate'),
 
     SUPABASE_URL: z.string().url().optional(),
     /** Asymmetric signing keys (recommended). Defaults to `${SUPABASE_URL}/auth/v1/.well-known/jwks.json`. */
@@ -87,6 +97,13 @@ export const envSchema = z
     }
     if (env.NODE_ENV === 'production' && env.PREVIEW_TOKEN_SECRET.startsWith('dev-only')) {
       ctx.addIssue({ code: 'custom', message: 'Set PREVIEW_TOKEN_SECRET in production' });
+    }
+    if (env.DATABASE_SSL_CA && !env.DATABASE_SSL) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DATABASE_SSL'],
+        message: 'DATABASE_SSL_CA is set but DATABASE_SSL is false',
+      });
     }
     if (env.NODE_ENV === 'production' && isLocalhost(env.ADMIN_PORTAL_URL)) {
       ctx.addIssue({
