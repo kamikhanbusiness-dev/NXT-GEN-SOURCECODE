@@ -15,6 +15,9 @@ const bool = z
   .default('false')
   .transform((v) => v === 'true' || v === '1');
 
+const stripTrailingSlash = (u: string) => u.replace(/\/+$/, '');
+const isLocalhost = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(u);
+
 /** Every setting the API reads. Validated once at boot; the process exits on invalid config. */
 export const envSchema = z
   .object({
@@ -49,7 +52,11 @@ export const envSchema = z
     /** Signs draft-preview links for the website. openssl rand -hex 32 */
     PREVIEW_TOKEN_SECRET: z.string().min(32).default('dev-only-preview-secret-change-me-0000000000'),
     /** Public website origin (preview links, sitemap). */
-    SITE_URL: z.string().url().default('http://localhost:3000'),
+    SITE_URL: z
+      .string()
+      .url('Must be a full URL including https://')
+      .default('http://localhost:3000')
+      .transform(stripTrailingSlash),
     TURNSTILE_SECRET: z.string().optional(),
     SUBMISSION_MIN_FILL_MS: z.coerce.number().int().default(3000),
 
@@ -64,7 +71,11 @@ export const envSchema = z
     EMAIL_FROM: z.string().default('NXTGEN <no-reply@example.com>'),
     LANDING_REVALIDATE_WEBHOOK: z.string().url().optional(),
     LANDING_REVALIDATE_SECRET: z.string().optional(),
-    ADMIN_PORTAL_URL: z.string().url().default('http://localhost:5173'),
+    ADMIN_PORTAL_URL: z
+      .string()
+      .url('Must be a full URL including https://')
+      .default('http://localhost:5173')
+      .transform(stripTrailingSlash),
 
     OUTBOX_ENABLED: bool,
     JOBS_ENABLED: bool,
@@ -77,6 +88,20 @@ export const envSchema = z
     if (env.NODE_ENV === 'production' && env.PREVIEW_TOKEN_SECRET.startsWith('dev-only')) {
       ctx.addIssue({ code: 'custom', message: 'Set PREVIEW_TOKEN_SECRET in production' });
     }
+    if (env.NODE_ENV === 'production' && isLocalhost(env.ADMIN_PORTAL_URL)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ADMIN_PORTAL_URL'],
+        message: 'Set ADMIN_PORTAL_URL to the deployed admin portal (https://...) in production',
+      });
+    }
+    if (env.NODE_ENV === 'production' && isLocalhost(env.SITE_URL)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SITE_URL'],
+        message: 'Set SITE_URL to the public website (https://...) in production',
+      });
+    }
     if (env.NODE_ENV === 'production' && env.CORS_PUBLIC_ORIGINS.length === 0) {
       ctx.addIssue({ code: 'custom', message: 'CORS_PUBLIC_ORIGINS is required in production' });
     }
@@ -86,7 +111,9 @@ export type Env = z.infer<typeof envSchema>;
 export const ENV = Symbol('ENV');
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = envSchema.safeParse(source);
+  // Hosting dashboards often save cleared fields as "": treat those as unset so defaults apply.
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ''));
+  const parsed = envSchema.safeParse(cleaned);
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);
