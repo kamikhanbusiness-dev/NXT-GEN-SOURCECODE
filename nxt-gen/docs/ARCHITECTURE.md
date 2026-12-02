@@ -14,7 +14,7 @@ This doc describes **what exists today** (the prototype) and the **proposed targ
 |---|---|---|
 | Framework | Next.js **16.4.1** (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`) | 16.4.1 has 3 moderate advisories (fixed in 16.4.6). See D-009 |
 | UI | React 19.3, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/turbopack`, shadcn/ui (Radix) in `src/components/ui/` | `cn` helper comes from the `cn` package (shadcn's clsx + tailwind-merge replacement) |
-| Hosting | Render (`render.yaml` at repo root, service `nxtgen-aircon-website`); see D-017. Sections below describing Vercel/Neon are the superseded prototype plan | Free plan for the first month |
+| Hosting | Render, service `nxtgen-aircon-website` (`render.yaml` at repo root). See D-017 | Free plan for the first month |
 | Backend | **None.** No API routes, Server Actions, database, email or auth | |
 | Analytics | None | |
 
@@ -86,60 +86,39 @@ Positives: clean config/content separation, pure and well-commented estimate mat
 
 ---
 
-## 2. Target architecture (proposed)
+## 2. Target architecture
+
+Content, enquiries, pricing, admin and auth live in the **NXTGEN platform** (`platform/`, D-016): a NestJS API on Supabase Postgres + Auth, and a Vite admin portal. This site reads content from the API and posts forms to it. Everything is hosted on **Render** (D-017).
 
 ```
- Browser ──► Vercel (Next.js 16, Pro plan)                    D-001
-              │  public pages: static shell + 'use cache' data (cacheTag per entity)
-              │  forms: Server Actions → zod validate → rate-limit → save → after(): email
-              │  /admin: Better Auth session (cookie), checked in every page + action
-              │
-              ├──► Neon Postgres (free tier) via Drizzle ORM    D-002, D-003
-              │      enquiries, services, reviews, pricing_versions, users/sessions, rate_limits
-              ├──► Resend (transactional email, client's domain) D-005
-              └──► GA4 (loaded only after cookie consent)       D-008
- GitHub Actions nightly: pg_dump → private backup storage      D-010
+ Browser ──► nxtgen-aircon-website  (Render web service, Next.js 16)
+              │  pages: static shell + cached API content, saved snapshot if the API is down
+              │  /api/revalidate: called by the API when content changes
+              └──► nxt-gen  (Render web service, NestJS API) ──► Supabase Postgres + Auth + Storage
+ Admin ─────► nxtgen-aircon-admin  (Render static site, Vite SPA) ──► nxt-gen
 ```
 
-### Hosting (D-001)
+### Hosting (D-017)
 
-Stay on **Vercel**, on a **Pro** plan for production. The Hobby plan is for non-commercial use, so a business site should not launch on it. Preview deployments per branch give the client a preview URL for each review round (M1/M2). Production deploys from `main`; work happens on branches.
+| Service | Render type | Plan |
+|---|---|---|
+| `nxtgen-aircon-website` (this app) | Web service, Node 22, `npm ci && npm run build`, `npm start` | Free for the first month, then Starter |
+| `nxt-gen` (API) | Web service, created in the dashboard | Free for the first month, then Starter |
+| `nxtgen-aircon-admin` | Static site | Free |
 
-### Database (D-002, D-003)
+Free web services sleep after 15 minutes idle (~30-60 s cold start). Search indexing stays off (`NXTGEN_ALLOW_INDEXING=false`) until the real domain points here. Production deploys from `main`.
 
-**Neon Postgres**, free tier, provisioned through the Vercel Marketplace so `DATABASE_URL` is injected automatically. Access through **Drizzle ORM** (typed schema, SQL migrations in the repo) and **zod** for validation at every boundary.
+### Environment variables
 
-Proposed tables:
+See `.env.example`. Set them on the Render service (`render.yaml` holds the non-secret ones).
 
-| Table | Purpose |
+| Var | Purpose |
 |---|---|
-| `enquiries` | id, type (`quote` / `contact` / `callback`), reference (server-generated, e.g. `NXG-7F3K2Q`), name, email, phone, postcode, message, payload JSON (wizard inputs), estimate JSON (server-computed), pricing_version_id, status (`new` / `contacted` / `quoted` / `won` / `lost`), email status, consent timestamp, created_at. No raw IP stored |
-| `services` | slug, title, summary, body, benefits[], from_price (pence), sort order, visible, SEO title/description |
-| `reviews` | name, town, text, job, source (`google` / `checkatrade` / `direct`), rating, visible, sort order, date |
-| `pricing_versions` | id, JSON document matching the `pricingConfig` shape (zod-validated), created_by, created_at, active flag. Old versions are kept so each enquiry records the prices it was quoted against |
-| `users`, `sessions`, `accounts`, `verifications` | Better Auth tables (admin only) |
-| `rate_limits` | key (salted hash of IP + form), window start, count |
-
-Areas, site details, FAQs and brands stay as **static config in git** for Phase 1. Admin editing is scoped to prices, services and reviews (quote). The developer changes the rest under the monthly maintenance hour.
-
-### Admin-editable data replacing static config (D-007)
-
-1. Seed the tables from today's `content/index.ts` and `config/pricing.ts` with a seed script, so nothing changes visually on day one.
-2. Data access lives in `src/lib/data/*.ts` (server-only). Each read function uses `'use cache'` + `cacheLife('max')` + `cacheTag('services' | 'reviews' | 'pricing')`, so public pages stay in the static shell and cost no DB query per visit.
-3. Admin Server Actions write to the DB, then call `updateTag('services')` (etc.). `updateTag` is Server-Action only and expires immediately, so Ian sees his change at once. In Next 16, `revalidateTag` needs a second profile argument (`'max'`).
-4. `calc.ts` becomes `calculateEstimate(input, pricing)`. The quote page (server component) loads the active pricing and passes it to `QuoteWizard` as a prop. The quote Server Action loads the same version and recomputes.
-5. A `minimumInstallPrice` field (and per-service `from` prices) lives in the pricing document, so the £1,600 rule (Q-01) is a data value, not code.
-6. Service detail routes use `generateStaticParams` (must return at least one entry with Cache Components) reading from the DB at build, with `dynamicParams` left on so a service added in admin renders on demand.
-
-### Admin auth (D-004)
-
-**Better Auth** (open-source library, data in our own Postgres, no per-user fees), email + password, **sign-up disabled**, accounts created by seed script for Ian and the developer only, allowlist via `ADMIN_EMAILS`. Login is rate-limited; password reset is by email (Resend).
-
-Enforcement, per the Next 16 docs:
-- `src/proxy.ts` (Next 16's renamed middleware) does an **optimistic** cookie-presence redirect for `/admin/*`. It is not the security boundary.
-- Every admin page reads the session server-side behind `<Suspense>` (with Cache Components, reading `cookies()` outside a boundary is a build error) and redirects if invalid.
-- **Every admin Server Action re-checks the session** first. Server Actions are reachable by direct POST.
-- Admin pages are `noindex` and excluded from the sitemap.
+| `NEXT_PUBLIC_SITE_URL` | canonical URL, sitemap, Open Graph |
+| `NXTGEN_API_URL` / `NEXT_PUBLIC_NXTGEN_API_URL` | API base URL (server / browser) |
+| `NEXT_PUBLIC_MEDIA_URL` | Supabase project URL for uploaded images |
+| `NXTGEN_ALLOW_INDEXING` | `false` blocks indexing in robots.txt |
+| `NXTGEN_REVALIDATE_SECRET` | shared secret for `/api/revalidate` (= `LANDING_REVALIDATE_SECRET` on the API) |
 
 ### Email (D-005)
 
@@ -161,39 +140,6 @@ Emails are sent in `after()` once the enquiry is **saved**, so an email outage n
 - **GA4**, property owned by the client's Google account, developer added as an editor. **Search Console** verified by DNS TXT record.
 - A small first-party **cookie banner** (Accept / Reject, equal prominence, "Cookie settings" link in footer). GA's script is **not loaded at all** until the visitor accepts (strictest reading of PECR). Google Consent Mode v2 defaults are set to `denied` in any case. Choice is stored in a first-party cookie for 6 months.
 - **Conversions:** `phone_click` (all `tel:` links, via one delegated listener), `generate_lead` (quote, contact and callback success, with `form_type`), `estimate_started` and `estimate_step` for funnel insight. Marked as key events in GA4.
-
-### Environment variables (to document in `.env.example`)
-
-| Var | Where | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | all | canonical URL, metadataBase, sitemap, email links |
-| `DATABASE_URL` | server | Neon pooled connection (set by Vercel integration) |
-| `DATABASE_URL_UNPOOLED` | server/CI | migrations and backups |
-| `RESEND_API_KEY` | server | email sending |
-| `EMAIL_FROM` | server | e.g. `NXTGEN Air Conditioning <enquiries@domain>` |
-| `ENQUIRY_NOTIFY_TO` | server | business inbox (Q-04) |
-| `BETTER_AUTH_SECRET` | server | session signing |
-| `BETTER_AUTH_URL` | server | base URL for auth callbacks |
-| `ADMIN_EMAILS` | server | comma-separated allowlist |
-| `RATE_LIMIT_SALT` | server | salt for IP hashing (no raw IPs stored) |
-| `FORM_TIMESTAMP_SECRET` | server | signs the time-trap field |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | client | GA4 (loaded only after consent) |
-| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | optional | only if D-006 escalation is triggered |
-
-Secrets live in Vercel project settings and `.env.local` (git-ignored). `.gitignore` needs `!.env.example`.
-
-### Running cost (estimate, verify at sign-up)
-
-| Item | Monthly |
-|---|---|
-| Vercel Pro (1 seat; £0 extra if the developer already pays for a Pro team) | ~£16 ($20) |
-| Neon free tier | £0 |
-| Resend free tier | £0 |
-| GA4, Search Console, Turnstile | £0 |
-| Backup storage (GitHub Actions artifacts / private repo) | £0 |
-| **Total** | **~£16 of the £30/month hosting fee** |
-
-Domain (~£15/year) and business email are paid by the client directly (commercials). Upgrade triggers: Resend over 100 emails/day; Neon over 0.5 GB (unlikely for enquiries).
 
 ### SEO routes (target)
 

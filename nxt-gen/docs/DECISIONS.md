@@ -7,25 +7,11 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 
 ---
 
-## D-001 Hosting: Vercel Pro
-- **Date:** 2026-11-26 · **Status:** proposed · **Covers:** R-08
-- **Options:**
-  1. Vercel Hobby (free). Prototype is already there, but Hobby is restricted to non-commercial use, so it's not suitable for a business site.
-  2. **Vercel Pro**, ~$20/month per seat. Zero-ops, preview URLs per branch, firewall, first-class Next 16 support (Cache Components, `after()`, Server Actions).
-  3. Netlify / Cloudflare Workers (OpenNext). Cheap or free, but Next 16 features like Cache Components and partial prerendering lag behind and need adapter work.
-  4. VPS (Hetzner + Coolify), ~£5/month. Cheapest, but the developer owns OS patching, TLS, uptime and backups. Too much maintenance inside a £30/month care plan.
-- **Recommendation:** Option 2. Leaves ~£14/month margin. If the developer already has a Pro team, the marginal cost is £0. Production on `main`, preview deployments on branches for client reviews.
-- **Why:** lowest maintenance, and it supports every Next 16 feature this codebase already uses.
+## D-001 Hosting
+- **Date:** 2026-11-26 · **Status:** superseded by D-017 (Render).
 
-## D-002 Database: Neon Postgres (free tier) via Vercel Marketplace
-- **Date:** 2026-11-26 · **Status:** proposed · **Covers:** R-06, R-07
-- **Options:**
-  1. **Neon Postgres** free tier (0.5 GB, scale-to-zero, PITR window, branching). One-click Vercel integration injects env vars.
-  2. Supabase free tier: Postgres plus auth and storage, but free projects **pause after a week of inactivity**. Admin traffic is sparse, so this is a real risk.
-  3. Turso (SQLite) free: fine, but smaller ecosystem for auth adapters.
-  4. No database: keep JSON in Vercel Blob / Edge Config for content and email-only enquiries. Cheaper to build, but enquiries wouldn't be "saved" and listable in admin (quote requires both).
-- **Recommendation:** Option 1. Enquiries, services, reviews and pricing are tiny data; 0.5 GB is years of headroom.
-- **Why:** standard Postgres (portable, no lock-in), no pausing, £0.
+## D-002 Database
+- **Date:** 2026-11-26 · **Status:** superseded by D-016 (Supabase Postgres via the platform API).
 
 ## D-003 New dependencies: Drizzle ORM + drizzle-kit, zod, better-auth, resend
 - **Date:** 2026-11-26 · **Status:** proposed
@@ -76,7 +62,7 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 
 ## D-008 Analytics and cookie consent
 - **Date:** 2026-11-26 · **Status:** proposed · **Covers:** R-13
-- **Options:** paid CMP (Cookiebot / CookieYes, free tiers limited and branding) vs **own lightweight banner** vs cookieless analytics only (Vercel Analytics or Plausible; not what the quote promises).
+- **Options:** paid CMP (Cookiebot / CookieYes, free tiers limited and branding) vs **own lightweight banner** vs cookieless analytics only (e.g. Plausible; not what the quote promises).
 - **Recommendation:** own banner (Accept / Reject equal weight, settings link in the footer). The GA4 script is not loaded until accepted. Consent Mode v2 defaults to denied. Events: `phone_click`, `generate_lead` (`form_type`), `estimate_started`, `estimate_step`. GA4 and Search Console are owned by the client's Google account, with the developer as editor.
 - **Why:** compliant with UK PECR/GDPR, £0, and only ~1 file of client JS.
 
@@ -123,7 +109,7 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 - **Details:** `platform/docs/adr/ADR-001-platform-architecture.md`, `platform/docs/ARCHITECTURE.md`, `platform/docs/BUSINESS-RULES.md`.
 - **Impact on nxt-gen:** none yet. The site still uses static content. Next step: switch `nxt-gen` to `@nxtgen/landing-page-contract` (see `platform/README.md`). Client-facing scope/pricing is unchanged until the developer decides otherwise. Flag it to the client-liaison before presenting any of these extra features to the client.
 
-## D-017 Host everything on Render (supersedes the Vercel hosting in D-001)
+## D-017 Host everything on Render (supersedes D-001)
 - **Date:** 2026-12-02 · **Status:** accepted (developer decision)
-- **What:** API (`nxt-gen`), admin portal (`nxtgen-aircon-admin`, static site) and this website (`nxtgen-aircon-website`) all run on Render, defined in `render.yaml` except the hand-made API service. Vercel is no longer used.
+- **What:** API (`nxt-gen`), admin portal (`nxtgen-aircon-admin`, static site) and this website (`nxtgen-aircon-website`) all run on Render, defined in `render.yaml` except the hand-made API service.
 - **Plan:** free tier for the first month (services sleep after 15 min idle, ~30-60 s cold start; search indexing off). When the client pays, move the API and website to Render **Starter** and point the real domain at the website.

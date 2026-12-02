@@ -3,7 +3,7 @@ import { defineConfig } from 'tsup';
 export default defineConfig([
   // Package build (workspace consumers: admin portal).
   { entry: ['src/index.ts'], format: ['esm', 'cjs'], dts: true, clean: true, outDir: 'dist' },
-  // Standalone build for apps outside the workspace (nxt-gen on Vercel), copied by `pnpm contract:sync`.
+  // Standalone build for apps outside the workspace (nxt-gen), copied by `pnpm contract:sync`.
   // Workspace code and openapi-fetch are inlined; zod stays external (its types cannot be inlined
   // faithfully), so consumers install the same zod major as a dependency.
   {

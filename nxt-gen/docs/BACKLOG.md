@@ -31,7 +31,7 @@ R-xx = `Client-docs/client-brain/requirements.md`, Q-xx = `open-questions.md`, D
 | M1-11 | Security patch (D-009) | R-08 | `next` and `eslint-config-next` at ≥16.4.6. `shadcn` moved to `devDependencies`. `npm audit --omit=dev` shows no `next` advisory. Lint + build pass. All 7 routes return 200 on `next start` | in-progress | next 16.4.6 done on branch `chore/next-16.4.6-security`; shadcn → devDependencies still to do |
 | M1-12 | Contact details and logo | R-09 | Real phone, email, address (or none) and logo in `config/site.ts` / `Logo.tsx`. Until then the preview shows placeholders, flagged in the preview notes | blocked | Q-04, logo file |
 | M1-13 | Service areas list | R-09, R-12 | `config/areas.ts` matches the client's list, with unique intro per area | blocked | Q-05 |
-| M1-14 | Preview QA and send | R-11 | Preview deployed to a Vercel preview URL (developer deploys). Checked at 375px, 768px, 1280px+. Lint + build pass. Short "what changed / still placeholder" note for the client | todo | |
+| M1-14 | Preview QA and send | R-11 | Preview deployed to Render (developer deploys). Checked at 375px, 768px, 1280px+. Lint + build pass. Short "what changed / still placeholder" note for the client | todo | |
 
 ## M2 Review changes (2 – 9 Dec)
 
@@ -44,7 +44,7 @@ R-xx = `Client-docs/client-brain/requirements.md`, Q-xx = `open-questions.md`, D
 | M2-05 | Instagram display | R-05 | Link/icon only, unless Q-03 is answered as "feed" (then see OOS-01) | blocked | Q-03 |
 | M2-06 | Design approval | R-11 | Client approves the design in writing (Slack). Recorded in client-brain decisions. Triggers payment stage 1 | todo | client |
 | M2-07 | Approve architecture decisions | R-06, R-07, R-08, R-13 | D-001 to D-008, D-010 marked `accepted` or changed by the developer | todo | developer |
-| M2-08 | Provision infrastructure | R-08 | Vercel Pro project, Neon DB (prod + dev branch), Resend account with domain DNS records verified, GA4 property + Search Console (client-owned), env vars set in Vercel, `.env.example` complete. Started early because DNS verification can take days | todo | M2-07, domain/DNS access |
+| M2-08 | Provision infrastructure | R-08 | Render services (`render.yaml`), Supabase project, Resend account with domain DNS records verified, GA4 property + Search Console (client-owned), env vars set in Render, `.env.example` complete. Started early because DNS verification can take days | todo | M2-07, domain/DNS access |
 
 ## M3 Full build (9 – 23 Dec)
 
@@ -64,7 +64,7 @@ R-xx = `Client-docs/client-brain/requirements.md`, Q-xx = `open-questions.md`, D
 | M3-12 | Service pages `/services/[slug]` (D-012) | R-12 | One page per visible service. Unique metadata, `Service` + `BreadcrumbList` JSON-LD, CTA to quote, links to areas. Old `#anchor` links updated | todo | M3-01 |
 | M3-13 | Area pages `/areas/[slug]` (D-012) | R-12 | One page per area from the client's list, with unique copy, metadata, JSON-LD and links to services | blocked | Q-05 |
 | M3-14 | Sitemap, robots, OG, canonical | R-12 | `sitemap.ts` (all public pages, services, areas), `robots.ts` (disallow `/admin`, sitemap URL), OG image, canonical URLs. `aggregateRating` only if real reviews back it | todo | M3-12 |
-| M3-15 | Privacy and cookie pages | R-13 | Final copy: controller (legal name, address), data collected per form, purpose, lawful basis, processors (Vercel, Neon, Resend, Google), retention (proposed 24 months), rights, ICO complaint route, cookie table. Client confirms company details | todo | company details from client |
+| M3-15 | Privacy and cookie pages | R-13 | Final copy: controller (legal name, address), data collected per form, purpose, lawful basis, processors (Render, Supabase, Resend, Google), retention (proposed 24 months), rights, ICO complaint route, cookie table. Client confirms company details | todo | company details from client |
 | M3-16 | Cookie consent banner (D-008) | R-13 | Accept/Reject equal prominence. GA script absent from the network tab before consent. Choice remembered. "Cookie settings" in footer reopens it | todo | D-008 |
 | M3-17 | GA4 + Search Console + conversions | R-13 | `phone_click`, `generate_lead` (`form_type`), `estimate_started`/`estimate_step` visible in GA4 DebugView. Key events configured. Search Console verified (DNS) | todo | M2-08, M3-16 |
 | M3-18 | Data retention and security pass | R-06, R-08 | Retention delete action. Security headers (HSTS, frame-ancestors, referrer-policy; CSP if feasible with GA). `npm audit --omit=dev` clean of high. Secrets only in env | todo | |
@@ -75,10 +75,10 @@ R-xx = `Client-docs/client-brain/requirements.md`, Q-xx = `open-questions.md`, D
 
 | ID | Task | R | Acceptance criteria | Status | Blocked by |
 |---|---|---|---|---|---|
-| M4-01 | Production cutover | R-08 | Domain on Vercel, HTTPS, www/apex redirect, `NEXT_PUBLIC_SITE_URL` set. Redirects from any old site URLs if one exists | todo | domain access |
+| M4-01 | Production cutover | R-08 | Custom domain on the Render website service, HTTPS, www/apex redirect, `NEXT_PUBLIC_SITE_URL` set. Redirects from any old site URLs if one exists | todo | domain access |
 | M4-02 | Post-launch checks | R-06, R-13 | Live test enquiry of each type received by business + customer. GA real-time shows events. Sitemap submitted in Search Console | todo | M4-01 |
 | M4-03 | Backups live (D-010) | R-08 | Nightly dump job green. One restore tested to a Neon branch | todo | D-010 |
-| M4-04 | Monitoring | R-08 | Free uptime monitor on home + quote page, alerts to the developer. Vercel error notifications on | todo | |
+| M4-04 | Monitoring | R-08 | Free uptime monitor on home + quote page, alerts to the developer. Render deploy/failure notifications on | todo | |
 | M4-05 | Handover and training | R-07 | Walkthrough with Ian (login, enquiries, prices, services, reviews). One-page admin guide. Admin accounts handed over. Ownership of domain, GA and Search Console confirmed in the client's name | todo | |
 | M4-06 | Go-live sign-off | R-11 | Client approves go-live. Recorded in client-brain. Triggers payment stage 2 | todo | client |
 
