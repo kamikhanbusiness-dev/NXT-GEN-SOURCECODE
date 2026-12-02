@@ -66,7 +66,8 @@ lib/              API client, auth, theme, utils
 ## 3. Shared packages
 
 - `packages/shared-types`: framework-free types and pure functions used by **both** server and browser (form validator).
-- `apps/landing-page-contract`: generated. Don't edit `openapi.json` or `schema.d.ts` by hand; run `pnpm contract:generate`, then `pnpm contract:sync` to update the copy vendored into `nxt-gen`.
+- `apps/landing-page-contract`: generated. Don't edit `openapi.json` or `schema.d.ts` by hand; run `pnpm contract:generate`. The website and admin portal import it as a workspace package.
+- `apps/website`: Next.js; keeps its own ESLint config (eslint-config-next) and style, and is excluded from Prettier.
 
 ## 4. Database
 

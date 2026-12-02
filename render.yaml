@@ -13,12 +13,8 @@ services:
     name: nxtgen-aircon-admin
     runtime: static
     rootDir: platform
-    buildCommand: >-
-      corepack enable &&
-      pnpm install --frozen-lockfile &&
-      pnpm --filter @nxtgen/shared-types build &&
-      pnpm --filter @nxtgen/landing-page-contract build &&
-      pnpm --filter @nxtgen/admin-portal build
+    # `<pkg>...` builds the package and the workspace packages it depends on.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "@nxtgen/admin-portal..." build
     staticPublishPath: apps/admin-portal/dist
     pullRequestPreviewsEnabled: false
     routes:
@@ -51,9 +47,9 @@ services:
     name: nxtgen-aircon-website
     runtime: node
     plan: free
-    rootDir: nxt-gen
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
+    rootDir: platform
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "@nxtgen/website..." build
+    startCommand: pnpm --filter @nxtgen/website start
     pullRequestPreviewsEnabled: false
     envVars:
       - key: NODE_VERSION

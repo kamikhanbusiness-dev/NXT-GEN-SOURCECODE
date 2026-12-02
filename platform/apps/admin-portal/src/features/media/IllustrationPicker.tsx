@@ -1,6 +1,6 @@
 /**
- * Picks artwork from the website's illustration library (nxt-gen/public/illustrations), e.g. unDraw
- * illustrations recoloured to the brand. Files are added with `npm run illustrations` in nxt-gen.
+ * Picks artwork from the website's illustration library (apps/website/public/illustrations), e.g. unDraw
+ * illustrations recoloured to the brand. Files are added with `pnpm --filter @nxtgen/website illustrations`.
  */
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -90,7 +90,7 @@ export function IllustrationPickerDialog({
             <EmptyState
               icon={Palette}
               title="The library is empty"
-              description="Ask your developer to add illustrations: download SVGs from undraw.co (or Open Doodles, Open Peeps, Humaaans), put them in nxt-gen/illustrations-inbox/ and run npm run illustrations."
+              description="Ask your developer to add illustrations: download SVGs from undraw.co (or Open Doodles, Open Peeps, Humaaans), put them in apps/website/illustrations-inbox/ and run pnpm --filter @nxtgen/website illustrations."
             />
           ) : items.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-muted-foreground">Nothing matches “{search}”.</p>

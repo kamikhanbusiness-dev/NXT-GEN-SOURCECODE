@@ -1,7 +1,7 @@
 # ADR-001: NXTGEN platform architecture
 
 - **Status:** accepted (development). Supersedes engineering decisions D-002 (Neon) and D-004 (Better Auth) in
-  `nxt-gen/docs/DECISIONS.md` **for the platform only**. The `nxt-gen` prototype still uses static content until it is switched to the API.
+  `apps/website/docs/DECISIONS.md` **for the platform only**. The website now lives in the monorepo as `apps/website`.
 - **Date:** 2026-11-27
 
 ## Context

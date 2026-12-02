@@ -1,5 +1,4 @@
 dist
-standalone
 coverage
 node_modules
 pnpm-lock.yaml
@@ -7,3 +6,5 @@ apps/landing-page-contract/openapi.json
 apps/landing-page-contract/src/schema.d.ts
 apps/backend/src/infrastructure/persistence/database/db.types.ts
 supabase/**/*.sql
+# Next.js website keeps its own style (double quotes); linted with eslint-config-next
+apps/website

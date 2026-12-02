@@ -3,7 +3,7 @@ name: platform-ci
 
 on:
   pull_request:
-    paths: ['platform/**', 'nxt-gen/src/lib/nxtgen-api/**', '.github/workflows/platform-ci.yml']
+    paths: ['platform/**', '.github/workflows/platform-ci.yml']
   push:
     branches: [main]
     paths: ['platform/**', '.github/workflows/platform-ci.yml']
@@ -59,11 +59,11 @@ jobs:
           pnpm contract:generate
           git diff --exit-code -- apps/landing-page-contract/openapi.json apps/landing-page-contract/src/schema.d.ts \
             || (echo "::error::OpenAPI contract changed. Run 'pnpm contract:generate' and commit." && exit 1)
-      - name: Vendored client in nxt-gen is current
-        run: pnpm --filter @nxtgen/landing-page-contract build && node scripts/sync-contract.mjs --check
       - name: Build admin portal
         run: pnpm --filter @nxtgen/admin-portal build
         env: { VITE_API_URL: https://api.example.com, VITE_SUPABASE_URL: https://example.supabase.co, VITE_SUPABASE_ANON_KEY: ci }
+      - name: Build website
+        run: pnpm --filter @nxtgen/website build # no NXTGEN_API_URL: renders from the saved content snapshot
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
 
@@ -88,4 +88,4 @@ jobs:
       - name: Roll out API (zero-downtime; /ready gates traffic)
         run: echo "Render auto-deploys the API (service nxt-gen) from main"
       - name: Deploy admin portal (static)
-        run: echo "Render auto-deploys the admin portal (render.yaml → nxtgen-aircon-admin) from main"
+        run: echo "Render auto-deploys the admin portal and website (render.yaml) from main"
