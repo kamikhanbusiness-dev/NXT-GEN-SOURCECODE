@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, Power, Save, Trash2 } from 'lucide-react';
+import { Power, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -295,7 +296,7 @@ function ServiceEditor({ service }: { service?: Service }) {
                 </Card>
                 {!readOnly && (
                   <Button type="submit" size="lg" disabled={save.isPending || (!isDirty && !!service)}>
-                    {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+                    {save.isPending ? <Spinner /> : <Save />}
                     {service ? 'Save changes' : 'Create service'}
                   </Button>
                 )}

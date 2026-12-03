@@ -48,36 +48,53 @@ interface Metrics {
   trend: { day: string; quotations: number; leads: number }[];
 }
 
+const KPI_TONES = {
+  primary: 'bg-primary/10 text-primary ring-primary/15',
+  info: 'bg-brand-blue/10 text-brand-blue ring-brand-blue/15',
+  success: 'bg-success/10 text-success ring-success/15',
+  warning: 'bg-warning/10 text-warning ring-warning/15',
+} as const;
+
 function Kpi({
   label,
   value,
   sub,
   icon: Icon,
   to,
+  tone = 'primary',
 }: {
   label: string;
   value?: number;
   sub?: string;
   icon: React.ElementType;
   to: string;
+  tone?: keyof typeof KPI_TONES;
 }) {
   return (
     <Link to={to} className="group rounded-xl focus-visible:outline-2">
-      <Card className="h-full transition-[border-color,box-shadow] group-hover:border-foreground/15 group-hover:shadow-pop/40">
-        <CardContent className="flex items-start justify-between p-5">
-          <div>
-            <p className="text-[13px] text-muted-foreground">{label}</p>
+      <Card className="relative h-full overflow-hidden transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground/12 group-hover:shadow-raised">
+        <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
             {value === undefined ? (
-              <Skeleton className="mt-2 h-8 w-12" />
+              <Skeleton className="mt-2 h-7 w-12" />
             ) : (
-              <p className="mt-1.5 text-[28px] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+              <p className="mt-1.5 animate-in text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {value}
+              </p>
             )}
-            {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
+            {sub && <p className="mt-1.5 text-[11.5px] text-muted-foreground">{sub}</p>}
           </div>
-          <div className="rounded-lg border bg-muted/50 p-2 text-muted-foreground transition-colors group-hover:text-primary">
-            <Icon className="size-5" aria-hidden />
+          <div
+            className={`grid size-9 shrink-0 place-items-center rounded-lg ring-1 transition-transform duration-200 group-hover:scale-105 ${KPI_TONES[tone]}`}
+          >
+            <Icon className="size-4" aria-hidden />
           </div>
         </CardContent>
+        <ArrowUpRight
+          className="absolute right-3 bottom-3 size-3.5 translate-y-1 text-muted-foreground opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+          aria-hidden
+        />
       </Card>
     </Link>
   );
@@ -92,11 +109,17 @@ function Trend({ data }: { data: Metrics['trend'] }) {
         {data.map((d) => (
           <div
             key={d.day}
-            className="flex h-full flex-1 flex-col justify-end gap-px"
+            className="group/bar flex h-full flex-1 origin-bottom animate-fade-up flex-col justify-end gap-px"
             title={`${d.day}: ${d.quotations} quotations, ${d.leads} leads`}
           >
-            <div className="rounded-t-sm bg-ring/70" style={{ height: `${(d.leads / max) * 100}%` }} />
-            <div className="bg-primary" style={{ height: `${(d.quotations / max) * 100}%` }} />
+            <div
+              className="rounded-t-[3px] bg-brand-blue/45 transition-[height] duration-500 ease-out group-hover/bar:bg-brand-blue/70"
+              style={{ height: `${(d.leads / max) * 100}%` }}
+            />
+            <div
+              className="rounded-b-[2px] bg-primary transition-[height] duration-500 ease-out group-hover/bar:brightness-110"
+              style={{ height: `${(d.quotations / max) * 100}%` }}
+            />
           </div>
         ))}
       </div>
@@ -106,7 +129,7 @@ function Trend({ data }: { data: Metrics['trend'] }) {
           Quotations
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-ring/70" />
+          <span className="size-2.5 rounded-sm bg-brand-blue/45" />
           Leads
         </span>
       </figcaption>
@@ -166,8 +189,8 @@ export function DashboardPage() {
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         </Card>
       ) : (
-        <div className="grid gap-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="stagger grid gap-4 sm:gap-5">
+          <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Kpi
               label="New quotations"
               value={m?.newQuotations}
@@ -180,10 +203,23 @@ export function DashboardPage() {
               value={m?.newLeads}
               sub={m && `${m.leadsThisWeek} in the last 7 days`}
               icon={Users}
+              tone="info"
               to="/leads?status=new"
             />
-            <Kpi label="Bookings next 7 days" value={m?.upcomingAppointments} icon={CalendarClock} to="/appointments" />
-            <Kpi label="Reviews to moderate" value={m?.pendingReviews} icon={Star} to="/reviews?status=pending" />
+            <Kpi
+              label="Bookings next 7 days"
+              value={m?.upcomingAppointments}
+              icon={CalendarClock}
+              tone="success"
+              to="/appointments"
+            />
+            <Kpi
+              label="Reviews to moderate"
+              value={m?.pendingReviews}
+              icon={Star}
+              tone="warning"
+              to="/reviews?status=pending"
+            />
           </div>
           <Card>
             <CardContent className="grid gap-4 p-4 md:grid-cols-[1fr_auto] md:items-center">
@@ -211,7 +247,7 @@ export function DashboardPage() {
                   <Link
                     key={x.to}
                     to={x.to}
-                    className="group inline-flex h-8 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[13px] shadow-card hover:bg-accent"
+                    className="group inline-flex h-7.5 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[12px] font-medium shadow-card transition-all hover:-translate-y-px hover:border-foreground/15 hover:shadow-raised"
                   >
                     <x.icon className="size-3.5 text-muted-foreground group-hover:text-primary" />
                     {x.label}
@@ -221,15 +257,15 @@ export function DashboardPage() {
                   href={import.meta.env.VITE_LANDING_URL ?? '#'}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[13px] text-primary hover:underline"
+                  className="group inline-flex h-7.5 items-center gap-1 rounded-lg px-2 text-[12px] font-medium text-primary hover:underline"
                 >
                   Open site
-                  <ArrowUpRight className="size-3.5" />
+                  <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
               </div>
             </CardContent>
           </Card>
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle>Enquiries, last 30 days</CardTitle>
@@ -250,7 +286,7 @@ export function DashboardPage() {
                     <Link
                       key={s}
                       to={`/leads?status=${s}`}
-                      className="flex items-center justify-between rounded-md px-2 py-1 text-sm hover:bg-accent"
+                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[12.5px] transition-colors hover:bg-accent"
                     >
                       <span>{titleCase(s)}</span>
                       <span className="font-semibold tabular-nums">{n}</span>
@@ -260,7 +296,7 @@ export function DashboardPage() {
               </CardContent>
             </Card>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Latest quotations</CardTitle>
@@ -282,7 +318,7 @@ export function DashboardPage() {
                       <li key={r.id}>
                         <Link
                           to={`/quotations/${r.id}`}
-                          className="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-accent/60"
+                          className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60 sm:px-5"
                         >
                           <div className="min-w-0">
                             <p className="truncate font-medium">{r.customerName}</p>
@@ -315,7 +351,7 @@ export function DashboardPage() {
                 ) : (
                   <ul className="divide-y">
                     {m.nextAppointments.map((a) => (
-                      <li key={a.id} className="flex items-center justify-between px-5 py-2.5">
+                      <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
                         <div>
                           <p className="font-medium">{a.customerName}</p>
                           <p className="text-xs text-muted-foreground">{a.reference}</p>

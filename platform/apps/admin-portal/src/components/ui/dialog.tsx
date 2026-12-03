@@ -1,6 +1,9 @@
 /**
  * shadcn/ui-style primitives (same API and class conventions as `npx shadcn add …`),
  * colocated to keep the scaffold compact. Built on the unified `radix-ui` package.
+ *
+ * Centred card on tablets and desktops; on phones it becomes a bottom sheet that slides up,
+ * so long forms stay reachable with a thumb.
  */
 import * as React from 'react';
 import { Dialog as D } from 'radix-ui';
@@ -14,6 +17,24 @@ export const DialogTrigger = D.Trigger;
 
 export const DialogClose = D.Close;
 
+export const DialogOverlay = ({ className, ...p }: React.ComponentProps<typeof D.Overlay>) => (
+  <D.Overlay
+    className={cn(
+      'fixed inset-0 z-50 animate-in bg-overlay backdrop-blur-[3px] data-[state=closed]:animate-out',
+      className,
+    )}
+    {...p}
+  />
+);
+
+/** Shared positioning + motion for every modal surface (dialogs, confirm, command palette). */
+export const modalSurface =
+  'fixed z-50 grid gap-4 overflow-y-auto border bg-popover text-popover-foreground shadow-pop outline-none ' +
+  // phones: bottom sheet
+  'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-sheet-up-in data-[state=closed]:animate-sheet-up-out ' +
+  // ≥ sm: centred card
+  'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 sm:animate-pop sm:data-[state=closed]:animate-pop-out';
+
 export function DialogContent({
   className,
   children,
@@ -23,25 +44,21 @@ export function DialogContent({
 }: React.ComponentProps<typeof D.Content> & { title: string; description?: string }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 animate-in bg-[rgb(9_12_18/0.45)] backdrop-blur-[2px]" />
-      <D.Content
-        className={cn(
-          'fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-2xl border bg-popover p-6 shadow-pop animate-pop',
-          className,
-        )}
-        {...p}
-      >
-        <div className="space-y-1">
-          <D.Title className="font-display text-base font-semibold">{title}</D.Title>
+      <DialogOverlay />
+      <D.Content className={cn(modalSurface, 'scrollbar-thin', className)} {...p}>
+        {/* grab handle (phones) */}
+        <span aria-hidden className="mx-auto -mt-2 mb-1 h-1 w-9 rounded-full bg-border sm:hidden" />
+        <div className="space-y-1 pr-8">
+          <D.Title className="font-display text-[15px] font-semibold tracking-[-0.01em]">{title}</D.Title>
           {description ? (
-            <D.Description className="text-sm text-muted-foreground">{description}</D.Description>
+            <D.Description className="text-[12.5px] text-muted-foreground">{description}</D.Description>
           ) : (
             <D.Description className="sr-only">{title}</D.Description>
           )}
         </div>
         {children}
         <D.Close
-          className="absolute right-4 top-4 grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="absolute right-3.5 top-3.5 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:right-4 sm:top-4"
           aria-label="Close"
         >
           <X className="size-4" />
@@ -52,5 +69,5 @@ export function DialogContent({
 }
 
 export const DialogFooter = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)} {...p} />
+  <div className={cn('flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end', className)} {...p} />
 );

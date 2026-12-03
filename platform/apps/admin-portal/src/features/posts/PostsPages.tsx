@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   ImageIcon,
-  Loader2,
   MoreHorizontal,
   Newspaper,
   PenLine,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import { POST_STATUSES, postSchema, readingMinutes, type PostInput, type PostStatus } from '@nxtgen/shared-types';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -324,7 +324,7 @@ function ScheduleDialog({
             Cancel
           </Button>
           <Button disabled={!valid || busy} onClick={() => onSchedule(new Date(at).toISOString())}>
-            {busy ? <Loader2 className="animate-spin" /> : <CalendarClock />}
+            {busy ? <Spinner /> : <CalendarClock />}
             Schedule
           </Button>
         </DialogFooter>
@@ -526,7 +526,7 @@ export function PostEditorPage() {
               )}
               {post && (
                 <Button variant="outline" size="sm" onClick={() => preview.mutate()} disabled={preview.isPending}>
-                  {preview.isPending ? <Loader2 className="animate-spin" /> : <Eye />}
+                  {preview.isPending ? <Spinner /> : <Eye />}
                   Preview
                 </Button>
               )}
@@ -536,12 +536,12 @@ export function PostEditorPage() {
                 onClick={() => save.mutate()}
                 disabled={save.isPending || (!dirty && !isNew)}
               >
-                {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+                {save.isPending ? <Spinner /> : <Save />}
                 {isNew ? 'Save draft' : 'Save'}
               </Button>
               {post && post.status !== 'published' && (
                 <Button size="sm" onClick={() => lifecycle.mutate({})} disabled={lifecycle.isPending}>
-                  {lifecycle.isPending ? <Loader2 className="animate-spin" /> : <Rocket />}
+                  {lifecycle.isPending ? <Spinner /> : <Rocket />}
                   Publish
                 </Button>
               )}

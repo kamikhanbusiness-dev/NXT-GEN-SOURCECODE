@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api';
 import { AuthProvider } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 import { ConfirmProvider } from '@/components/common/ConfirmDialog';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { router } from '@/app/router';
 import './index.css';
 
@@ -31,7 +32,17 @@ const queryClient = new QueryClient({
 
 function ThemedToaster() {
   const { theme } = useTheme();
-  return <Toaster theme={theme} richColors closeButton position="top-right" />;
+  return (
+    <Toaster
+      theme={theme}
+      richColors
+      closeButton
+      position="top-right"
+      offset={16}
+      mobileOffset={12}
+      toastOptions={{ className: 'font-sans !rounded-xl !text-[12.5px] !shadow-pop' }}
+    />
+  );
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -39,10 +50,12 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ConfirmProvider>
-            <RouterProvider router={router} />
-            <ThemedToaster />
-          </ConfirmProvider>
+          <TooltipProvider>
+            <ConfirmProvider>
+              <RouterProvider router={router} />
+              <ThemedToaster />
+            </ConfirmProvider>
+          </TooltipProvider>
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

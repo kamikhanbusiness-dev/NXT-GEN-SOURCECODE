@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 
 // ---------------------------------------------------------------- Table
 export const Table = ({ className, ...p }: React.TableHTMLAttributes<HTMLTableElement>) => (
-  <div className="relative w-full overflow-x-auto">
-    <table className={cn('w-full caption-bottom text-sm', className)} {...p} />
+  <div className="scrollbar-thin relative w-full overflow-x-auto">
+    <table className={cn('w-full caption-bottom text-[13px]', className)} {...p} />
   </div>
 );
 
@@ -20,7 +20,10 @@ export const TBody = (p: React.HTMLAttributes<HTMLTableSectionElement>) => (
 
 export const TR = ({ className, ...p }: React.HTMLAttributes<HTMLTableRowElement>) => (
   <tr
-    className={cn('border-b transition-colors hover:bg-muted/45 data-[state=selected]:bg-secondary/60', className)}
+    className={cn(
+      'border-b border-border/70 transition-colors duration-150 hover:bg-accent/50 data-[state=selected]:bg-secondary/60',
+      className,
+    )}
     {...p}
   />
 );
@@ -28,7 +31,7 @@ export const TR = ({ className, ...p }: React.HTMLAttributes<HTMLTableRowElement
 export const TH = ({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
   <th
     className={cn(
-      'h-9 bg-muted/40 px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4',
+      'h-9 bg-muted/50 px-3 text-left align-middle text-[11.5px] font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4',
       className,
     )}
     {...p}

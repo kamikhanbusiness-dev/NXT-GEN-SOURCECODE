@@ -7,5 +7,11 @@ import { Label as LB } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 export const Label = ({ className, ...p }: React.ComponentProps<typeof LB.Root>) => (
-  <LB.Root className={cn('text-sm font-medium leading-none', className)} {...p} />
+  <LB.Root
+    className={cn(
+      'text-[12.5px] font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-60',
+      className,
+    )}
+    {...p}
+  />
 );

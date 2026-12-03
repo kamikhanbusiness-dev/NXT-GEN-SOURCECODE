@@ -15,7 +15,6 @@ import {
   EyeOff,
   GripVertical,
   History,
-  Loader2,
   MoreHorizontal,
   Plus,
   RotateCcw,
@@ -27,6 +26,7 @@ import {
 } from 'lucide-react';
 import { pageDocumentSchema, type Block, type BlockType, type PageDocument } from '@nxtgen/shared-types';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
@@ -419,7 +419,7 @@ function PublishDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <Rocket />}
+              {busy ? <Spinner /> : <Rocket />}
               Publish now
             </Button>
           </DialogFooter>
@@ -512,7 +512,7 @@ function SaveIndicator({ state, savedAt }: { state: SaveState; savedAt: string |
       text: savedAt ? `Draft saved ${ago(savedAt)}` : 'All changes saved',
     },
     dirty: { icon: <span className="size-1.5 rounded-full bg-warning" />, text: 'Unsaved changes' },
-    saving: { icon: <Loader2 className="size-3.5 animate-spin" />, text: 'Saving draft…' },
+    saving: { icon: <Spinner className="size-3.5" />, text: 'Saving draft…' },
     invalid: {
       icon: <AlertCircle className="size-3.5" />,
       text: 'Fix the highlighted problems to save',
@@ -780,7 +780,7 @@ export function PageEditorPage() {
               History
             </Button>
             <Button variant="outline" size="sm" onClick={() => preview.mutate()} disabled={preview.isPending}>
-              {preview.isPending ? <Loader2 className="animate-spin" /> : <Eye />}
+              {preview.isPending ? <Spinner /> : <Eye />}
               Preview
             </Button>
             {!readOnly && (

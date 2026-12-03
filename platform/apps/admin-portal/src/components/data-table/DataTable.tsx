@@ -122,20 +122,33 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const hasFilters = !!state.q || Object.keys(state.filters).length > 0;
 
   return (
-    <div className="rounded-xl border bg-card shadow-xs">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-card">
       {/* Toolbar */}
-      <div className="flex flex-col gap-2 border-b p-3 md:flex-row md:items-center">
-        <div className="relative md:w-72">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
+      <div className="flex flex-wrap items-center gap-2 border-b p-2.5 sm:p-3">
+        <div className="relative w-full md:w-72">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={props.searchPlaceholder ?? 'Search…'}
             aria-label="Search"
-            className="pl-8"
+            className="h-8 pr-8 pl-8"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="absolute top-1/2 right-1.5 grid size-5 -translate-y-1/2 animate-in place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label="Clear search"
+            >
+              <X className="size-3" />
+            </button>
+          )}
         </div>
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {props.filters}
           {hasFilters && (
             <Button
@@ -152,9 +165,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" aria-label="Columns">
               <Columns3 />
-              Columns
+              <span className="hidden sm:inline">Columns</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -179,7 +192,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       {/* Bulk action bar */}
       {props.bulkActions && selectedIds.length > 0 && (
         <div
-          className="flex flex-wrap items-center gap-2 border-b bg-accent/60 px-3 py-2 text-sm"
+          className="flex animate-in flex-wrap items-center gap-2 border-b bg-secondary/60 px-3 py-2 text-[12.5px]"
           role="region"
           aria-label="Bulk actions"
         >
@@ -211,7 +224,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       {canSort ? (
                         <button
                           type="button"
-                          className="-ml-1 inline-flex items-center gap-1 rounded px-1 hover:text-foreground"
+                          className={cn(
+                            '-ml-1 inline-flex items-center gap-1 rounded px-1 transition-colors hover:text-foreground',
+                            active && 'text-foreground',
+                          )}
                           onClick={() => toggleSort(h.column.id)}
                         >
                           {flexRender(h.column.columnDef.header, h.getContext())}
@@ -237,10 +253,13 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <TBody>
             {isLoading && !data
               ? Array.from({ length: 6 }).map((_, i) => (
-                  <TR key={i}>
-                    {table.getVisibleLeafColumns().map((c) => (
+                  <TR key={i} className="hover:bg-transparent">
+                    {table.getVisibleLeafColumns().map((c, j) => (
                       <TD key={c.id}>
-                        <Skeleton className="h-4 w-full max-w-40" />
+                        <Skeleton
+                          className="h-3.5"
+                          style={{ width: `${[70, 45, 60, 35, 55][(i + j) % 5]}%`, animationDelay: `${i * 80}ms` }}
+                        />
                       </TD>
                     ))}
                   </TR>
@@ -249,7 +268,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   <TR
                     key={row.id}
                     data-state={row.getIsSelected() ? 'selected' : undefined}
-                    className={cn(props.onRowClick && 'cursor-pointer')}
+                    className={cn('animate-in', props.onRowClick && 'cursor-pointer')}
                     onClick={props.onRowClick ? () => props.onRowClick!(row.original) : undefined}
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -274,15 +293,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
       {/* Pagination */}
       {data && data.total > 0 && (
-        <div className="flex flex-col items-center justify-between gap-2 border-t px-3 py-2.5 text-sm sm:flex-row">
-          <p className="text-muted-foreground" aria-live="polite">
+        <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-[12px]">
+          <p className="text-muted-foreground tabular-nums" aria-live="polite">
             {(data.page - 1) * data.pageSize + 1}–{Math.min(data.page * data.pageSize, data.total)} of {data.total}
           </p>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-2 text-muted-foreground">
+            <label className="hidden items-center gap-2 text-muted-foreground sm:flex">
               Rows
               <NativeSelect
-                className="h-8 w-20"
+                className="h-7 w-[68px] text-[12px]"
                 value={state.pageSize}
                 onChange={(e) => onStateChange({ pageSize: Number(e.target.value) })}
               >
@@ -295,19 +314,19 @@ export function DataTable<T>(props: DataTableProps<T>) {
             </label>
             <Button
               variant="outline"
-              size="icon"
+              size="icon-sm"
               aria-label="Previous page"
               disabled={state.page <= 1}
               onClick={() => onStateChange({ page: state.page - 1 })}
             >
               <ChevronLeft />
             </Button>
-            <span className="tabular-nums">
+            <span className="min-w-10 text-center text-muted-foreground tabular-nums">
               {data.page} / {data.totalPages}
             </span>
             <Button
               variant="outline"
-              size="icon"
+              size="icon-sm"
               aria-label="Next page"
               disabled={state.page >= data.totalPages}
               onClick={() => onStateChange({ page: state.page + 1 })}
