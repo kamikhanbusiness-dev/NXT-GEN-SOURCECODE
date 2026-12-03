@@ -21,8 +21,8 @@ export interface CmsSnapshot {
   posts: Awaited<ReturnType<LandingClient["posts"]>>;
   postDetails: Record<string, Awaited<ReturnType<LandingClient["post"]>>>;
   sitemap: Awaited<ReturnType<LandingClient["sitemap"]>>;
-  /** Added later: older snapshots don't have it (the wizard then uses src/config/pricing.ts). */
-  quoteEstimator?: Awaited<ReturnType<LandingClient["quoteEstimator"]>>;
+  /** The published quotation form (older snapshots don't have it: the quote page then asks visitors to call). */
+  quoteForm?: Awaited<ReturnType<LandingClient["form"]>> | null;
 }
 
 export const apiConfigured = () => !!process.env.NXTGEN_API_URL;

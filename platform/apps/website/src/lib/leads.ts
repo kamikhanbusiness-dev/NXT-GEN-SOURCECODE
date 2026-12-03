@@ -1,12 +1,14 @@
 import { createLandingClient, NxtgenApiError } from "@nxtgen/landing-page-contract/client";
+import type { Answers, FileAnswer, PublishedForm } from "@nxtgen/landing-page-contract";
 
 /**
- * Website enquiries (contact form, callback requests, online estimates) → Leads in the admin portal.
+ * Website enquiries → Sales in the admin portal: the contact form and call-back requests become Leads,
+ * the quotation form (/get-a-quote) becomes a Quotation.
  * Sent from the browser straight to the public API so its per-visitor rate limits and spam checks
  * (honeypot, time-trap) see the real visitor. The API allows this site's origin via CORS_PUBLIC_ORIGINS.
  */
 export type LeadInput = {
-  kind: "contact_form" | "callback" | "quote_form";
+  kind: "contact_form" | "callback";
   fullName: string;
   email?: string;
   phone?: string;
@@ -65,40 +67,50 @@ export async function submitLead(input: LeadInput): Promise<LeadResult> {
   }
 }
 
-/** Instant quote wizard → a priced quotation in Sales (validated and re-priced by the API). */
-export type QuoteRequestResult =
-  | { ok: true; reference: string; title: string; message: string; estimate: { min: number; max: number; annualMin: number | null; annualMax: number | null } | null }
-  | { ok: false; error: string; fields: Record<string, string[]> };
+/** The quotation form on /get-a-quote → a New quotation in Sales (validated again by the API). */
+export type QuoteResult = { ok: true; reference: string; message: string } | { ok: false; error: string; fields: Record<string, string[]> };
 
-export async function submitQuoteRequest(body: Record<string, unknown>): Promise<QuoteRequestResult> {
+const apiClient = () => {
   const baseUrl = process.env.NEXT_PUBLIC_NXTGEN_API_URL;
-  if (!baseUrl) return { ok: false, error: "Online quotes are unavailable right now. Please call us instead.", fields: {} };
+  return baseUrl ? createLandingClient({ baseUrl }) : null;
+};
+
+export async function submitQuote(
+  form: PublishedForm,
+  answers: Answers,
+  extras: { website?: string; startedAt: number },
+): Promise<QuoteResult> {
+  const client = apiClient();
+  if (!client) return { ok: false, error: "Online quotation requests are unavailable right now. Please call us instead.", fields: {} };
   try {
-    const r = await createLandingClient({ baseUrl }).submitQuoteRequest({ ...body, website: body.website ?? "", attribution: attribution() });
-    return { ok: true, reference: r.reference, title: r.title, message: r.message, estimate: r.estimate };
+    const r = await client.submitForm(form.schema.formKey, {
+      versionId: form.versionId,
+      answers,
+      website: extras.website ?? "",
+      startedAt: extras.startedAt,
+      attribution: attribution(),
+    });
+    return { ok: true, reference: r.reference, message: r.message };
   } catch (e) {
     if (e instanceof NxtgenApiError) {
       if (e.status === 429) return { ok: false, error: "Too many attempts. Please wait a minute and try again, or call us.", fields: {} };
       if (e.code === "VALIDATION_FAILED") return { ok: false, error: "Please check the highlighted fields.", fields: e.fieldErrors };
+      if (e.code === "FORM_VERSION_STALE" || e.code === "FORM_NOT_PUBLISHED")
+        return { ok: false, error: "This form was just updated. Please refresh the page and try again.", fields: {} };
     }
     return { ok: false, error: "Sorry, we couldn't send your request just now. Please check your connection and try again, or call us.", fields: {} };
   }
 }
 
-/** "Email me my estimate" from the quote wizard (the API re-prices the answers and sends a fixed email). */
-export type EmailEstimateResult = { ok: true } | { ok: false; error: string; fields: Record<string, string[]> };
-
-export async function emailEstimate(body: Record<string, unknown>): Promise<EmailEstimateResult> {
-  const baseUrl = process.env.NEXT_PUBLIC_NXTGEN_API_URL;
-  if (!baseUrl) return { ok: false, error: "Emailing estimates is unavailable right now. Please call us instead.", fields: {} };
+/** Uploads one photo for a file field; returns the answer entry, or an error message for the visitor. */
+export async function uploadQuoteFile(form: PublishedForm, fieldKey: string, file: File): Promise<FileAnswer | { error: string }> {
+  const client = apiClient();
+  if (!client) return { error: "Uploads are unavailable right now." };
   try {
-    await createLandingClient({ baseUrl }).emailEstimate({ ...body, website: body.website ?? "", attribution: attribution() });
-    return { ok: true };
+    return await client.uploadFile(form.schema.formKey, { versionId: form.versionId, fieldKey, file, fileName: file.name });
   } catch (e) {
-    if (e instanceof NxtgenApiError) {
-      if (e.status === 429) return { ok: false, error: "Too many attempts. Please wait a minute and try again, or call us.", fields: {} };
-      if (e.code === "VALIDATION_FAILED") return { ok: false, error: "Please check the highlighted fields.", fields: e.fieldErrors };
-    }
-    return { ok: false, error: "Sorry, we couldn't send that just now. Please check your connection and try again.", fields: {} };
+    if (e instanceof NxtgenApiError && e.code === "VALIDATION_FAILED")
+      return { error: Object.values(e.fieldErrors)[0]?.[0] ?? "That file can't be uploaded. Try a JPG or PNG under the size limit." };
+    return { error: "Upload failed. Please try again." };
   }
 }

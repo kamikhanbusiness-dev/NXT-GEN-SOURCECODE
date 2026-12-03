@@ -57,7 +57,7 @@ export function ContactForm() {
       email: values.email,
       phone: values.phone,
       service: values.subject,
-      message: `${values.subject}\n\n${values.message}`,
+      message: values.message,
       website: honeypot.current?.value,
       startedAt: startedAt.current,
     });
