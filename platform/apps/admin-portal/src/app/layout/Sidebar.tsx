@@ -65,7 +65,7 @@ export function Sidebar({
       {/* Navigation */}
       <div
         className={cn(
-          'scrollbar-thin min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3',
+          'scrollbar-hover min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3',
           collapsed && 'px-2.5',
         )}
       >

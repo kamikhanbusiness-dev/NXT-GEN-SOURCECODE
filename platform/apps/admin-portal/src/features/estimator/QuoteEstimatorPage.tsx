@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { SectionNav } from '@/components/common/SectionNav';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState } from '@/components/common/ErrorState';
 import {
@@ -57,7 +58,7 @@ function RangeInput({
           value={min}
           onChange={(v) => onChange([v ?? 0, max ?? v ?? 0])}
           invalid={!!error}
-          className="w-[104px]"
+          className="w-full sm:w-[104px]"
         />
         <span className="text-xs text-muted-foreground" aria-hidden>
           –
@@ -68,7 +69,7 @@ function RangeInput({
           value={max}
           onChange={(v) => onChange([min ?? 0, v ?? 0])}
           invalid={!!error}
-          className="w-[104px]"
+          className="w-full sm:w-[104px]"
         />
       </div>
       {error && <span className="text-xs text-destructive">{error}</span>}
@@ -91,10 +92,11 @@ function OptionTable({
 }) {
   return (
     <Section id={id} title={title} description={description}>
-      <div className="-mx-5 -my-1 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-[13px]">
-          <thead>
-            <tr className="border-b text-xs text-muted-foreground">
+      {/* Table from sm up; on phones each row stacks into a labelled mini card. */}
+      <div className="-my-1 sm:-mx-5 sm:overflow-x-auto">
+        <table className="w-full text-[12.5px] max-sm:block sm:min-w-[560px]">
+          <thead className="max-sm:hidden">
+            <tr className="border-b text-[11.5px] text-muted-foreground">
               {columns.map((c, i) => (
                 <th
                   key={c}
@@ -109,13 +111,21 @@ function OptionTable({
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:grid max-sm:gap-2.5">
             {rows.map((r) => (
-              <tr key={r.key} className="border-b last:border-0">
+              <tr
+                key={r.key}
+                className="border-b last:border-0 max-sm:grid max-sm:gap-2.5 max-sm:rounded-lg max-sm:border max-sm:bg-muted/30 max-sm:p-3 max-sm:last:border"
+              >
                 {r.cells.map((c, i) => (
                   <td
                     key={i}
-                    className={cn('px-3 py-2 align-top', i === 0 && 'pl-5', i === r.cells.length - 1 && 'pr-5')}
+                    data-label={columns[i]}
+                    className={cn(
+                      'px-3 py-2 align-top max-sm:grid max-sm:gap-1 max-sm:p-0 max-sm:before:text-[11px] max-sm:before:font-medium max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]',
+                      i === 0 && 'sm:pl-5',
+                      i === r.cells.length - 1 && 'sm:pr-5',
+                    )}
                   >
                     {c}
                   </td>
@@ -245,24 +255,7 @@ export function QuoteEstimatorPage() {
         </p>
       )}
       <div className="grid items-start gap-6 xl:grid-cols-[180px_minmax(0,1fr)]">
-        <nav aria-label="Sections" className="hidden xl:sticky xl:top-20 xl:block">
-          <ul className="grid gap-0.5 border-l">
-            {NAV.map(([id, l]) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  onClick={(ev) => {
-                    ev.preventDefault();
-                    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="-ml-px block border-l border-transparent py-1 pl-3 text-[13px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-                >
-                  {l}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SectionNav items={NAV} className="hidden xl:sticky xl:top-16 xl:block xl:max-h-[calc(100dvh-6rem)]" />
 
         <fieldset disabled={!canEdit} className="grid min-w-0 gap-5 pb-24">
           <RoutingSection d={d} set={set} errors={errors} />

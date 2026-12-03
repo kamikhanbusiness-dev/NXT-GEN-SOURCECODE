@@ -16,7 +16,7 @@ export function Breadcrumbs() {
               key={m.pathname}
               className={last ? 'flex min-w-0 items-center gap-1' : 'hidden items-center gap-1 md:flex'}
             >
-              {i > 0 && <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden />}
+              {i > 0 && <ChevronRight className="hidden size-3.5 shrink-0 opacity-60 md:block" aria-hidden />}
               {last ? (
                 <span aria-current="page" className="truncate font-medium text-foreground">
                   {m.handle!.crumb}
