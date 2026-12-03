@@ -81,7 +81,7 @@ export function AppShell() {
   const firstName = me?.fullName.split(' ')[0];
 
   return (
-    <div className="flex min-h-dvh bg-background lg:bg-shell">
+    <div className="flex min-h-dvh bg-background lg:h-dvh lg:overflow-hidden lg:bg-shell">
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
@@ -107,10 +107,10 @@ export function AppShell() {
       </Sheet>
 
       {/* Content panel: inset, rounded card on desktop; full-bleed on phones */}
-      <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
+      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:py-2 lg:pr-2">
         <div
           ref={scroller}
-          className="scrollbar-thin flex min-w-0 flex-1 flex-col bg-background lg:h-[calc(100dvh-1rem)] lg:overflow-y-auto lg:rounded-xl lg:border lg:shadow-card"
+          className="scrollbar-thin flex min-w-0 flex-1 flex-col bg-background lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-xl lg:border lg:shadow-card"
         >
           <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-1.5 border-b bg-background/80 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-6">
             <Button
