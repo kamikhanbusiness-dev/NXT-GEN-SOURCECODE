@@ -1363,6 +1363,7 @@
               "enum": [
                 "contact_form",
                 "callback",
+                "estimate_email",
                 "manual"
               ]
             }
@@ -2207,6 +2208,18 @@
                   "expired"
                 ]
               }
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "website_quote",
+                "form"
+              ]
             }
           },
           {
@@ -7708,6 +7721,80 @@
         ]
       }
     },
+    "/public/v1/quote-requests": {
+      "post": {
+        "description": "Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.",
+        "operationId": "PublicQuoteRequests_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestReceipt"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead",
+        "tags": [
+          "public: quotes"
+        ]
+      }
+    },
+    "/public/v1/quote-requests/email-estimate": {
+      "post": {
+        "description": "Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.",
+        "operationId": "PublicQuoteRequests_sendEstimate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateEmailReceipt"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template",
+        "tags": [
+          "public: quotes"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "Health_health",
@@ -9779,6 +9866,7 @@
             "enum": [
               "contact_form",
               "callback",
+              "estimate_email",
               "manual"
             ],
             "type": "string"
@@ -10144,6 +10232,7 @@
             "enum": [
               "contact_form",
               "callback",
+              "estimate_email",
               "manual"
             ],
             "type": "string"
@@ -10336,6 +10425,7 @@
             "enum": [
               "contact_form",
               "callback",
+              "estimate_email",
               "manual"
             ],
             "type": "string"
@@ -10990,6 +11080,14 @@
       "QuotationResponse": {
         "type": "object",
         "properties": {
+          "source": {
+            "description": "website_quote = instant quote wizard (answers.estimate holds the price range); form = Form designer",
+            "enum": [
+              "website_quote",
+              "form"
+            ],
+            "type": "string"
+          },
           "status": {
             "enum": [
               "new",
@@ -11020,10 +11118,12 @@
             "type": "string"
           },
           "formId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "formVersionId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "customerName": {
             "type": "string"
@@ -11084,6 +11184,7 @@
           }
         },
         "required": [
+          "source",
           "status",
           "answers",
           "attachments",
@@ -11166,6 +11267,14 @@
       "QuotationDetailResponse": {
         "type": "object",
         "properties": {
+          "source": {
+            "description": "website_quote = instant quote wizard (answers.estimate holds the price range); form = Form designer",
+            "enum": [
+              "website_quote",
+              "form"
+            ],
+            "type": "string"
+          },
           "status": {
             "enum": [
               "new",
@@ -11238,10 +11347,12 @@
             "type": "string"
           },
           "formId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "formVersionId": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "customerName": {
             "type": "string"
@@ -11302,6 +11413,7 @@
           }
         },
         "required": [
+          "source",
           "status",
           "answers",
           "attachments",
@@ -14131,6 +14243,74 @@
         "required": [
           "fullName",
           "kind"
+        ]
+      },
+      "QuoteEstimateRange": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "annualMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "annualMax": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "annualMin",
+          "annualMax"
+        ]
+      },
+      "QuoteRequestReceipt": {
+        "type": "object",
+        "properties": {
+          "estimate": {
+            "nullable": true,
+            "description": "Server-calculated estimate in £ (null when the request was dropped as spam)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuoteEstimateRange"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "description": "Quotation reference, e.g. Q-2026-000123"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "estimate",
+          "reference",
+          "title",
+          "message"
+        ]
+      },
+      "EstimateEmailReceipt": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "description": "Always true once accepted; the email itself is sent by the outbox (retried on failure)."
+          }
+        },
+        "required": [
+          "sent"
         ]
       },
       "UpdateAdminUserDto": {

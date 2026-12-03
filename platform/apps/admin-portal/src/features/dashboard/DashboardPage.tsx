@@ -4,7 +4,7 @@ import {
   ArrowUpRight,
   CalendarCheck,
   FilePenLine,
-  FormInput,
+  Calculator,
   FileText,
   HelpCircle,
   ImagePlus,
@@ -180,12 +180,12 @@ export function DashboardPage() {
     ? [
         { to: '/pages', label: 'Edit website pages', icon: FilePenLine },
         { to: '/posts/new', label: 'Write an article', icon: PenLine },
-        { to: '/forms', label: 'Quotation form', icon: FormInput },
+        { to: '/quote-estimator', label: 'Quote form & prices', icon: Calculator },
         { to: '/media?upload=1', label: 'Upload photos', icon: ImagePlus },
       ]
     : [
         ...(can('admin') ? [{ to: '/settings', label: 'Site settings', icon: Settings2 }] : []),
-        ...(owner ? [{ to: '/forms', label: 'Quotation form', icon: FormInput }] : []),
+        ...(owner ? [{ to: '/quote-estimator', label: 'Quote form & prices', icon: Calculator }] : []),
         { to: '/services', label: 'Services', icon: Wrench },
         { to: '/faqs', label: 'FAQs', icon: HelpCircle },
       ];

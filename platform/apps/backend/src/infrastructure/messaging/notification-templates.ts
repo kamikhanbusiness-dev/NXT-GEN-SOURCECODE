@@ -1,6 +1,7 @@
 import type { Env } from '../../shared/config/env';
 
 type Message = { to: string; subject: string; text: string; replyTo?: string };
+const gbp = (n: unknown) => `£${Number(n).toLocaleString('en-GB')}`;
 
 /** "Thu 10 Dec 2026 at 09:30" from a London calendar date and optional time. */
 export function visitWhen(dueDate: unknown, dueTime: unknown): string {
@@ -34,6 +35,7 @@ export function renderNotification(topic: string, p: Record<string, any>, env: E
             `Phone: ${p.phone ?? '-'}`,
             `Email: ${p.email ?? '-'}`,
             p.postcode ? `Postcode: ${p.postcode}` : '',
+            typeof p.installMin === 'number' ? `Online estimate: ${gbp(p.installMin)} – ${gbp(p.installMax)}` : '',
             '',
             `Review it: ${env.ADMIN_PORTAL_URL}/quotations/${p.quotationId}`,
           ]
@@ -108,6 +110,41 @@ export function renderNotification(topic: string, p: Record<string, any>, env: E
           text: `${p.completedByName ?? 'Someone'} marked visit ${p.reference} (${p.customerName}) as done.\n\n${p.remarks ?? ''}\n\n${env.ADMIN_PORTAL_URL}/visits/${p.visitId}`,
         });
       break;
+    case 'estimate.emailed': {
+      // "Email me my estimate" from the website. Every line is server-generated except the
+      // greeting name, which the use case has already reduced to letters only.
+      if (typeof p.to !== 'string' || typeof p.install !== 'string') break;
+      const summary = Array.isArray(p.summary) ? (p.summary as string[]) : [];
+      const notes = Array.isArray(p.notes) ? (p.notes as string[]) : [];
+      out.push({
+        to: p.to,
+        subject: `Your air conditioning estimate: ${p.install}`,
+        replyTo: admin ?? undefined,
+        text: [
+          `Hi ${p.greetingName ?? 'there'},`,
+          '',
+          'Here is the estimate you asked for from our online quote.',
+          '',
+          `Estimated cost, fully installed: ${p.install} (${p.vat ?? 'inc. VAT'})`,
+          p.annual ? `Maintenance plan: ${p.annual} per year` : '',
+          '',
+          ...summary.map((l) => `- ${l}`),
+          ...(notes.length ? ['', ...notes] : []),
+          '',
+          'This is an indicative range, not a formal quotation. Your fixed price is confirmed after a free, no-obligation site survey.',
+          '',
+          `Ready to book your free survey? Pick up where you left off: ${env.SITE_URL}/get-a-quote`,
+          'Or just reply to this email with any questions.',
+          '',
+          'NXTGEN Air Conditioning',
+          '',
+          `You're receiving this because you asked for your estimate at ${env.SITE_URL}. We won't add you to any mailing list.`,
+        ]
+          .filter((x, i, a) => !(x === '' && a[i - 1] === ''))
+          .join('\n'),
+      });
+      break;
+    }
     case 'review.submitted':
       if (admin)
         out.push({

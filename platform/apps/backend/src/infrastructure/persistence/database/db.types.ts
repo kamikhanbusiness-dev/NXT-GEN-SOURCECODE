@@ -27,7 +27,7 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type LeadSource = "callback" | "contact_form" | "manual";
+export type LeadSource = "callback" | "contact_form" | "estimate_email" | "manual";
 
 export type LeadStatus = "contacted" | "new" | "not_interested" | "visit_scheduled";
 
@@ -313,8 +313,8 @@ export interface Quotations {
   decided_by: string | null;
   deleted_at: Timestamp | null;
   email: string | null;
-  form_id: string;
-  form_version_id: string;
+  form_id: string | null;
+  form_version_id: string | null;
   id: Generated<string>;
   ip_hash: string | null;
   message: Generated<string>;
@@ -324,6 +324,7 @@ export interface Quotations {
   reference: Generated<string>;
   rejection_remarks: string | null;
   service_id: string | null;
+  source: Generated<string>;
   status: Generated<QuotationStatus>;
   submitted_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;

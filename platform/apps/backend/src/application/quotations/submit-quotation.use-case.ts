@@ -99,6 +99,7 @@ export class SubmitQuotationUseCase {
 
     const meta = requestMeta();
     const quotation = await this.quotations.create({
+      source: 'form',
       formId: form.id,
       formVersionId: submitted.id,
       customerName: (mapped(schema, v, 'customer_name') ?? 'Website visitor').slice(0, 160),

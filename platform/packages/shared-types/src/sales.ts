@@ -23,6 +23,7 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
 export const LEAD_SOURCE_LABEL: Record<LeadSource, string> = {
   contact_form: 'Contact form',
   callback: 'Call-back request',
+  estimate_email: 'Emailed an estimate',
   manual: 'Added by staff',
 };
 

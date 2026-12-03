@@ -498,7 +498,6 @@ describe('booking removed', () => {
     assert.equal((await api('GET', '/public/v1/availability')).status, 404);
     assert.equal((await api('POST', '/public/v1/bookings', { body: {} })).status, 404);
     assert.equal((await api('GET', '/admin/v1/appointments', { auth: owner })).status, 404);
-    assert.equal((await api('POST', '/public/v1/quote-requests', { body: {} })).status, 404);
   });
 });
 

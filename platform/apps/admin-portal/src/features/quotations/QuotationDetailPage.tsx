@@ -16,6 +16,7 @@ import { dateTime, titleCase } from '@/lib/utils';
 import { ActivityCard, RemarksDialog, ScheduleVisitDialog } from '../sales/shared';
 import { VisitSummaryCard } from '../visits/VisitSummaryCard';
 import { useQuotation, useQuotationMutations } from './api';
+import { WebsiteQuoteDetails } from './WebsiteQuoteDetails';
 
 /** Renders stored answers with the labels of the form version the customer actually used. */
 function Answers({ answers, schema }: { answers: Record<string, unknown>; schema: FormSchema | null }) {
@@ -129,46 +130,49 @@ export function QuotationDetailPage() {
               </CardContent>
             </Card>
           )}
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>What they asked for</CardTitle>
-              {d.formVersion && <Badge>Form v{d.formVersion.versionNo}</Badge>}
-            </CardHeader>
-            <CardContent>
-              <Answers answers={d.answers} schema={(d.formVersion?.schema as FormSchema | undefined) ?? null} />
-              {d.attachments.length > 0 && (
-                <div className="mt-4">
-                  <p className="mb-1.5 text-xs text-muted-foreground">Photos and files</p>
-                  <ul className="flex flex-wrap gap-2">
-                    {(d.attachments as { name: string; size: number }[]).map((a, i) => (
-                      <li key={i}>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={async () => {
-                            // Short-lived signed link, fetched on click so it never sits in the page.
-                            try {
-                              const r = await call(() =>
-                                client.GET('/admin/v1/quotations/{id}/attachments/{index}', {
-                                  params: { path: { id, index: i } },
-                                }),
-                              );
-                              window.open(r.url, '_blank', 'noopener');
-                            } catch (e) {
-                              toastError(e, 'Could not open the file');
-                            }
-                          }}
-                        >
-                          <Paperclip />
-                          {a.name} <span className="text-muted-foreground">({Math.ceil(a.size / 1024)} KB)</span>
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {d.source === 'website_quote' && <WebsiteQuoteDetails answers={d.answers} currency="GBP" notes={d.message} />}
+          {d.source === 'form' && (
+            <Card>
+              <CardHeader className="flex-row items-center justify-between">
+                <CardTitle>What they asked for</CardTitle>
+                {d.formVersion && <Badge>Form v{d.formVersion.versionNo}</Badge>}
+              </CardHeader>
+              <CardContent>
+                <Answers answers={d.answers} schema={(d.formVersion?.schema as FormSchema | undefined) ?? null} />
+                {d.attachments.length > 0 && (
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-xs text-muted-foreground">Photos and files</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {(d.attachments as { name: string; size: number }[]).map((a, i) => (
+                        <li key={i}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={async () => {
+                              // Short-lived signed link, fetched on click so it never sits in the page.
+                              try {
+                                const r = await call(() =>
+                                  client.GET('/admin/v1/quotations/{id}/attachments/{index}', {
+                                    params: { path: { id, index: i } },
+                                  }),
+                                );
+                                window.open(r.url, '_blank', 'noopener');
+                              } catch (e) {
+                                toastError(e, 'Could not open the file');
+                              }
+                            }}
+                          >
+                            <Paperclip />
+                            {a.name} <span className="text-muted-foreground">({Math.ceil(a.size / 1024)} KB)</span>
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <ActivityCard
             items={d.activity}

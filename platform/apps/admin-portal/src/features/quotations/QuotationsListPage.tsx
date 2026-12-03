@@ -38,6 +38,20 @@ export function QuotationsListPage() {
     },
     { id: 'postcode', header: 'Postcode', cell: ({ row }) => row.original.postcode ?? '—' },
     {
+      id: 'estimate',
+      header: 'Online estimate',
+      cell: ({ row }) => {
+        const e = (row.original.answers as { estimate?: { installMin: number; installMax: number } }).estimate;
+        return e ? (
+          <span className="tabular-nums">
+            £{e.installMin.toLocaleString('en-GB')} – £{e.installMax.toLocaleString('en-GB')}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        );
+      },
+    },
+    {
       id: 'status',
       header: 'Status',
       cell: ({ row }) => (
@@ -64,7 +78,7 @@ export function QuotationsListPage() {
     <>
       <PageHeader
         title="Quotations"
-        description="Requests from the quotation form on the website. Review each one, then schedule a visit, reject it or let it expire."
+        description="Requests from the website’s instant quote. Review each one, then schedule a visit, reject it or let it expire."
       />
       <StatusTabs
         value={status}

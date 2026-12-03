@@ -1,24 +1,27 @@
-import { getQuoteForm, getSite } from "@/lib/cms/queries";
+import { Suspense } from "react";
+import { getQuotePricing, getSite } from "@/lib/cms/queries";
 import { Icon, isIconName } from "@/components/ui/icon";
-import { Card } from "@/components/ui/card";
-import { ButtonLink, Container, Stars } from "@/components/ui/primitives";
-import { QuoteForm } from "@/components/quote/QuoteForm";
+import { Container, Stars } from "@/components/ui/primitives";
+import { QuoteWizard } from "@/components/quote/QuoteWizard";
+import { PricingProvider } from "@/components/quote/PricingProvider";
 import { Ticker } from "@/components/interactive/Ticker";
 import { CmsPage, pageMetadata } from "@/components/blocks/CmsPage";
 import { Emphasis } from "@/components/blocks/shared";
 
-/** Title/description from the CMS (Website → Pages → Get a Quote); any blocks added there show below the form. */
+/** Title/description from the CMS (Website → Pages → Get a Quote); any blocks added there show below the wizard. */
 export const generateMetadata = () => pageMetadata("get-a-quote");
 
-/**
- * The quotation request form. Its fields come from the admin portal (Form designer → "Get a quote"),
- * and each request lands in Sales → Quotations for the owner to review.
- */
-export default async function QuotePage() {
-  const [site, form] = await Promise.all([getSite(), getQuoteForm()]);
+// Reads ?size= from the home page quick-start links. searchParams is request
+// data, so it's read inside <Suspense> to keep the rest of the page static.
+async function WizardWithPreset({ searchParams }: { searchParams: PageProps<"/get-a-quote">["searchParams"] }) {
+  const { size } = await searchParams;
+  return <QuoteWizard initialSize={typeof size === "string" ? size : undefined} />;
+}
+
+export default async function QuotePage({ searchParams }: PageProps<"/get-a-quote">) {
+  const [site, pricing] = await Promise.all([getSite(), getQuotePricing()]);
   const copy = site.content.quotePage;
-  const phone = site.phone ? { display: site.phone, href: site.phoneHref } : undefined;
-  const page = (
+  const wizard = (
     <div className="bg-mist">
       <section className="pt-header bg-white pb-10 text-center">
         <Container>
@@ -42,23 +45,13 @@ export default async function QuotePage() {
       </section>
       {copy.ticker.length > 0 && <Ticker messages={copy.ticker} />}
       <Container className="py-12 pb-24">
-        {form ? (
-          <QuoteForm form={form} phone={phone} />
-        ) : (
-          <Card className="mx-auto max-w-2xl gap-0 rounded-3xl p-8 text-center text-base shadow-xl shadow-navy-900/5 ring-black/5 sm:p-12">
-            <h2 className="text-2xl font-bold">Online requests are paused</h2>
-            <p className="mt-3 text-slate-600">Call us and we&apos;ll arrange a free visit and a fixed quotation.</p>
-            {phone && (
-              <div className="mt-6">
-                <ButtonLink href={phone.href} icon="phone">
-                  {phone.display}
-                </ButtonLink>
-              </div>
-            )}
-          </Card>
-        )}
+        <PricingProvider pricing={pricing}>
+          <Suspense fallback={<QuoteWizard />}>
+            <WizardWithPreset searchParams={searchParams} />
+          </Suspense>
+        </PricingProvider>
       </Container>
     </div>
   );
-  return <CmsPage slug="get-a-quote" before={page} />;
+  return <CmsPage slug="get-a-quote" before={wizard} />;
 }

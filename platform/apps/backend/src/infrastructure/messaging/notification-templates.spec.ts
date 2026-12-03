@@ -52,6 +52,22 @@ describe('office alerts for website enquiries', () => {
     expect(msgs[0]!.text).toContain('https://admin.nxtgen.test/quotations/q1');
   });
 
+  it('includes the online estimate for wizard quotations', () => {
+    const [m] = renderNotification(
+      'quotation.submitted',
+      {
+        quotationId: 'q2',
+        reference: 'Q-2',
+        customerName: 'Bo',
+        phone: '07912 345678',
+        installMin: 1600,
+        installMax: 2200,
+      },
+      env,
+    );
+    expect(m!.text).toContain('Online estimate: £1,600 – £2,200');
+  });
+
   it('flags new reviews for approval', () => {
     const [m] = renderNotification('review.submitted', { rating: 5 }, env);
     expect(m!.subject).toBe('New 5★ review waiting for approval');
@@ -97,5 +113,37 @@ describe('visit emails', () => {
     );
     expect(m!.to).toBe('office@nxtgen.test');
     expect(m!.text).toContain('Survey done');
+  });
+});
+
+describe('"email me my estimate" customer email', () => {
+  const envWithSite = { ...env, SITE_URL: 'https://nxtgen.test' } as Env;
+  const payload = {
+    to: 'sarah@example.com',
+    greetingName: 'Sarah',
+    install: '£1,600 – £1,900',
+    annual: null,
+    vat: 'inc. VAT',
+    summary: ['Home · Semi-detached · 3 bedrooms', '1 room · Wall-mounted split'],
+    notes: ['Installations start from £1,600.'],
+  };
+
+  it('sends the server-built estimate to the visitor, with a way back to the wizard', () => {
+    const [m] = renderNotification('estimate.emailed', payload, envWithSite);
+    expect(m).toMatchObject({
+      to: 'sarah@example.com',
+      subject: 'Your air conditioning estimate: £1,600 – £1,900',
+      replyTo: 'office@nxtgen.test',
+    });
+    expect(m!.text).toContain('Hi Sarah,');
+    expect(m!.text).toContain('Estimated cost, fully installed: £1,600 – £1,900 (inc. VAT)');
+    expect(m!.text).toContain('- 1 room · Wall-mounted split');
+    expect(m!.text).toContain('https://nxtgen.test/get-a-quote');
+    expect(m!.text).not.toContain('Maintenance plan');
+    expect(m!.text).not.toMatch(/\n\n\n/);
+  });
+
+  it('sends nothing when the payload is incomplete', () => {
+    expect(renderNotification('estimate.emailed', { ...payload, to: undefined }, envWithSite)).toEqual([]);
   });
 });

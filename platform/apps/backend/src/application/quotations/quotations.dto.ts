@@ -1,7 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, MaxLength, Min } from 'class-validator';
-import { QUOTATION_STATUSES, type QuotationAction, type QuotationStatus } from '@nxtgen/shared-types';
+import {
+  QUOTATION_SOURCES,
+  QUOTATION_STATUSES,
+  type QuotationAction,
+  type QuotationSource,
+  type QuotationStatus,
+} from '@nxtgen/shared-types';
 import { PageQueryDto } from '../../shared/pagination/pagination';
 import { FormVersionResponse } from '../forms/forms.dto';
 import { ActivityResponse, VisitResponse } from '../visits/visits.dto';
@@ -17,6 +23,7 @@ export class ListQuotationsQueryDto extends PageQueryDto {
   @ApiPropertyOptional({ type: String, description: `comma-separated: ${QUOTATION_STATUSES.join(',')}` })
   status?: QuotationStatus[];
   @IsOptional() @IsUUID() serviceId?: string;
+  @IsOptional() @IsIn(QUOTATION_SOURCES) @ApiPropertyOptional({ enum: QUOTATION_SOURCES }) source?: QuotationSource;
   /** Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
   @IsOptional() @IsString() @MaxLength(200) cursor?: string;
 }
@@ -30,8 +37,10 @@ export class RejectQuotationDto {
 export class QuotationResponse {
   id!: string;
   reference!: string;
-  formId!: string;
-  formVersionId!: string;
+  /** website_quote = instant quote wizard (answers.estimate holds the price range); form = Form designer */
+  @ApiProperty({ enum: QUOTATION_SOURCES }) source!: QuotationSource;
+  formId!: string | null;
+  formVersionId!: string | null;
   @ApiProperty({ enum: QUOTATION_STATUSES }) status!: QuotationStatus;
   customerName!: string;
   email!: string | null;

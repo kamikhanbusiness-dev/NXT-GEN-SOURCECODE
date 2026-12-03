@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Mail, PenLine, Phone, PhoneCall, UserPlus, UserRound } from 'lucide-react';
+import { Calculator, Mail, PenLine, Phone, PhoneCall, UserPlus, UserRound } from 'lucide-react';
 import {
   LEAD_SOURCE_LABEL,
   LEAD_STATUS_LABEL,
@@ -29,6 +29,7 @@ import { useCreateLead, useLeadCounts, useLeads, type Lead } from './api';
 const SOURCE: Record<LeadSource, { icon: React.ElementType; tone: 'danger' | 'info' | 'neutral' }> = {
   callback: { icon: PhoneCall, tone: 'danger' },
   contact_form: { icon: Mail, tone: 'info' },
+  estimate_email: { icon: Calculator, tone: 'info' },
   manual: { icon: PenLine, tone: 'neutral' },
 };
 

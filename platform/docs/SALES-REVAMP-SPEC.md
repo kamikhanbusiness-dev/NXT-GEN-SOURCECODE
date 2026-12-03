@@ -23,6 +23,14 @@ These change what gets built. Each one has a recommendation, and the spec is wri
 | **D3** | The brief gives visits only two states, Scheduled and Done. Real visits also get cancelled (the customer drops out, or the visit was a duplicate).                                                                                                     | v1 has no cancel. The Owner can **reschedule** or **reassign** a Scheduled visit. Add a `cancelled` state later if it's needed.                                                                                  | Add a `cancelled` value to `visit_status` and a required reason. The source quotation or lead goes back to New / Contacted.                                                          |
 | **D4** | The append-only audit log still holds personal data from the wiped rows.                                                                                                                                                                               | **Purge** the audit rows for the dropped sales tables in the wipe migration.                                                                                                                                     | Keep them. Personal data from deleted customers then stays in `audit_logs` indefinitely.                                                                                             |
 
+> **D1 reversed (migration 0014):** the website keeps its multi-step instant quote wizard. It is driven
+> entirely from the admin portal → **Quote estimator** (questions, options, prices, which fields are
+> required / optional / hidden, room limits); saving there updates the website within seconds. Each
+> request becomes a **New** quotation (`source = website_quote`) holding the answers and the server-calculated
+> estimate, and is reviewed like any other. "Email me my estimate" creates a lead (`estimate_email`).
+> Form designer forms still work and create `source = form` quotations. The old per-person routing is removed:
+> the Owner reviews every quotation and assigns the visit.
+
 ### Assumptions
 
 | #   | Assumption                                                                                                                                                                                                                                                                                            |

@@ -1941,6 +1941,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/v1/quote-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead
+         * @description Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.
+         */
+        post: operations["PublicQuoteRequests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/quote-requests/email-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template
+         * @description Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.
+         */
+        post: operations["PublicQuoteRequests_sendEstimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2554,7 +2594,7 @@ export interface components {
         };
         LeadResponse: {
             /** @enum {string} */
-            source: "contact_form" | "callback" | "manual";
+            source: "contact_form" | "callback" | "estimate_email" | "manual";
             /** @enum {string} */
             status: "new" | "contacted" | "visit_scheduled" | "not_interested";
             attribution: {
@@ -2654,7 +2694,7 @@ export interface components {
         };
         LeadDetailResponse: {
             /** @enum {string} */
-            source: "contact_form" | "callback" | "manual";
+            source: "contact_form" | "callback" | "estimate_email" | "manual";
             /** @enum {string} */
             status: "new" | "contacted" | "visit_scheduled" | "not_interested";
             attribution: {
@@ -2704,7 +2744,7 @@ export interface components {
         };
         LeadCreatedResponse: {
             /** @enum {string} */
-            source: "contact_form" | "callback" | "manual";
+            source: "contact_form" | "callback" | "estimate_email" | "manual";
             /** @enum {string} */
             status: "new" | "contacted" | "visit_scheduled" | "not_interested";
             attribution: {
@@ -2886,6 +2926,11 @@ export interface components {
             remarks: string;
         };
         QuotationResponse: {
+            /**
+             * @description website_quote = instant quote wizard (answers.estimate holds the price range); form = Form designer
+             * @enum {string}
+             */
+            source: "website_quote" | "form";
             /** @enum {string} */
             status: "new" | "scheduled" | "rejected" | "expired";
             answers: {
@@ -2897,8 +2942,8 @@ export interface components {
             };
             id: string;
             reference: string;
-            formId: string;
-            formVersionId: string;
+            formId: string | null;
+            formVersionId: string | null;
             customerName: string;
             email: string | null;
             phone: string | null;
@@ -2935,6 +2980,11 @@ export interface components {
             expired: number;
         };
         QuotationDetailResponse: {
+            /**
+             * @description website_quote = instant quote wizard (answers.estimate holds the price range); form = Form designer
+             * @enum {string}
+             */
+            source: "website_quote" | "form";
             /** @enum {string} */
             status: "new" | "scheduled" | "rejected" | "expired";
             answers: {
@@ -2954,8 +3004,8 @@ export interface components {
             serviceName: string | null;
             id: string;
             reference: string;
-            formId: string;
-            formVersionId: string;
+            formId: string | null;
+            formVersionId: string | null;
             customerName: string;
             email: string | null;
             phone: string | null;
@@ -3747,6 +3797,24 @@ export interface components {
             website?: string;
             startedAt?: number;
             captchaToken?: string;
+        };
+        QuoteEstimateRange: {
+            min: number;
+            max: number;
+            annualMin: number | null;
+            annualMax: number | null;
+        };
+        QuoteRequestReceipt: {
+            /** @description Server-calculated estimate in £ (null when the request was dropped as spam) */
+            estimate: components["schemas"]["QuoteEstimateRange"] | null;
+            /** @description Quotation reference, e.g. Q-2026-000123 */
+            reference: string;
+            title: string;
+            message: string;
+        };
+        EstimateEmailReceipt: {
+            /** @description Always true once accepted; the email itself is sent by the outbox (retried on failure). */
+            sent: boolean;
         };
         UpdateAdminUserDto: {
             version: number;
@@ -4783,7 +4851,7 @@ export interface operations {
                 dir?: "asc" | "desc";
                 /** @description comma-separated: new,contacted,visit_scheduled,not_interested */
                 status?: string;
-                source?: "contact_form" | "callback" | "manual";
+                source?: "contact_form" | "callback" | "estimate_email" | "manual";
             };
             header?: never;
             path?: never;
@@ -5419,6 +5487,7 @@ export interface operations {
                 dir?: "asc" | "desc";
                 /** @description comma-separated: new,scheduled,rejected,expired */
                 status?: string;
+                source?: "website_quote" | "form";
                 serviceId?: string;
                 /** @description Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
                 cursor?: string;
@@ -9336,6 +9405,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReceivedResponse"];
                 };
+            };
+        };
+    };
+    PublicQuoteRequests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteRequestReceipt"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicQuoteRequests_sendEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateEmailReceipt"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
