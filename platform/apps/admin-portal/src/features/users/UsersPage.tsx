@@ -1,14 +1,14 @@
 import { Badge } from '@/components/ui/badge';
-import { titleCase } from '@/lib/utils';
+import { ASSIGNABLE_ROLES, ROLE_LABEL, type AdminRole } from '@nxtgen/shared-types';
 import { ResourcePage } from '../../components/resource/ResourcePage';
-import { opts, when, bool } from '../../components/resource/columns';
+import { when, bool } from '../../components/resource/columns';
 
 export const UsersPage = () => (
   <ResourcePage
     cfg={{
       title: 'Team & roles',
       description:
-        'Worker < Viewer < Editor < Admin < Super admin. Admins and super admins run Sales (the owners). Workers only see the visits assigned to them. Roles are checked by the API and the database on every request.',
+        'Two kinds of user. Owners run everything: sales, visits, the website and the team. Workers only see and complete the visits assigned to them. Checked by the API and the database on every request.',
       path: '/admin/v1/users',
       unpaged: true,
       sortable: [],
@@ -16,7 +16,7 @@ export const UsersPage = () => (
         noun: 'Team member',
         role: 'super_admin',
         createPath: '/admin/v1/users/invite',
-        defaults: { role: 'editor' },
+        defaults: { role: 'worker' },
         mapRow: (r) => ({ ...r, role: r.roleKey }),
         fields: [
           {
@@ -34,8 +34,8 @@ export const UsersPage = () => (
             label: 'Role',
             type: 'select',
             required: true,
-            options: opts(['worker', 'viewer', 'editor', 'admin', 'super_admin']),
-            hint: 'Worker: field engineer, sees only their own visits. Admin: owner, runs Sales.',
+            options: ASSIGNABLE_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] })),
+            hint: 'Worker: field engineer, sees only their own visits. Owner: full access.',
           },
           {
             name: 'isActive',
@@ -57,7 +57,15 @@ export const UsersPage = () => (
             </div>
           ),
         },
-        { id: 'role', header: 'Role', cell: ({ row }) => <Badge tone="info">{titleCase(row.original.roleKey)}</Badge> },
+        {
+          id: 'role',
+          header: 'Role',
+          cell: ({ row }) => (
+            <Badge tone={row.original.roleKey === 'worker' ? 'neutral' : 'info'}>
+              {ROLE_LABEL[row.original.roleKey as AdminRole] ?? row.original.roleKey}
+            </Badge>
+          ),
+        },
         bool('isActive', 'Status', 'Active', 'Disabled'),
         when('lastLoginAt', 'Last sign-in'),
       ],

@@ -5,21 +5,21 @@ import assert from 'node:assert/strict';
 import { api, createAdmins, deactivateAdmins, startApi, stopApi, token } from './harness.mjs';
 
 const OWNER = '5a5a5a5a-0000-4000-8000-000000000001';
-const VIEWER = '5a5a5a5a-0000-4000-8000-000000000002';
+const WORKER = '5a5a5a5a-0000-4000-8000-000000000002';
 const SERVICE = '00000000-0000-4000-8000-000000000202';
-let owner, viewer;
+let owner, worker;
 
 before(async () => {
   await createAdmins([
     { id: OWNER, email: 'o@e2e.test', name: 'E2E Owner', role: 'super_admin' },
-    { id: VIEWER, email: 'v@e2e.test', name: 'E2E Viewer', role: 'viewer' },
+    { id: WORKER, email: 'v@e2e.test', name: 'E2E Worker', role: 'worker' },
   ]);
   await startApi();
   owner = `Bearer ${await token(OWNER)}`;
-  viewer = `Bearer ${await token(VIEWER)}`;
+  worker = `Bearer ${await token(WORKER)}`;
 });
 after(async () => {
-  await deactivateAdmins([OWNER, VIEWER]);
+  await deactivateAdmins([OWNER, WORKER]);
   stopApi();
 });
 
@@ -115,8 +115,9 @@ describe('critical flows', () => {
 
   it('admin auth + RBAC', async () => {
     assert.equal((await api('GET', '/admin/v1/services')).status, 401);
-    assert.equal((await api('GET', '/admin/v1/services', { auth: viewer })).status, 200);
-    const r = await api('POST', '/admin/v1/services', { auth: viewer, body: { name: 'Nope' } });
+    assert.equal((await api('GET', '/admin/v1/services', { auth: owner })).status, 200);
+    assert.equal((await api('GET', '/admin/v1/services', { auth: worker })).status, 403);
+    const r = await api('POST', '/admin/v1/services', { auth: worker, body: { name: 'Nope' } });
     assert.equal(r.status, 403);
     assert.equal(r.body.error.code, 'FORBIDDEN');
   });

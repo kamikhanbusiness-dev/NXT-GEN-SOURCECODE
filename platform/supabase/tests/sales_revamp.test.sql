@@ -55,12 +55,17 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000f001', 'owner@sales.test'),
   ('00000000-0000-4000-8000-00000000f002', 'worker1@sales.test'),
   ('00000000-0000-4000-8000-00000000f003', 'worker2@sales.test'),
-  ('00000000-0000-4000-8000-00000000f004', 'viewer@sales.test');
+  ('00000000-0000-4000-8000-00000000f004', 'inactive@sales.test');
 insert into public.admin_users (id, email, full_name, role_key) values
-  ('00000000-0000-4000-8000-00000000f001', 'owner@sales.test', 'Olive Owner', 'admin'),
+  ('00000000-0000-4000-8000-00000000f001', 'owner@sales.test', 'Olive Owner', 'super_admin'),
   ('00000000-0000-4000-8000-00000000f002', 'worker1@sales.test', 'Wes Worker', 'worker'),
   ('00000000-0000-4000-8000-00000000f003', 'worker2@sales.test', 'Wanda Worker', 'worker'),
-  ('00000000-0000-4000-8000-00000000f004', 'viewer@sales.test', 'Vic Viewer', 'viewer');
+  ('00000000-0000-4000-8000-00000000f004', 'inactive@sales.test', 'Ivy Inactive', 'worker');
+update public.admin_users set is_active = false where id = '00000000-0000-4000-8000-00000000f004';
+
+-- Only two kinds of user can exist (migration 0013): Worker and Owner (super_admin).
+select pg_temp.expect_refused($$update public.admin_users set role_key = 'viewer' where id = '00000000-0000-4000-8000-00000000f004'$$,
+  'viewer / editor / admin can''t be given to anyone', 'admin_users_role_assignable');
 
 -- Website submissions (as the API would insert them) -------------------------------------------------
 insert into public.quotations (id, form_id, form_version_id, customer_name, phone_e164, phone, address_line, postcode)
@@ -104,7 +109,7 @@ select pg_temp.expect_refused($$insert into public.scheduled_visits (source_type
   'visit date in the past refused', 'past');
 select pg_temp.expect_refused($$insert into public.scheduled_visits (source_type, quotation_id, due_date, assigned_to, customer_name)
   values ('quotation', '00000000-0000-4000-8000-0000000000b2', current_date + 1, '00000000-0000-4000-8000-00000000f004', 'x')$$,
-  'visit cannot be assigned to a viewer', 'Worker or Owner');
+  'visit cannot be assigned to an inactive worker', 'Worker or Owner');
 select pg_temp.expect_refused($$update public.quotations set status = 'scheduled' where id = '00000000-0000-4000-8000-0000000000b2'$$,
   'Scheduled without a visit refused', 'Schedule a visit');
 select pg_temp.expect_refused($$update public.quotations set customer_name = 'Changed' where id = '00000000-0000-4000-8000-0000000000b2'$$,
