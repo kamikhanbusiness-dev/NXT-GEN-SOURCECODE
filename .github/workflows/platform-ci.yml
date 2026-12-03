@@ -80,5 +80,5 @@ jobs:
         with:
           version: latest # older CLIs reject db.major_version = 17 in supabase/config.toml
       - name: Apply database migrations
-        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
+        run: supabase db push --yes --db-url "${{ secrets.SUPABASE_DB_URL }}" # --yes: CI has no terminal to confirm
         working-directory: platform
