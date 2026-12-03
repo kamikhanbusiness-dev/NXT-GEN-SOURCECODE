@@ -289,6 +289,20 @@ export const postsBlock = z.object({
   limit: z.number().int().min(1).max(24).default(6),
 });
 
+export const projectsBlock = z.object({
+  ...base,
+  type: z.literal('projects'),
+  title: required(160, 'Title'),
+  intro: trimmed(300),
+  /** Photos come from Website → Our work; this block only places them on the page. */
+  limit: z.number().int().min(1).max(48).default(6),
+  featuredOnly: z.boolean().default(false),
+  /** Category chips above the grid (All · Home · Office …) */
+  showFilters: z.boolean().default(false),
+  /** "See all our work" button to /our-work */
+  showLink: z.boolean().default(true),
+});
+
 export const blockSchema = z.discriminatedUnion('type', [
   heroBlock,
   pageHeroBlock,
@@ -308,6 +322,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   areasBlock,
   contactBlock,
   postsBlock,
+  projectsBlock,
 ]);
 export type Block = z.infer<typeof blockSchema>;
 export type BlockType = Block['type'];

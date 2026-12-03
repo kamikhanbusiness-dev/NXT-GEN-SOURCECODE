@@ -23,6 +23,8 @@ export interface CmsSnapshot {
   sitemap: Awaited<ReturnType<LandingClient["sitemap"]>>;
   /** Added later: older snapshots don't have it (the wizard then uses src/config/pricing.ts). */
   quoteEstimator?: Awaited<ReturnType<LandingClient["quoteEstimator"]>>;
+  /** Added later (Our work): older snapshots don't have it. */
+  projects?: Awaited<ReturnType<LandingClient["projects"]>>;
 }
 
 export const apiConfigured = () => !!process.env.NXTGEN_API_URL;

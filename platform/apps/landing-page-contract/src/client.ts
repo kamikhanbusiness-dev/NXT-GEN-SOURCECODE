@@ -21,6 +21,8 @@ export type PublicServiceDetail = S['PublicServiceDetail'];
 export type PublicArea = S['PublicArea'];
 export type PublicAreaDetail = S['PublicAreaDetail'];
 export type PublicTestimonial = S['PublicTestimonial'];
+export type PublicProject = S['PublicProject'];
+export type PublicProjectImage = S['PublicProjectImage'];
 export type PublicStatistic = S['PublicStatistic'];
 export type PublicFaqs = S['PublicFaqsResponse'];
 export type SubmissionReceipt = S['SubmissionReceiptResponse'];
@@ -87,6 +89,9 @@ export function createLandingClient(opts: LandingClientOptions) {
     areas: () => unwrap(raw.GET('/public/v1/areas')),
     area: (slug: string) => unwrap(raw.GET('/public/v1/areas/{slug}', { params: { path: { slug } } })),
     testimonials: (featured = false) => unwrap(raw.GET('/public/v1/testimonials', { params: { query: { featured } } })),
+    /** Our work: published projects with their photo galleries (featured = home page selection). */
+    projects: (featured = false) => unwrap(raw.GET('/public/v1/projects', { params: { query: { featured } } })),
+    project: (slug: string) => unwrap(raw.GET('/public/v1/projects/{slug}', { params: { path: { slug } } })),
     reviews: (page = 1, pageSize = 10) =>
       unwrap(raw.GET('/public/v1/reviews', { params: { query: { page, pageSize } } })),
     reviewSummary: () => unwrap(raw.GET('/public/v1/reviews/summary')),

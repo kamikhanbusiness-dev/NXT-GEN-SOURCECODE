@@ -141,6 +141,39 @@ export class PublicTestimonial {
   isFeatured!: boolean;
 }
 
+export class PublicProjectImage {
+  url!: string;
+  alt!: string;
+  width!: number | null;
+  height!: number | null;
+  /** Point to keep in view when cropped (0–100, % from the left) */
+  focalX!: number;
+  /** Point to keep in view when cropped (0–100, % from the top) */
+  focalY!: number;
+}
+
+export class PublicProjectService {
+  slug!: string;
+  name!: string;
+}
+
+export class PublicProject {
+  slug!: string;
+  title!: string;
+  summary!: string;
+  description!: string;
+  category!: string;
+  location!: string;
+  systemDetails!: string;
+  /** YYYY-MM-DD */
+  completedOn!: string | null;
+  isFeatured!: boolean;
+  @ApiProperty({ type: PublicProjectService, nullable: true }) service!: PublicProjectService | null;
+  /** Ordered gallery; the first photo is the cover */
+  @ApiProperty({ type: [PublicProjectImage] }) images!: PublicProjectImage[];
+  updatedAt!: string;
+}
+
 export class PublicReview {
   id!: string;
   authorName!: string;

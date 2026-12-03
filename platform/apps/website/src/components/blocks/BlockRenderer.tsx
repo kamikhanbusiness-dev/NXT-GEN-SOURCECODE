@@ -12,6 +12,7 @@ import {
   SplitBlock,
   TeamBlock,
 } from "./ContentBlocks";
+import { ProjectsBlock } from "./ProjectsBlock";
 import { AreasBlock, ContactBlock, FaqBlock, PostsBlock, ReviewsBlock, ServiceDetailsBlock, ServicesBlock, StatsBlock } from "./DataBlocks";
 
 /** Renders one block. The switch is exhaustive: adding a block type without a component fails the build. */
@@ -53,6 +54,8 @@ function renderBlock(block: Block, site: SiteView, next?: Block) {
       return <ContactBlock block={block} site={site} />;
     case "posts":
       return <PostsBlock block={block} />;
+    case "projects":
+      return <ProjectsBlock block={block} site={site} />;
     default: {
       const never: never = block;
       return never;

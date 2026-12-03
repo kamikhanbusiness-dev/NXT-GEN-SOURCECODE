@@ -38,6 +38,14 @@ export class PublicContentQueries {
   testimonials(featured: boolean) {
     return this.reader.testimonials(featured);
   }
+  projects(featured: boolean) {
+    return this.reader.projects(featured);
+  }
+  async project(slug: string) {
+    const p = (await this.reader.projects(false)).find((x) => x.slug === slug);
+    if (!p) throw AppError.notFound('Project', slug);
+    return p;
+  }
   async reviews(page: number, pageSize: number, serviceId?: string) {
     const { items, total } = await this.reader.reviews(page, pageSize, serviceId);
     return toPage(items, total, page, pageSize);

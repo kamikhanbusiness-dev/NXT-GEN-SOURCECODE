@@ -50,7 +50,7 @@ export const site = {
 
   social: {
     facebook: 'https://facebook.com/',
-    instagram: 'https://instagram.com/',
+    instagram: 'https://www.instagram.com/nxtgenairconltd/',
     google: 'https://g.page/',
   },
 } as const;

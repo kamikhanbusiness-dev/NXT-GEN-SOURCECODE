@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   BarChart3,
   Building2,
+  Camera,
   Contact,
   FileText,
   HelpCircle,
@@ -398,6 +399,28 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     group: 'Live data',
     fields: [title(), intro, { kind: 'number', key: 'limit', label: 'How many', min: 1, max: 24 }],
     create: () => ({ title: 'Latest *advice*', intro: '', limit: 3 }),
+  },
+  projects: {
+    label: 'Our work',
+    description: 'Photos of completed jobs (from Website → Our work).',
+    icon: Camera,
+    group: 'Live data',
+    fields: [
+      title(),
+      intro,
+      { kind: 'number', key: 'limit', label: 'How many', min: 1, max: 48 },
+      { kind: 'bool', key: 'featuredOnly', label: 'Featured projects only' },
+      { kind: 'bool', key: 'showFilters', label: 'Show category filters' },
+      { kind: 'bool', key: 'showLink', label: 'Show a “See all our work” button' },
+    ],
+    create: () => ({
+      title: 'Recent *installations*',
+      intro: '',
+      limit: 6,
+      featuredOnly: true,
+      showFilters: false,
+      showLink: true,
+    }),
   },
 };
 

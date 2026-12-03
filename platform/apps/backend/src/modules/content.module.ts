@@ -12,11 +12,12 @@ import {
   ServiceCategoriesController,
   StatisticsController,
   TestimonialsController,
+  ProjectsController,
 } from '../presentation/controllers/admin/content-resources.controller';
 import { CoverageController } from '../presentation/controllers/admin/coverage.controller';
 import { ReviewModerationController } from '../presentation/controllers/admin/review-moderation.controller';
 
-/** Website content: testimonials, reviews, FAQs, statistics, categories, areas, coverage and redirects. */
+/** Website content: testimonials, projects (Our work), reviews, FAQs, statistics, categories, areas, coverage and redirects. */
 @Module({
   controllers: [
     TestimonialsController,
@@ -29,6 +30,7 @@ import { ReviewModerationController } from '../presentation/controllers/admin/re
     ReviewModerationController,
     RedirectsController,
     CoverageController,
+    ProjectsController,
   ],
   providers: [ContentUseCases, ReviewUseCases, CoverageUseCases, PublicContentQueries],
   exports: [ReviewUseCases, PublicContentQueries],

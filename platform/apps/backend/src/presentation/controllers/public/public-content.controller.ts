@@ -6,6 +6,7 @@ import {
   PublicArea,
   PublicAreaDetail,
   PublicFaqsResponse,
+  PublicProject,
   PublicReviewPage,
   PublicReviewSummary,
   PublicServiceDetail,
@@ -55,6 +56,22 @@ export class PublicContentController {
   @ApiOkResponse({ type: [PublicTestimonial] })
   testimonials(@Query('featured') featured?: string) {
     return this.content.testimonials(featured === 'true');
+  }
+
+  @Get('projects')
+  @PublicCache()
+  @ApiOperation({ summary: 'Our work: published projects with their photo galleries, in display order' })
+  @ApiQuery({ name: 'featured', required: false, type: Boolean })
+  @ApiOkResponse({ type: [PublicProject] })
+  projects(@Query('featured') featured?: string) {
+    return this.content.projects(featured === 'true');
+  }
+
+  @Get('projects/:slug')
+  @PublicCache()
+  @ApiOkResponse({ type: PublicProject })
+  project(@Param('slug') slug: string) {
+    return this.content.project(slug);
   }
 
   @Get('reviews')

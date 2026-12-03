@@ -16,7 +16,8 @@ export interface ResourceDef {
     | 'service_categories'
     | 'service_areas'
     | 'redirects'
-    | 'reviews';
+    | 'reviews'
+    | 'projects';
   label: string;
   writeRole: AdminRole;
   softDelete: boolean;
@@ -133,6 +134,18 @@ export const RESOURCES = {
     defaultSort: 'from_path',
     filters: {},
     jsonColumns: [],
+  },
+  projects: {
+    path: 'projects',
+    table: 'projects',
+    label: 'Project',
+    writeRole: 'editor',
+    softDelete: true,
+    searchable: ['title', 'location', 'category', 'system_details'],
+    sortable: ['sort_order', 'completed_on', 'created_at', 'title'],
+    defaultSort: 'sort_order',
+    filters: { isPublished: 'is_published', isFeatured: 'is_featured', category: 'category', serviceId: 'service_id' },
+    jsonColumns: ['images'],
   },
 } as const satisfies Record<string, ResourceDef>;
 

@@ -2,6 +2,7 @@
 import {
   BarChart3,
   Calculator,
+  Camera,
   CalendarCheck,
   FileStack,
   FileText,
@@ -57,6 +58,13 @@ const ALL_NAV: { section: string; items: NavItem[] }[] = [
     items: [
       { to: '/pages', label: 'Pages', icon: FileStack, keywords: 'home landing blocks content cms', cms: true },
       { to: '/posts', label: 'Blog', icon: Newspaper, keywords: 'posts articles news', cms: true },
+      {
+        to: '/our-work',
+        label: 'Our work',
+        icon: Camera,
+        keywords: 'portfolio projects gallery photos installations jobs showcase',
+        role: 'editor',
+      },
       { to: '/media', label: 'Media library', icon: Image, keywords: 'images uploads photos', cms: true },
       {
         to: '/menus',

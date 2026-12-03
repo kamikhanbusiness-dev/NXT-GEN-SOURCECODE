@@ -56,7 +56,7 @@
       "social": {
         "google": "https://g.page/",
         "facebook": "https://facebook.com/",
-        "instagram": "https://instagram.com/"
+        "instagram": "https://www.instagram.com/nxtgenairconltd/"
       },
       "contact": {
         "geo": {
@@ -109,6 +109,10 @@
           "auto": "areas",
           "href": "/areas",
           "label": "Service Areas"
+        },
+        {
+          "href": "/our-work",
+          "label": "Our Work"
         },
         {
           "href": "/blog",
@@ -442,6 +446,17 @@
           ],
           "title": "From Quote To Cool In *Four Simple Steps*",
           "hidden": false
+        },
+        {
+          "id": "projects-home",
+          "type": "projects",
+          "hidden": false,
+          "title": "Recent *Installations*",
+          "intro": "A few of the systems we have fitted for customers across Nottinghamshire.",
+          "limit": 6,
+          "featuredOnly": true,
+          "showFilters": false,
+          "showLink": true
         },
         {
           "id": "reviews-11",
@@ -914,6 +929,64 @@
         "description": "Work out an instant price for air conditioning in your home or business, then book a free survey."
       },
       "blocks": [],
+      "publishedAt": "2026-11-29T08:24:03.594Z",
+      "updatedAt": "2026-11-29T08:24:03.594Z"
+    },
+    "our-work": {
+      "slug": "our-work",
+      "path": "/our-work",
+      "title": "Our Work",
+      "seo": {
+        "title": "Our Work: Air Conditioning Installations in Nottingham",
+        "noindex": false,
+        "description": "Photos of air conditioning we have installed and serviced in homes and businesses across Nottingham and Nottinghamshire."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-work",
+          "type": "page_hero",
+          "hidden": false,
+          "title": "Our *Work*",
+          "body": "<p>A look at recent air conditioning installations by our F-Gas certified engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.</p>",
+          "tone": "light",
+          "media": {
+            "kind": "scene",
+            "name": "angled"
+          },
+          "showActions": true,
+          "showServiceChips": false
+        },
+        {
+          "id": "projects-work",
+          "type": "projects",
+          "hidden": false,
+          "title": "Recent *Projects*",
+          "intro": "",
+          "limit": 48,
+          "featuredOnly": false,
+          "showFilters": true,
+          "showLink": false
+        },
+        {
+          "id": "cta-work",
+          "type": "cta",
+          "hidden": false,
+          "title": "Want Results Like These?",
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get a quote",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ]
+        }
+      ],
       "publishedAt": "2026-11-29T08:24:03.594Z",
       "updatedAt": "2026-11-29T08:24:03.594Z"
     }
@@ -2393,6 +2466,12 @@
       "path": "/areas/derby",
       "lastModified": "2026-11-29T09:30:31.940Z",
       "priority": 0.7
+    },
+    {
+      "path": "/our-work",
+      "lastModified": "2026-11-29T08:24:03.594Z",
+      "priority": 0.8
     }
-  ]
+  ],
+  "projects": []
 }

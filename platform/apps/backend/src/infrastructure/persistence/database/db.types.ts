@@ -609,6 +609,29 @@ export interface Statistics {
   version: Generated<number>;
 }
 
+export interface Projects {
+  category: Generated<string>;
+  completed_on: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  description: Generated<string>;
+  id: Generated<string>;
+  images: Generated<Json>;
+  is_featured: Generated<boolean>;
+  is_published: Generated<boolean>;
+  location: Generated<string>;
+  service_id: string | null;
+  slug: string;
+  sort_order: Generated<number>;
+  summary: Generated<string>;
+  system_details: Generated<string>;
+  title: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  version: Generated<number>;
+}
+
 export interface Testimonials {
   author_name: string;
   author_title: Generated<string>;
@@ -664,5 +687,6 @@ export interface DB {
   services: Services;
   site_settings: SiteSettings;
   statistics: Statistics;
+  projects: Projects;
   testimonials: Testimonials;
 }

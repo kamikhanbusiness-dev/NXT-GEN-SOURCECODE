@@ -33,6 +33,8 @@ import {
   VersionDto,
   CreateRedirectDto,
   UpdateRedirectDto,
+  CreateProjectDto,
+  UpdateProjectDto,
 } from '../../../application/content/content.dto';
 import { ReorderDto } from '../../../application/services/services.dto';
 import { AdminApi, Roles } from '../../http/decorators/route.decorators';
@@ -159,4 +161,11 @@ export const RedirectsController = contentController(
   'admin: seo',
   CreateRedirectDto,
   UpdateRedirectDto,
+);
+
+export const ProjectsController = contentController(
+  RESOURCES.projects,
+  'admin: our work',
+  CreateProjectDto,
+  UpdateProjectDto,
 );

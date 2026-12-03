@@ -44,6 +44,8 @@ export class ContentListQueryDto extends PageQueryDto {
   @IsOptional() @IsString() @MaxLength(20) status?: string;
   @IsOptional() @Transform(toBool) @IsBoolean() isPublished?: boolean;
   @IsOptional() @Transform(toBool) @IsBoolean() isSpam?: boolean;
+  @IsOptional() @Transform(toBool) @IsBoolean() isFeatured?: boolean;
+  @IsOptional() @IsString() @MaxLength(40) category?: string;
 }
 
 export class VersionDto {
@@ -177,6 +179,53 @@ export class CreateRedirectDto {
   @IsOptional() @IsString() @MaxLength(300) note?: string;
 }
 export class UpdateRedirectDto extends PartialType(CreateRedirectDto) {
+  @IsInt() @Min(1) version!: number;
+}
+
+// ---------------------------------------------------------------- projects (Our work)
+/** Photos must live in our public-media bucket (uploaded through the media endpoints). */
+const STORAGE_IMAGE = /^https?:\/\/[^/]+\/storage\/v1\/object\/public\/public-media\/[^?#\s]+$/;
+
+export class ProjectImageDto {
+  @IsUrl({ require_tld: false, protocols: ['http', 'https'] })
+  @Matches(STORAGE_IMAGE, { message: 'Upload the photo through the admin portal' })
+  @MaxLength(1000)
+  url!: string;
+  /** Describes the photo for screen readers and Google Images */
+  @IsString() @MaxLength(200) alt!: string;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsInt() @Min(1) @Max(20000) width?: number | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsInt() @Min(1) @Max(20000) height?: number | null;
+  /** Point to keep in view when the photo is cropped to a card (0–100, % from the left / top). */
+  @IsOptional() @IsNumber() @Min(0) @Max(100) focalX?: number;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) focalY?: number;
+}
+
+export class CreateProjectDto {
+  @IsString() @Length(2, 120) title!: string;
+  @Matches(SLUG) @MaxLength(80) slug!: string;
+  /** One or two sentences for the gallery card */
+  @IsOptional() @IsString() @MaxLength(300) summary?: string;
+  /** The story of the job, plain text (blank lines separate paragraphs) */
+  @IsOptional() @IsString() @MaxLength(5000) description?: string;
+  /** Grouping for the website filter, e.g. Home, Office, Restaurant */
+  @IsOptional() @IsString() @MaxLength(40) category?: string;
+  @IsOptional() @IsString() @MaxLength(120) location?: string;
+  /** What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits */
+  @IsOptional() @IsString() @MaxLength(160) systemDetails?: string;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() serviceId?: string | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @Matches(/^\d{4}-\d{2}-\d{2}$/) completedOn?: string | null;
+  /** Ordered gallery; the first photo is the cover */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => ProjectImageDto)
+  images?: ProjectImageDto[];
+  @IsOptional() @IsBoolean() isFeatured?: boolean;
+  @IsOptional() @IsBoolean() isPublished?: boolean;
+  @IsOptional() @IsInt() sortOrder?: number;
+}
+export class UpdateProjectDto extends PartialType(CreateProjectDto) {
   @IsInt() @Min(1) version!: number;
 }
 
