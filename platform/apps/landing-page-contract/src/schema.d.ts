@@ -46,7 +46,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate / deactivate. 409 SERVICE_IN_USE when open quotations or bookings exist (resend with force=true, admin only) */
+        /** Activate / deactivate. 409 SERVICE_IN_USE when new quotations or scheduled visits exist (resend with force=true, admin only) */
         post: operations["AdminServices_changeStatus"];
         delete?: never;
         options?: never;
@@ -324,8 +324,24 @@ export interface paths {
         };
         get: operations["AdminLeads_list"];
         put?: never;
-        /** Manual lead (phone/walk-in). Runs duplicate detection; may attach to an existing open lead */
+        /** Manual lead (phone call, walk-in). A repeat of an open lead joins it instead */
         post: operations["AdminLeads_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/leads/status-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminLeads_statusCounts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -342,13 +358,15 @@ export interface paths {
         get: operations["AdminLeads_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Soft delete a spam / test enquiry (New, no visit) */
+        delete: operations["AdminLeads_remove"];
         options?: never;
         head?: never;
+        /** Correct contact details */
         patch: operations["AdminLeads_update"];
         trace?: never;
     };
-    "/admin/v1/leads/{id}/notes": {
+    "/admin/v1/leads/{id}/activity": {
         parameters: {
             query?: never;
             header?: never;
@@ -357,7 +375,159 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AdminLeads_addNote"];
+        /** Add a note or log a call / email (a call or email stamps "last contacted") */
+        post: operations["AdminLeads_addActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/leads/{id}/mark-contacted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New → Contacted (optional call summary) */
+        post: operations["AdminLeads_markContacted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/leads/{id}/mark-not-interested": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New / Contacted → Not interested (optional reason) */
+        post: operations["AdminLeads_markNotInterested"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/leads/{id}/schedule-visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New / Contacted → Visit scheduled. Creates the visit and emails the assignee */
+        post: operations["AdminLeads_scheduleVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owners: every visit (filter by assignee). Workers: their own */
+        get: operations["AdminVisits_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/visits/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVisits_counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/visits/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active Workers and Owners a visit can be assigned to */
+        get: operations["AdminVisits_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVisits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Reschedule, reassign or correct details (while Scheduled). Emails the assignee */
+        patch: operations["AdminVisits_update"];
+        trace?: never;
+    };
+    "/admin/v1/visits/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scheduled → Done with remarks (the assignee or an Owner) */
+        post: operations["AdminVisits_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/visits/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVisits_addActivity"];
         delete?: never;
         options?: never;
         head?: never;
@@ -373,22 +543,6 @@ export interface paths {
         };
         /** Offset pagination by default; pass `cursor` (empty for the first page) for keyset pagination */
         get: operations["AdminQuotations_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/quotations/export.csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminQuotations_exportCsv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -413,23 +567,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/v1/quotations/bulk/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Per-item results; failures do not affect the others */
-        post: operations["AdminQuotations_bulkStatus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/v1/quotations/{id}": {
         parameters: {
             query?: never;
@@ -440,6 +577,7 @@ export interface paths {
         get: operations["AdminQuotations_get"];
         put?: never;
         post?: never;
+        /** Soft delete a spam / test submission (New, no visit) */
         delete: operations["AdminQuotations_remove"];
         options?: never;
         head?: never;
@@ -463,23 +601,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/v1/quotations/{id}/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminQuotations_pdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/quotations/{id}/status": {
+    "/admin/v1/quotations/{id}/activity": {
         parameters: {
             query?: never;
             header?: never;
@@ -488,14 +610,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AdminQuotations_changeStatus"];
+        /** Add a note, or log a call / email, while reviewing */
+        post: operations["AdminQuotations_addActivity"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/v1/quotations/{id}/assignee": {
+    "/admin/v1/quotations/{id}/schedule-visit": {
         parameters: {
             query?: never;
             header?: never;
@@ -504,14 +627,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        /** New → Scheduled. Creates the visit, copies the customer details onto it, emails the assignee */
+        post: operations["AdminQuotations_scheduleVisit"];
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["AdminQuotations_assign"];
+        patch?: never;
         trace?: never;
     };
-    "/admin/v1/quotations/{id}/notes": {
+    "/admin/v1/quotations/{id}/reject": {
         parameters: {
             query?: never;
             header?: never;
@@ -520,14 +644,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AdminQuotations_addNote"];
+        /** New → Rejected (remarks required) */
+        post: operations["AdminQuotations_reject"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/v1/quotations/{id}/items": {
+    "/admin/v1/quotations/{id}/expire": {
         parameters: {
             query?: never;
             header?: never;
@@ -536,173 +661,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace priced lines using prices in effect now (new snapshot) */
-        post: operations["AdminQuotations_setItems"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/quotations/{id}/reprice": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-price existing lines at current prices (explicit; never automatic) */
-        post: operations["AdminQuotations_reprice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminBookings_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/appointments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminBookings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/appointments/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel; inside the cutoff window the reason is recorded as an override */
-        post: operations["AdminBookings_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/appointments/{id}/reschedule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminBookings_reschedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/appointments/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminBookings_setStatus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/slots": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminBookings_slots"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/slots/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate slots in local wall-clock time (DST-safe); overlapping slots are skipped */
-        post: operations["AdminBookings_generate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/leads/{id}/quotations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start a quotation for a lead (customer details come from the lead; price it with POST /quotations/:id/items) */
-        post: operations["AdminPipeline_createQuotation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/quotations/{id}/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Book the job for an accepted quotation: claims the slot, links quotation and lead, emails the customer */
-        post: operations["AdminPipeline_scheduleJob"];
+        /** New → Expired */
+        post: operations["AdminQuotations_expire"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1964,70 +1924,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/v1/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PublicEngagement_availability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/v1/bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PublicEngagement_book"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/v1/bookings/{reference}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PublicEngagement_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/v1/bookings/{reference}/reschedule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PublicEngagement_reschedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/public/v1/leads": {
         parameters: {
             query?: never;
@@ -2037,48 +1933,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Contact form or callback request */
+        /** Contact form or call-back request → a lead in Sales */
         post: operations["PublicEngagement_lead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/v1/quote-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead
-         * @description Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.
-         */
-        post: operations["PublicQuoteRequests_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/public/v1/quote-requests/email-estimate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template
-         * @description Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.
-         */
-        post: operations["PublicQuoteRequests_sendEstimate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2126,7 +1982,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current admin (role drives UI visibility) */
+        /** Current user (role drives UI visibility; workers only see their visits) */
         get: operations["AdminSystem_me"];
         put?: never;
         post?: never;
@@ -2352,7 +2208,7 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "active" | "inactive";
             version: number;
-            /** @description Deactivate even with open quotations/bookings (role ≥ admin) */
+            /** @description Deactivate even with new quotations or scheduled visits (role ≥ admin) */
             force?: boolean;
         };
         DeleteServiceDto: {
@@ -2562,7 +2418,7 @@ export interface components {
             type: "text" | "textarea" | "email" | "phone" | "number" | "select" | "multi_select" | "radio" | "checkbox" | "date" | "file" | "postcode";
             options: components["schemas"]["FieldOptionDto"][];
             /** @enum {string|null} */
-            mapsTo: "customer_name" | "email" | "phone" | "postcode" | "service_id" | "area_id" | "message" | null;
+            mapsTo: "customer_name" | "email" | "phone" | "postcode" | "address_line" | "service_id" | "message" | null;
             /** @enum {string} */
             width: "full" | "half";
             id: string;
@@ -2628,7 +2484,7 @@ export interface components {
             /** @enum {string} */
             type: "text" | "textarea" | "email" | "phone" | "number" | "select" | "multi_select" | "radio" | "checkbox" | "date" | "file" | "postcode";
             /** @enum {string|null} */
-            mapsTo?: "customer_name" | "email" | "phone" | "postcode" | "service_id" | "area_id" | "message" | null;
+            mapsTo?: "customer_name" | "email" | "phone" | "postcode" | "address_line" | "service_id" | "message" | null;
             /** @description snake_case machine name; stored answers are keyed by it */
             key: string;
             label: string;
@@ -2646,7 +2502,7 @@ export interface components {
             /** @enum {string} */
             type?: "text" | "textarea" | "email" | "phone" | "number" | "select" | "multi_select" | "radio" | "checkbox" | "date" | "file" | "postcode";
             /** @enum {string|null} */
-            mapsTo?: "customer_name" | "email" | "phone" | "postcode" | "service_id" | "area_id" | "message" | null;
+            mapsTo?: "customer_name" | "email" | "phone" | "postcode" | "address_line" | "service_id" | "message" | null;
             /** @description snake_case machine name; stored answers are keyed by it */
             key?: string;
             label?: string;
@@ -2696,77 +2552,140 @@ export interface components {
             valid: boolean;
             unknownKeys: string[];
         };
-        ActivityNoteResponse: {
-            id: string;
-            kind: string;
-            body: string;
-            meta: {
+        LeadResponse: {
+            /** @enum {string} */
+            source: "contact_form" | "callback" | "manual";
+            /** @enum {string} */
+            status: "new" | "contacted" | "visit_scheduled" | "not_interested";
+            attribution: {
                 [key: string]: unknown;
             };
-            authorId: string | null;
-            authorName: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        LeadQuotationSummary: {
-            /** @enum {string} */
-            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
-            /** @enum {string} */
-            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
-            /** @enum {string|null} */
-            jobStage: "to_schedule" | "scheduled" | "completed" | null;
             id: string;
             reference: string;
-            totalMinor: number;
-            currency: string;
-            /** Format: date-time */
-            submittedAt: string;
-            validUntil: string | null;
-        };
-        LeadAppointmentSummary: {
-            /** @enum {string} */
-            status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
-            id: string;
-            reference: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            quotationId: string | null;
-        };
-        LeadDetailResponse: {
-            /** @enum {string} */
-            source: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
-            /** @enum {string} */
-            status: "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "duplicate";
-            activity: components["schemas"]["ActivityNoteResponse"][];
-            quotations: components["schemas"]["LeadQuotationSummary"][];
-            appointments: components["schemas"]["LeadAppointmentSummary"][];
-            /** @description true once the lead has a quotation or booking: its status then follows them and can't be set by hand */
-            statusAutomatic: boolean;
-            id: string;
             fullName: string;
             email: string | null;
             phone: string | null;
             phoneE164: string | null;
             postcode: string | null;
             message: string;
-            attribution: {
-                [key: string]: unknown;
-            };
-            lostReason: string | null;
-            score: number;
-            assignedTo: string | null;
-            duplicateOfId: string | null;
             serviceId: string | null;
-            areaId: string | null;
+            /** @description What the visitor chose on the website, e.g. "Servicing / maintenance" */
+            serviceLabel: string;
+            notInterestedReason: string | null;
+            consentMarketing: boolean;
+            /** @description How many times this person has enquired (repeats join the open lead) */
             submissionCount: number;
             /** Format: date-time */
             lastSubmittedAt: string;
             /** Format: date-time */
             lastContactedAt: string | null;
-            convertedQuotationId: string | null;
-            convertedAppointmentId: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+        };
+        LeadPageResponse: {
+            items: components["schemas"]["LeadResponse"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
+        };
+        LeadStatusCountsResponse: {
+            new: number;
+            contacted: number;
+            visit_scheduled: number;
+            not_interested: number;
+        };
+        ActivityResponse: {
+            /** @enum {string} */
+            kind: "note" | "call" | "email" | "status_change" | "assignment" | "system";
+            meta: {
+                [key: string]: unknown;
+            };
+            id: string;
+            body: string;
+            authorId: string | null;
+            /** @description null = written by the system (or by someone a worker can't see) */
+            authorName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VisitResponse: {
+            /** @enum {string} */
+            sourceType: "quotation" | "lead";
+            /** @enum {string} */
+            status: "scheduled" | "done";
+            id: string;
+            reference: string;
+            /** @description The quotation or lead it was scheduled from */
+            sourceId: string;
+            quotationId: string | null;
+            leadId: string | null;
+            /** @description YYYY-MM-DD */
+            dueDate: string;
+            /** @description HH:MM */
+            dueTime: string | null;
+            assignedTo: string;
+            assigneeName: string | null;
+            /** @description Scheduled and due before today (London) */
+            overdue: boolean;
+            brief: string;
+            customerName: string;
+            phone: string | null;
+            email: string | null;
+            addressLine: string;
+            postcode: string | null;
+            serviceId: string | null;
+            serviceLabel: string;
+            completionRemarks: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            completedBy: string | null;
+            scheduledBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+        };
+        LeadDetailResponse: {
+            /** @enum {string} */
+            source: "contact_form" | "callback" | "manual";
+            /** @enum {string} */
+            status: "new" | "contacted" | "visit_scheduled" | "not_interested";
+            attribution: {
+                [key: string]: unknown;
+            };
+            activity: components["schemas"]["ActivityResponse"][];
+            visit: components["schemas"]["VisitResponse"] | null;
+            /** @description Statuses the lead can move to now */
+            nextStatuses: ("new" | "contacted" | "visit_scheduled" | "not_interested")[];
+            serviceName: string | null;
+            id: string;
+            reference: string;
+            fullName: string;
+            email: string | null;
+            phone: string | null;
+            phoneE164: string | null;
+            postcode: string | null;
+            message: string;
+            serviceId: string | null;
+            /** @description What the visitor chose on the website, e.g. "Servicing / maintenance" */
+            serviceLabel: string;
+            notInterestedReason: string | null;
+            consentMarketing: boolean;
+            /** @description How many times this person has enquired (repeats join the open lead) */
+            submissionCount: number;
+            /** Format: date-time */
+            lastSubmittedAt: string;
+            /** Format: date-time */
+            lastContactedAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2774,8 +2693,6 @@ export interface components {
             version: number;
         };
         CreateLeadDto: {
-            /** @enum {string} */
-            source?: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
             fullName: string;
             /** Format: email */
             email?: string;
@@ -2785,90 +2702,217 @@ export interface components {
             /** Format: uuid */
             serviceId?: string;
         };
-        UpdateLeadDto: {
+        LeadCreatedResponse: {
             /** @enum {string} */
-            status?: "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "duplicate";
-            version: number;
-            /** Format: uuid */
-            assignedTo?: string | null;
-            score?: number;
-            lostReason?: string;
-        };
-        LeadResponse: {
+            source: "contact_form" | "callback" | "manual";
             /** @enum {string} */
-            source: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
-            /** @enum {string} */
-            status: "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "duplicate";
+            status: "new" | "contacted" | "visit_scheduled" | "not_interested";
+            attribution: {
+                [key: string]: unknown;
+            };
+            activity: components["schemas"]["ActivityResponse"][];
+            visit: components["schemas"]["VisitResponse"] | null;
+            /** @description Statuses the lead can move to now */
+            nextStatuses: ("new" | "contacted" | "visit_scheduled" | "not_interested")[];
+            /**
+             * @description attached = the same person already had an open lead, which this joined
+             * @enum {string}
+             */
+            outcome: "created" | "attached";
+            serviceName: string | null;
             id: string;
+            reference: string;
             fullName: string;
             email: string | null;
             phone: string | null;
             phoneE164: string | null;
             postcode: string | null;
             message: string;
-            attribution: {
-                [key: string]: unknown;
-            };
-            lostReason: string | null;
-            score: number;
-            assignedTo: string | null;
-            duplicateOfId: string | null;
             serviceId: string | null;
-            areaId: string | null;
+            /** @description What the visitor chose on the website, e.g. "Servicing / maintenance" */
+            serviceLabel: string;
+            notInterestedReason: string | null;
+            consentMarketing: boolean;
+            /** @description How many times this person has enquired (repeats join the open lead) */
             submissionCount: number;
             /** Format: date-time */
             lastSubmittedAt: string;
             /** Format: date-time */
             lastContactedAt: string | null;
-            convertedQuotationId: string | null;
-            convertedAppointmentId: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
             version: number;
         };
-        AddNoteDto: {
-            body: string;
-            /** @enum {string} */
+        UpdateLeadDto: {
+            version: number;
+            fullName?: string;
+            /** Format: email */
+            email?: string | null;
+            phone?: string | null;
+            postcode?: string | null;
+            /** Format: uuid */
+            serviceId?: string | null;
+        };
+        AddActivityDto: {
+            /**
+             * @description note (default), call or email. Workers may only add notes to their visits.
+             * @enum {string}
+             */
             kind?: "note" | "call" | "email";
+            body: string;
+        };
+        MarkContactedDto: {
+            version: number;
+            /** @description Optional summary of the discovery call, added to the activity */
+            note?: string;
+        };
+        MarkNotInterestedDto: {
+            version: number;
+            reason?: string;
+        };
+        ScheduleVisitDto: {
+            /** @description Version of the quotation / lead being scheduled */
+            version: number;
+            /** @description YYYY-MM-DD (London), today or later */
+            dueDate: string;
+            /** @description HH:MM, optional arrival time */
+            dueTime?: string | null;
+            /**
+             * Format: uuid
+             * @description A Worker or an Owner
+             */
+            assigneeId: string;
+            /** @description Instructions for the assignee */
+            brief?: string;
+            /** @description Overrides the address taken from the quotation */
+            addressLine?: string;
+        };
+        LeadScheduledResponse: {
+            lead: components["schemas"]["LeadResponse"];
+            visit: components["schemas"]["VisitResponse"];
+        };
+        VisitPageResponse: {
+            items: components["schemas"]["VisitResponse"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
+        };
+        VisitCountsResponse: {
+            scheduled: number;
+            done: number;
+            overdue: number;
+            today: number;
+        };
+        AssigneeResponse: {
+            id: string;
+            fullName: string;
+            email: string;
+            /** @description worker, admin or super_admin */
+            roleKey: string;
+        };
+        VisitSourceSummary: {
+            /** @enum {string} */
+            type: "quotation" | "lead";
+            id: string;
+            reference: string;
+            status: string;
+        };
+        VisitDetailResponse: {
+            /** @enum {string} */
+            sourceType: "quotation" | "lead";
+            /** @enum {string} */
+            status: "scheduled" | "done";
+            activity: components["schemas"]["ActivityResponse"][];
+            /** @description Owners only (null for workers, who don't see quotations or leads) */
+            source: components["schemas"]["VisitSourceSummary"] | null;
+            /** @description What the signed-in user may do */
+            canEdit: boolean;
+            canComplete: boolean;
+            id: string;
+            reference: string;
+            /** @description The quotation or lead it was scheduled from */
+            sourceId: string;
+            quotationId: string | null;
+            leadId: string | null;
+            /** @description YYYY-MM-DD */
+            dueDate: string;
+            /** @description HH:MM */
+            dueTime: string | null;
+            assignedTo: string;
+            assigneeName: string | null;
+            /** @description Scheduled and due before today (London) */
+            overdue: boolean;
+            brief: string;
+            customerName: string;
+            phone: string | null;
+            email: string | null;
+            addressLine: string;
+            postcode: string | null;
+            serviceId: string | null;
+            serviceLabel: string;
+            completionRemarks: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            completedBy: string | null;
+            scheduledBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+        };
+        UpdateVisitDto: {
+            version: number;
+            dueDate?: string;
+            dueTime?: string | null;
+            /** Format: uuid */
+            assigneeId?: string;
+            brief?: string;
+            customerName?: string;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            addressLine?: string;
+            postcode?: string | null;
+        };
+        CompleteVisitDto: {
+            version: number;
+            /** @description What happened on site */
+            remarks: string;
         };
         QuotationResponse: {
             /** @enum {string} */
-            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
-            /** @enum {string} */
-            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
+            status: "new" | "scheduled" | "rejected" | "expired";
             answers: {
                 [key: string]: unknown;
             };
             attachments: Record<string, never>[];
-            id: string;
-            reference: string;
-            formId: string | null;
-            formVersionId: string | null;
-            leadId: string | null;
-            serviceId: string | null;
-            areaId: string | null;
-            customerName: string;
-            email: string | null;
-            phone: string | null;
-            postcode: string | null;
-            message: string;
-            currency: string;
-            subtotalMinor: number;
-            discountMinor: number;
-            totalMinor: number;
-            validUntil: string | null;
-            assignedTo: string | null;
             attribution: {
                 [key: string]: unknown;
             };
+            id: string;
+            reference: string;
+            formId: string;
+            formVersionId: string;
+            customerName: string;
+            email: string | null;
+            phone: string | null;
+            phoneE164: string | null;
+            addressLine: string;
+            postcode: string | null;
+            serviceId: string | null;
+            message: string;
             /** Format: date-time */
             submittedAt: string;
             /** Format: date-time */
-            quotedAt: string | null;
-            /** Format: date-time */
             decidedAt: string | null;
+            decidedBy: string | null;
+            rejectionRemarks: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2884,106 +2928,48 @@ export interface components {
             /** @description Present for cursor pagination */
             nextCursor?: string | null;
         };
-        BulkQuotationStatusDto: {
-            /** @enum {string} */
-            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
-            ids: string[];
-        };
-        BulkResultResponse: {
-            failed: {
-                id?: string;
-                error?: Record<string, never>;
-            }[];
-            succeeded: string[];
-        };
-        QuotationItemResponse: {
-            /** @description Frozen pricing at quote time */
-            snapshot: {
-                [key: string]: unknown;
-            };
-            id: string;
-            serviceId: string | null;
-            pricingId: string | null;
-            description: string;
-            quantity: number;
-            unit: string;
-            unitAmountMinor: number;
-            discountMinor: number;
-            lineTotalMinor: number;
-            sortOrder: number;
-        };
-        AppointmentResponse: {
-            /** @enum {string} */
-            status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
-            id: string;
-            reference: string;
-            /** @description The lead this job belongs to */
-            leadId: string | null;
-            /** @description The accepted quotation this job carries out, when booked from one */
-            quotationId: string | null;
-            serviceId: string;
-            slotId: string | null;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            customerTimezone: string;
-            customerName: string;
-            email: string | null;
-            phone: string | null;
-            postcode: string | null;
-            version: number;
+        QuotationStatusCountsResponse: {
+            new: number;
+            scheduled: number;
+            rejected: number;
+            expired: number;
         };
         QuotationDetailResponse: {
             /** @enum {string} */
-            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
-            /** @enum {string} */
-            channel: "website_quote" | "quote_form" | "phone" | "email" | "referral" | "walk_in" | "other";
+            status: "new" | "scheduled" | "rejected" | "expired";
             answers: {
                 [key: string]: unknown;
             };
             attachments: Record<string, never>[];
-            items: components["schemas"]["QuotationItemResponse"][];
-            activity: components["schemas"]["ActivityNoteResponse"][];
-            /** @description Jobs booked to carry this quotation out (BUSINESS-RULES #20), newest first */
-            appointments: components["schemas"]["AppointmentResponse"][];
-            /**
-             * @description Where the job stands once accepted; null before acceptance
-             * @enum {string|null}
-             */
-            jobStage: "to_schedule" | "scheduled" | "completed" | null;
-            /** @description Allowed next statuses */
-            nextStatuses: ("new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired")[];
-            /** @description The schema the customer filled in, for rendering answers with labels */
-            formVersion: components["schemas"]["FormVersionResponse"] | null;
-            lead: components["schemas"]["LeadResponse"] | null;
-            id: string;
-            reference: string;
-            formId: string | null;
-            formVersionId: string | null;
-            leadId: string | null;
-            serviceId: string | null;
-            areaId: string | null;
-            customerName: string;
-            email: string | null;
-            phone: string | null;
-            postcode: string | null;
-            message: string;
-            currency: string;
-            subtotalMinor: number;
-            discountMinor: number;
-            totalMinor: number;
-            validUntil: string | null;
-            assignedTo: string | null;
             attribution: {
                 [key: string]: unknown;
             };
+            activity: components["schemas"]["ActivityResponse"][];
+            /** @description The schema the customer filled in, for rendering answers with labels */
+            formVersion: components["schemas"]["FormVersionResponse"] | null;
+            /** @description The visit scheduled from this quotation */
+            visit: components["schemas"]["VisitResponse"] | null;
+            /** @description Review actions available now (all three while New, none after) */
+            actions: ("schedule" | "reject" | "expire")[];
+            serviceName: string | null;
+            id: string;
+            reference: string;
+            formId: string;
+            formVersionId: string;
+            customerName: string;
+            email: string | null;
+            phone: string | null;
+            phoneE164: string | null;
+            addressLine: string;
+            postcode: string | null;
+            serviceId: string | null;
+            message: string;
             /** Format: date-time */
             submittedAt: string;
             /** Format: date-time */
-            quotedAt: string | null;
-            /** Format: date-time */
             decidedAt: string | null;
+            decidedBy: string | null;
+            rejectionRemarks: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2994,97 +2980,14 @@ export interface components {
             url: string;
             expiresInSeconds: number;
         };
-        ChangeQuotationStatusDto: {
-            /** @enum {string} */
-            status: "new" | "in_review" | "quoted" | "accepted" | "rejected" | "expired";
+        QuotationScheduledResponse: {
+            quotation: components["schemas"]["QuotationResponse"];
+            visit: components["schemas"]["VisitResponse"];
+        };
+        RejectQuotationDto: {
             version: number;
-            /** @description YYYY-MM-DD, used when moving to `quoted` */
-            validUntil?: string;
-            note?: string;
-        };
-        AssignQuotationDto: {
-            version: number;
-            /** Format: uuid */
-            assignedTo: string | null;
-        };
-        QuotationLineInputDto: {
-            /** Format: uuid */
-            pricingId: string;
-            quantity?: number;
-            description?: string;
-        };
-        SetQuotationItemsDto: {
-            version: number;
-            items: components["schemas"]["QuotationLineInputDto"][];
-            discountCode?: string;
-        };
-        RepriceQuotationDto: {
-            version: number;
-        };
-        AdminCancelDto: {
-            version: number;
-            reason: string;
-        };
-        AdminRescheduleDto: {
-            version: number;
-            /** Format: uuid */
-            slotId: string;
-            /** @description Required when inside the cutoff window */
-            reason?: string;
-        };
-        AdminAppointmentStatusDto: {
-            /** @enum {string} */
-            status: "confirmed" | "completed" | "no_show";
-            version: number;
-        };
-        SlotResponse: {
-            id: string;
-            resourceKey: string;
-            serviceId: string | null;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            timezone: string;
-            capacity: number;
-            bookedCount: number;
-            isBlocked: boolean;
-        };
-        GenerateSlotsDto: {
-            fromDate: string;
-            toDate: string;
-            /** @description ISO weekdays 1=Mon … 7=Sun */
-            weekdays: number[];
-            /** @description Local wall-clock start times, HH:mm */
-            times: string[];
-            durationMinutes: number;
-            timezone?: string;
-            resourceKey?: string;
-            /** Format: uuid */
-            serviceId?: string | null;
-            capacity?: number;
-        };
-        CreateLeadQuotationDto: {
-            /**
-             * Format: uuid
-             * @description Defaults to the lead's service.
-             */
-            serviceId?: string;
-            /** @description What the customer asked for, in the team's words. */
-            message?: string;
-        };
-        ScheduleJobDto: {
-            /** @description The quotation's current version (optimistic locking). */
-            version: number;
-            /** Format: uuid */
-            slotId: string;
-            /**
-             * Format: uuid
-             * @description Service for the job; defaults to the quotation's service.
-             */
-            serviceId?: string;
-            /** @description Visible to the team on the job (access, parking, parts to bring…). */
-            notes?: string;
+            /** @description Why it was rejected (kept on the quotation and in its activity) */
+            remarks: string;
         };
         CreateTestimonialDto: {
             authorName: string;
@@ -3800,62 +3703,9 @@ export interface components {
             discountCode?: string;
         };
         SubmissionReceiptResponse: {
+            /** @description Quotation reference to quote on the phone, e.g. Q-2026-000123 */
             reference: string;
             message: string;
-            /** @description Indicative estimate (minor units) when the selected service has pricing */
-            estimateMinor: number | null;
-            currency: string;
-        };
-        PublicSlotResponse: {
-            id: string;
-            startsAt: string;
-            endsAt: string;
-            /** @description Formatted in the requested timezone, e.g. "Tue 2 Dec, 09:00" */
-            localStart: string;
-            timezone: string;
-            remaining: number;
-        };
-        BookAppointmentDto: {
-            /** Format: uuid */
-            slotId: string;
-            /** @description Service id or slug */
-            service: string;
-            customerName: string;
-            /** Format: email */
-            email?: string;
-            phone?: string;
-            postcode?: string;
-            addressLine?: string;
-            notes?: string;
-            /** @description Customer's IANA timezone, e.g. Europe/London */
-            timezone?: string;
-            website?: string;
-            startedAt?: number;
-            captchaToken?: string;
-            attribution?: {
-                [key: string]: string;
-            };
-        };
-        BookingReceiptResponse: {
-            reference: string;
-            startsAt: string;
-            endsAt: string;
-            localStart: string;
-            timezone: string;
-            /** @description Secret for self-service cancel/reschedule. Shown once, emailed to the customer */
-            manageToken: string;
-        };
-        ManageBookingDto: {
-            /** @description Token from the confirmation email */
-            token: string;
-            reason?: string;
-        };
-        PublicRescheduleDto: {
-            /** @description Token from the confirmation email */
-            token: string;
-            reason?: string;
-            /** Format: uuid */
-            slotId: string;
         };
         PublicReviewDto: {
             authorName: string;
@@ -3886,11 +3736,9 @@ export interface components {
             phone?: string;
             postcode?: string;
             message?: string;
-            /**
-             * @description quote_form = the website's instant quote wizard
-             * @enum {string}
-             */
-            kind: "contact_form" | "callback" | "quote_form";
+            /** @enum {string} */
+            kind: "contact_form" | "callback";
+            /** @description What the enquiry is about, e.g. "Servicing / maintenance" (shown on the lead; linked to a service when it names one) */
             service?: string;
             consentMarketing?: boolean;
             attribution?: {
@@ -3900,28 +3748,10 @@ export interface components {
             startedAt?: number;
             captchaToken?: string;
         };
-        QuoteEstimateRange: {
-            min: number;
-            max: number;
-            annualMin: number | null;
-            annualMax: number | null;
-        };
-        QuoteRequestReceipt: {
-            /** @description Server-calculated estimate in £ (null when the request was dropped as spam) */
-            estimate: components["schemas"]["QuoteEstimateRange"] | null;
-            /** @description Quotation reference, e.g. Q-2026-000123 */
-            reference: string;
-            title: string;
-            message: string;
-        };
-        EstimateEmailReceipt: {
-            /** @description Always true once accepted; the email itself is sent by the outbox (retried on failure). */
-            sent: boolean;
-        };
         UpdateAdminUserDto: {
             version: number;
             /** @enum {string} */
-            role?: "viewer" | "editor" | "admin" | "super_admin";
+            role?: "worker" | "viewer" | "editor" | "admin" | "super_admin";
             isActive?: boolean;
             fullName?: string;
         };
@@ -3930,11 +3760,11 @@ export interface components {
             email: string;
             fullName: string;
             /** @enum {string} */
-            role: "viewer" | "editor" | "admin" | "super_admin";
+            role: "worker" | "viewer" | "editor" | "admin" | "super_admin";
         };
         AdminNotificationDto: {
             /** @enum {string} */
-            kind: "callback" | "quote_request" | "enquiry" | "lead" | "quotation" | "booking" | "booking_moved" | "booking_cancelled" | "review";
+            kind: "callback" | "enquiry" | "lead" | "quotation" | "visit_completed" | "review";
         };
         AdminNotificationsResponse: {
             items: components["schemas"]["AdminNotificationDto"][];
@@ -4951,12 +4781,9 @@ export interface operations {
         parameters: {
             query?: {
                 dir?: "asc" | "desc";
-                /** @description comma-separated: new,contacted,qualified,proposal,won,lost,duplicate */
+                /** @description comma-separated: new,contacted,visit_scheduled,not_interested */
                 status?: string;
-                source?: "quote_form" | "contact_form" | "callback" | "booking" | "review" | "phone" | "email" | "referral" | "manual" | "other";
-                /** @description admin user id or "unassigned" */
-                assignedTo?: string;
-                minScore?: number;
+                source?: "contact_form" | "callback" | "manual";
             };
             header?: never;
             path?: never;
@@ -4968,10 +4795,19 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LeadPageResponse"];
+                };
             };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4992,14 +4828,56 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadCreatedResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeads_statusCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadStatusCountsResponse"];
+                };
+            };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5028,6 +4906,50 @@ export interface operations {
             };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeads_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5065,9 +4987,16 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    AdminLeads_addNote: {
+    AdminLeads_addActivity: {
         parameters: {
             query?: never;
             header?: never;
@@ -5078,7 +5007,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddNoteDto"];
+                "application/json": components["schemas"]["AddActivityDto"];
             };
         };
         responses: {
@@ -5087,11 +5016,396 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActivityNoteResponse"];
+                    "application/json": components["schemas"]["ActivityResponse"];
                 };
             };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeads_markContacted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkContactedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeads_markNotInterested: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkNotInterestedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeads_scheduleVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleVisitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadScheduledResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_list: {
+        parameters: {
+            query?: {
+                dir?: "asc" | "desc";
+                /** @description comma-separated: scheduled,done */
+                status?: string;
+                /** @description Shortcut views (London dates): overdue, today, upcoming (after today) */
+                view?: "overdue" | "today" | "upcoming";
+                /** @description Owners only: a team member's id. Ignored for workers (they always see their own). */
+                assignedTo?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitPageResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_counts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitCountsResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssigneeResponse"][];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDetailResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVisitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteVisitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVisits_addActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddActivityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5103,15 +5417,9 @@ export interface operations {
         parameters: {
             query?: {
                 dir?: "asc" | "desc";
-                /** @description comma-separated: new,in_review,quoted,accepted,rejected,expired */
+                /** @description comma-separated: new,scheduled,rejected,expired */
                 status?: string;
-                /** @description comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other */
-                channel?: string;
                 serviceId?: string;
-                /** @description admin user id or "unassigned" */
-                assignedTo?: string;
-                from?: string;
-                to?: string;
                 /** @description Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
                 cursor?: string;
             };
@@ -5136,40 +5444,8 @@ export interface operations {
                 };
                 content?: never;
             };
-        };
-    };
-    AdminQuotations_exportCsv: {
-        parameters: {
-            query?: {
-                dir?: "asc" | "desc";
-                /** @description comma-separated: new,in_review,quoted,accepted,rejected,expired */
-                status?: string;
-                /** @description comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other */
-                channel?: string;
-                serviceId?: string;
-                /** @description admin user id or "unassigned" */
-                assignedTo?: string;
-                from?: string;
-                to?: string;
-                /** @description Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": string;
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5191,7 +5467,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["QuotationStatusCountsResponse"];
                 };
             };
             /** @description Missing or expired Supabase session */
@@ -5201,31 +5477,8 @@ export interface operations {
                 };
                 content?: never;
             };
-        };
-    };
-    AdminQuotations_bulkStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkQuotationStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkResultResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5254,6 +5507,13 @@ export interface operations {
             };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5325,27 +5585,8 @@ export interface operations {
                 };
                 content?: never;
             };
-        };
-    };
-    AdminQuotations_pdf: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
+            /** @description Requires role ≥ admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5353,7 +5594,7 @@ export interface operations {
             };
         };
     };
-    AdminQuotations_changeStatus: {
+    AdminQuotations_addActivity: {
         parameters: {
             query?: never;
             header?: never;
@@ -5364,7 +5605,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangeQuotationStatusDto"];
+                "application/json": components["schemas"]["AddActivityDto"];
             };
         };
         responses: {
@@ -5373,7 +5614,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuotationResponse"];
+                    "application/json": components["schemas"]["ActivityResponse"];
                 };
             };
             /** @description Missing or expired Supabase session */
@@ -5383,9 +5624,16 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    AdminQuotations_assign: {
+    AdminQuotations_scheduleVisit: {
         parameters: {
             query?: never;
             header?: never;
@@ -5396,7 +5644,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AssignQuotationDto"];
+                "application/json": components["schemas"]["ScheduleVisitDto"];
             };
         };
         responses: {
@@ -5405,7 +5653,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuotationResponse"];
+                    "application/json": components["schemas"]["QuotationScheduledResponse"];
                 };
             };
             /** @description Missing or expired Supabase session */
@@ -5415,9 +5663,16 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    AdminQuotations_addNote: {
+    AdminQuotations_reject: {
         parameters: {
             query?: never;
             header?: never;
@@ -5428,71 +5683,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddNoteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityNoteResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminQuotations_setItems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetQuotationItemsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminQuotations_reprice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RepriceQuotationDto"];
+                "application/json": components["schemas"]["RejectQuotationDto"];
             };
         };
         responses: {
@@ -5520,65 +5711,7 @@ export interface operations {
             };
         };
     };
-    AdminBookings_list: {
-        parameters: {
-            query?: {
-                dir?: "asc" | "desc";
-                /** @description comma-separated statuses */
-                status?: string;
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_cancel: {
+    AdminQuotations_expire: {
         parameters: {
             query?: never;
             header?: never;
@@ -5589,67 +5722,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminCancelDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_reschedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminRescheduleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_setStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminAppointmentStatusDto"];
+                "application/json": components["schemas"]["VersionDto"];
             };
         };
         responses: {
@@ -5658,65 +5731,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppointmentResponse"];
+                    "application/json": components["schemas"]["QuotationResponse"];
                 };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_slots: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SlotResponse"][];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookings_generate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerateSlotsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Missing or expired Supabase session */
             401: {
@@ -5727,70 +5743,6 @@ export interface operations {
             };
             /** @description Requires role ≥ admin */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPipeline_createQuotation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateLeadQuotationDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationDetailResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPipeline_scheduleJob: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleJobDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentResponse"];
-                };
-            };
-            /** @description Missing or expired Supabase session */
-            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9364,101 +9316,6 @@ export interface operations {
             };
         };
     };
-    PublicEngagement_availability: {
-        parameters: {
-            query: {
-                /** @description Service id or slug */
-                service: string;
-                from: string;
-                to: string;
-                /** @description Visitor's IANA timezone for `localStart` labels */
-                tz?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicSlotResponse"][];
-                };
-            };
-        };
-    };
-    PublicEngagement_book: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookAppointmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingReceiptResponse"];
-                };
-            };
-        };
-    };
-    PublicEngagement_cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ManageBookingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PublicEngagement_reschedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PublicRescheduleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     PublicEngagement_lead: {
         parameters: {
             query?: never;
@@ -9479,70 +9336,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReceivedResponse"];
                 };
-            };
-        };
-    };
-    PublicQuoteRequests_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuoteRequestReceipt"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PublicQuoteRequests_sendEstimate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EstimateEmailReceipt"];
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -9599,6 +9392,13 @@ export interface operations {
             };
             /** @description Missing or expired Supabase session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ worker */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

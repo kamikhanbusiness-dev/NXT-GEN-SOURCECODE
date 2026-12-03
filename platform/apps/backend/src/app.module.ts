@@ -13,8 +13,6 @@ import { PublicCacheInterceptor } from './presentation/http/interceptors/public-
 import { ApiExceptionFilter } from './presentation/http/filters/api-exception.filter';
 import { RequestContextMiddleware } from './presentation/http/middleware/request-context.middleware';
 import { globalValidationPipe } from './presentation/http/pipes/validation.pipe';
-import { BookingsModule } from './modules/bookings.module';
-import { PipelineModule } from './modules/pipeline.module';
 import { CmsModule } from './modules/cms.module';
 import { ContentModule } from './modules/content.module';
 import { CoreModule } from './modules/core.module';
@@ -25,6 +23,7 @@ import { QuotationsModule } from './modules/quotations.module';
 import { ServicesModule } from './modules/services.module';
 import { SystemModule } from './modules/system.module';
 import { UploadsModule } from './modules/uploads.module';
+import { VisitsModule } from './modules/visits.module';
 
 /** Composition root: cross-cutting HTTP pipeline + feature modules. */
 @Module({
@@ -56,9 +55,8 @@ import { UploadsModule } from './modules/uploads.module';
     FormsModule,
     LeadsModule,
     UploadsModule,
+    VisitsModule,
     QuotationsModule,
-    BookingsModule,
-    PipelineModule,
     ContentModule,
     CmsModule,
     PublicSiteModule,

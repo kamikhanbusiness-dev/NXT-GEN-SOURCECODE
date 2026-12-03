@@ -5,6 +5,5 @@ export const PORTS = {
   hasher: Symbol('Hasher'),
   notifier: Symbol('Notifier'),
   uow: Symbol('UnitOfWork'),
-  documents: Symbol('DocumentRenderer'),
   storage: Symbol('FileStorage'),
 } as const;

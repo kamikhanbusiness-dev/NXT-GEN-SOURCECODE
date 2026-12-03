@@ -76,7 +76,7 @@ export class ServiceUseCases {
     const current = await this.get(id);
     assertServiceTransition(current.status, dto.status);
     if (current.status === 'active' && dto.status !== 'active') {
-      const usage = await this.services.usage(id, this.clock.now());
+      const usage = await this.services.usage(id);
       ServiceDeactivationPolicy.check(usage, { force: !!dto.force, actorCanForce: actorHas('admin') });
     }
     return unwrap(await this.services.update(id, dto.version, { status: dto.status }), 'Service', id);
@@ -85,7 +85,7 @@ export class ServiceUseCases {
   /** BUSINESS-RULES #2: soft delete, same in-use rule as deactivation. */
   async remove(id: string, dto: DeleteServiceDto): Promise<Service> {
     await this.get(id);
-    const usage = await this.services.usage(id, this.clock.now());
+    const usage = await this.services.usage(id);
     ServiceDeactivationPolicy.check(usage, { force: !!dto.force, actorCanForce: actorHas('admin') });
     return unwrap(
       await this.services.update(id, dto.version, { deletedAt: this.clock.now(), status: 'inactive' }),

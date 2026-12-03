@@ -73,9 +73,7 @@ export const envSchema = z
     BUSINESS_TIMEZONE: z.string().default('Europe/London'),
     BUSINESS_EMAIL: z.string().email().optional(),
     FORM_VERSION_GRACE_HOURS: z.coerce.number().int().min(0).default(24),
-    QUOTATION_VALIDITY_DAYS: z.coerce.number().int().min(1).default(30),
-    LEAD_DEDUPE_DAYS: z.coerce.number().int().min(1).default(90),
-    BOOKING_CANCEL_CUTOFF_HOURS: z.coerce.number().int().min(0).default(24),
+    LEAD_DEDUPE_DAYS: z.coerce.number().int().min(1).default(30),
 
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().default('NXTGEN <no-reply@example.com>'),
@@ -88,7 +86,6 @@ export const envSchema = z
       .transform(stripTrailingSlash),
 
     OUTBOX_ENABLED: bool,
-    JOBS_ENABLED: bool,
     SWAGGER_ENABLED: bool,
   })
   .superRefine((env, ctx) => {

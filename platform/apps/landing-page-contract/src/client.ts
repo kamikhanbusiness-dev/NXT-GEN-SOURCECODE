@@ -24,7 +24,6 @@ export type PublicTestimonial = S['PublicTestimonial'];
 export type PublicStatistic = S['PublicStatistic'];
 export type PublicFaqs = S['PublicFaqsResponse'];
 export type SubmissionReceipt = S['SubmissionReceiptResponse'];
-export type BookingReceipt = S['BookingReceiptResponse'];
 
 /** Thrown for non-2xx responses; carries the API error envelope. */
 export class NxtgenApiError extends Error {
@@ -94,13 +93,9 @@ export function createLandingClient(opts: LandingClientOptions) {
     faqs: (q?: string, category?: string) => unwrap(raw.GET('/public/v1/faqs', { params: { query: { q, category } } })),
     statistics: () => unwrap(raw.GET('/public/v1/statistics')),
     /** Online quote estimator: labels, £ price ranges and cooling-load rules (QuoteEstimator) */
-    /** Website instant quote → quotation (validated + priced on the server). Throws NxtgenApiError with field errors. */
-    submitQuoteRequest: (body: Record<string, unknown>) => unwrap(raw.POST('/public/v1/quote-requests', { body })),
-    /** "Email me my estimate": server re-prices the answers and emails the visitor a fixed template. */
-    emailEstimate: (body: Record<string, unknown>) =>
-      unwrap(raw.POST('/public/v1/quote-requests/email-estimate', { body })),
     quoteEstimator: async () =>
       (await unwrap(raw.GET('/public/v1/quote-estimator'))).data as unknown as QuoteEstimatorData,
+    /** The Owner's published quotation form (key "quote" on the website). Render it, then submitForm. */
     form: (key: string) => unwrap(raw.GET('/public/v1/forms/{key}', { params: { path: { key } } })),
 
     /** Validate client-side first with `validateSubmission(form.schema, answers)` for instant feedback. */
@@ -155,18 +150,8 @@ export function createLandingClient(opts: LandingClientOptions) {
         });
       return { path: ticket.path, name: input.fileName, size: input.file.size, mime };
     },
-    availability: (query: { service: string; from: string; to: string; tz?: string }) =>
-      unwrap(raw.GET('/public/v1/availability', { params: { query }, cache: 'no-store' })),
-    book: (body: S['BookAppointmentDto']) => unwrap(raw.POST('/public/v1/bookings', { body, cache: 'no-store' })),
-    cancelBooking: (reference: string, body: S['ManageBookingDto']) =>
-      unwrap(
-        raw.POST('/public/v1/bookings/{reference}/cancel', {
-          params: { path: { reference } },
-          body,
-          cache: 'no-store',
-        }),
-      ),
     submitReview: (body: S['PublicReviewDto']) => unwrap(raw.POST('/public/v1/reviews', { body, cache: 'no-store' })),
+    /** Contact form or call-back request → a lead in Sales. */
     submitLead: (body: S['PublicLeadDto']) => unwrap(raw.POST('/public/v1/leads', { body, cache: 'no-store' })),
   };
 }

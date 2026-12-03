@@ -1,639 +1,483 @@
-// Sales module, end to end against the built API + real Postgres (RLS and grants included).
-// Covers: website instant quote → quotation, routing/assignment, quotation lifecycle, leads, bookings,
-// notifications. Run: pnpm test:e2e  (needs DATABASE_URL = nxtgen_api role, MIGRATION_DATABASE_URL = owner)
+// Sales module end to end against the built API + real Postgres (RLS and grants included).
+// Covers docs/SALES-REVAMP-SPEC.md: quotations, leads, scheduled visits, the Owner / Worker split,
+// notifications and the removal of Booking.
+// Run: pnpm test:e2e  (needs DATABASE_URL = nxtgen_api role, MIGRATION_DATABASE_URL = owner)
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateEstimate, quoteEstimatorSchema } from '@nxtgen/shared-types';
 import { api, createAdmins, deactivateAdmins, sql, startApi, stopApi, token } from './harness.mjs';
 
 const RUN = Date.now().toString(36);
 const OWNER = '5a5a5a5a-0000-4000-8000-0000000000a1';
 const VIEWER = '5a5a5a5a-0000-4000-8000-0000000000a2';
-const ED1 = '5a5a5a5a-0000-4000-8000-0000000000a3';
-const ED2 = '5a5a5a5a-0000-4000-8000-0000000000a4';
-let owner, viewer, ed1;
-let originalEstimator; // restored after the run so the local site is left as it was
+const EDITOR = '5a5a5a5a-0000-4000-8000-0000000000a3';
+const WORKER1 = '5a5a5a5a-0000-4000-8000-0000000000b1';
+const WORKER2 = '5a5a5a5a-0000-4000-8000-0000000000b2';
+const SUPER = '5a5a5a5a-0000-4000-8000-0000000000c1';
+const ALL = [OWNER, VIEWER, EDITOR, WORKER1, WORKER2, SUPER];
+let owner, viewer, editor, worker1, worker2, superAdmin;
 
 const uniq = (p) => `${p}.${RUN}.${Math.random().toString(36).slice(2, 7)}`;
 const phoneSeq = (() => {
   let n = Math.floor(Math.random() * 400000) + 100000;
-  return () => `07123 ${String(n++).padStart(6, '0')}`;
+  return () => `07912 ${String(n++).padStart(6, '0')}`;
 })();
-
-function quoteBody(patch = {}) {
-  return {
-    propertyType: 'domestic',
-    building: 'semi',
-    size: 'medium',
-    unit: 'm',
-    rooms: [
-      {
-        name: 'Main bedroom',
-        type: 'bedroom',
-        length: 4,
-        width: 3.5,
-        ceilingHeight: 2.4,
-        insulation: 'average',
-        sun: 'medium',
-        occupants: 2,
-      },
-    ],
-    options: {
-      unitType: 'wallSplit',
-      installType: 'new',
-      pipework: 'upTo5',
-      outdoorMounting: 'wallLow',
-      floorLevel: 'ground',
-      electrics: 'existing',
-      addOns: [],
-    },
-    contact: {
-      firstName: 'E2E',
-      lastName: 'Sales',
-      email: `${uniq('e2e.sales')}@example.com`,
-      phone: phoneSeq(),
-      postcode: 'NG1 5FS',
-      callbackTime: 'morning',
-      notes: '',
-      consent: true,
-    },
-    ...patch,
-  };
-}
-
-async function estimator() {
-  const r = await api('GET', '/admin/v1/quote-estimator', { auth: owner });
-  assert.equal(r.status, 200);
-  return { ...r.body, data: quoteEstimatorSchema.parse(r.body.data) };
-}
-async function saveEstimator(mutate) {
-  const cur = await estimator();
-  const data = structuredClone(cur.data);
-  mutate(data);
-  const r = await api('PUT', '/admin/v1/quote-estimator', { auth: owner, body: { version: cur.version, data } });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body;
-}
-async function submitWebsiteQuote(patch) {
-  const r = await api('POST', '/public/v1/quote-requests', { body: quoteBody(patch) });
-  assert.equal(r.status, 201, JSON.stringify(r.body));
-  const q = (await api('GET', `/admin/v1/quotations?q=${r.body.reference}`, { auth: owner })).body.items[0];
-  return { receipt: r.body, q };
-}
-const detail = async (id) => (await api('GET', `/admin/v1/quotations/${id}`, { auth: owner })).body;
+const londonToday = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+const inDays = (n) => {
+  const d = new Date(`${londonToday()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
 
 before(async () => {
   await createAdmins([
-    { id: OWNER, email: 'sales-owner@e2e.test', name: 'E2E Sales Owner', role: 'super_admin' },
-    { id: VIEWER, email: 'sales-viewer@e2e.test', name: 'E2E Sales Viewer', role: 'viewer' },
-    { id: ED1, email: 'sales-ed1@e2e.test', name: 'E2E Editor One', role: 'editor' },
-    { id: ED2, email: 'sales-ed2@e2e.test', name: 'E2E Editor Two', role: 'editor' },
+    { id: OWNER, email: 'sales-owner@e2e.test', name: 'E2E Owner', role: 'admin' },
+    { id: VIEWER, email: 'sales-viewer@e2e.test', name: 'E2E Viewer', role: 'viewer' },
+    { id: EDITOR, email: 'sales-ed1@e2e.test', name: 'E2E Editor', role: 'editor' },
+    { id: WORKER1, email: 'sales-w1@e2e.test', name: 'E2E Worker One', role: 'worker' },
+    { id: WORKER2, email: 'sales-w2@e2e.test', name: 'E2E Worker Two', role: 'worker' },
+    { id: SUPER, email: 'sales-super@e2e.test', name: 'E2E Super', role: 'super_admin' },
   ]);
   await startApi();
-  owner = `Bearer ${await token(OWNER)}`;
-  viewer = `Bearer ${await token(VIEWER)}`;
-  ed1 = `Bearer ${await token(ED1)}`;
-  originalEstimator = (await api('GET', '/admin/v1/quote-estimator', { auth: owner })).body.data;
-  // Known starting point: routing off.
-  await saveEstimator((d) => (d.routing = { mode: 'unassigned', personId: null }));
+  [owner, viewer, editor, worker1, worker2, superAdmin] = await Promise.all(
+    ALL.map(async (id) => `Bearer ${await token(id)}`),
+  );
 });
-
 after(async () => {
   try {
-    const cur = await api('GET', '/admin/v1/quote-estimator', { auth: owner });
-    await api('PUT', '/admin/v1/quote-estimator', {
-      auth: owner,
-      body: { version: cur.body.version, data: quoteEstimatorSchema.parse(originalEstimator) },
-    });
+    // Close this run's visits (no signed-in user here, so name who completed them).
+    await sql(
+      `update scheduled_visits set status = 'done', completion_remarks = 'e2e cleanup', completed_by = assigned_to
+        where status = 'scheduled' and assigned_to = any($1::uuid[])`,
+      [ALL],
+    );
+    await deactivateAdmins(ALL);
   } finally {
-    // Test admins leave the rotation so real staff aren't skipped by leftovers.
-    await deactivateAdmins([OWNER, VIEWER, ED1, ED2]);
     stopApi();
   }
 });
 
-// ============================================================ website instant quote
-describe('website instant quote → quotation', () => {
-  it('creates a priced quotation (channel website_quote) with the server-side estimate, a linked lead and one notification', async () => {
-    const before = (await api('GET', '/admin/v1/notifications?limit=1', { auth: owner })).body.items[0]?.id ?? '0';
-    const who = `Notif${RUN}`;
-    const body = quoteBody({
-      options: { ...quoteBody().options, addOns: ['wifi'] },
-      contact: { ...quoteBody().contact, firstName: who },
-    });
-    const r = await api('POST', '/public/v1/quote-requests', { body });
-    assert.equal(r.status, 201, JSON.stringify(r.body));
-    assert.match(r.body.reference, /^Q-\d{4}-\d{6}$/);
+/** A customer fills in the website's quotation form. */
+async function submitQuote(patch = {}) {
+  const form = await api('GET', '/public/v1/forms/quote');
+  assert.equal(form.status, 200, 'the quote form is published');
+  const fields = new Set(form.body.schema.fields.map((f) => f.key));
+  const answers = {
+    full_name: 'E2E Customer',
+    email: `${uniq('e2e.q')}@example.com`,
+    phone: phoneSeq(),
+    postcode: 'ng9 2ab',
+    service: 'servicing',
+    property_type: 'house',
+    consent: true,
+    ...(fields.has('address') ? { address: '12 High Street, Beeston' } : {}),
+    ...patch,
+  };
+  const r = await api('POST', '/public/v1/forms/quote/submissions', {
+    body: { versionId: form.body.versionId, answers },
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const found = await api('GET', `/admin/v1/quotations?q=${r.body.reference}`, { auth: owner });
+  assert.equal(found.body.items.length, 1);
+  return { receipt: r.body, quotation: found.body.items[0] };
+}
 
-    const cfg = (await estimator()).data;
-    const expected = calculateEstimate(cfg, {
-      propertyType: body.propertyType,
-      unit: body.unit,
-      rooms: body.rooms,
-      ...body.options,
-    });
+/** A visitor sends the contact form (or a call-back request). */
+async function submitLead(patch = {}) {
+  const email = patch.email ?? `${uniq('e2e.l')}@example.com`;
+  const r = await api('POST', '/public/v1/leads', {
+    body: {
+      kind: 'contact_form',
+      fullName: 'E2E Lead',
+      email,
+      phone: phoneSeq(),
+      service: 'Servicing / maintenance',
+      message: 'Hello',
+      ...patch,
+    },
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const found = await api('GET', `/admin/v1/leads?q=${encodeURIComponent(email)}`, { auth: owner });
+  assert.equal(found.body.items.length, 1, `lead for ${email}`);
+  return found.body.items[0];
+}
+
+async function scheduleFromQuote(assigneeId = WORKER1, patch = {}) {
+  const { quotation } = await submitQuote();
+  const r = await api('POST', `/admin/v1/quotations/${quotation.id}/schedule-visit`, {
+    auth: owner,
+    body: {
+      version: quotation.version,
+      dueDate: inDays(2),
+      dueTime: '09:30',
+      assigneeId,
+      brief: 'Bring the ladder',
+      ...patch,
+    },
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  return r.body;
+}
+
+// ============================================================ quotations
+describe('quotations', () => {
+  it('a website submission lands as New with a reference and no price', async () => {
+    const { receipt, quotation } = await submitQuote();
+    assert.match(receipt.reference, /^Q-\d{4}-\d{6}$/);
+    assert.equal(receipt.estimateMinor, undefined);
+    assert.equal(quotation.status, 'new');
+    assert.equal(quotation.postcode, 'NG9 2AB');
+    assert.match(quotation.phoneE164, /^\+447912/);
+    const detail = await api('GET', `/admin/v1/quotations/${quotation.id}`, { auth: owner });
+    assert.deepEqual(detail.body.actions, ['schedule', 'reject', 'expire']);
+    assert.match(detail.body.serviceName, /^Servicing/, 'linked to the service the customer chose');
+    assert.ok(detail.body.formVersion.schema.fields.length > 0);
+    const events = await sql(`select topic from outbox_events where aggregate_id = $1`, [quotation.id]);
     assert.deepEqual(
-      [r.body.estimate.min, r.body.estimate.max],
-      [...expected.installRange],
-      'receipt shows the server price',
+      events.map((e) => e.topic),
+      ['quotation.submitted'],
     );
-
-    const list = await api('GET', `/admin/v1/quotations?q=${r.body.reference}&channel=website_quote`, { auth: owner });
-    assert.equal(list.body.items.length, 1, 'found by channel filter');
-    const d = await detail(list.body.items[0].id);
-    assert.equal(d.channel, 'website_quote');
-    assert.equal(d.status, 'new');
-    assert.equal(d.postcode, 'NG1 5FS');
-    assert.equal(d.totalMinor, expected.installRange[0] * 100);
-    assert.equal(
-      d.items.reduce((n, i) => n + i.lineTotalMinor, 0),
-      d.totalMinor,
-      'line items add up to the total',
+    const bell = await sql(
+      `select kind, link from admin_notifications n join outbox_events e on e.id = n.source_event_id where e.aggregate_id = $1`,
+      [quotation.id],
     );
-    assert.equal(d.answers.estimate.installMax, expected.installRange[1]);
-    assert.equal(d.answers.property.building, 'Semi-detached', 'stores the label the visitor saw');
-    assert.ok(d.items.some((i) => i.description === 'Wi-Fi smart control'));
-    assert.ok(d.leadId, 'linked to a lead');
-
-    const lead = (await api('GET', `/admin/v1/leads/${d.leadId}`, { auth: owner })).body;
-    assert.equal(lead.source, 'quote_form');
-
-    const notes = (await api('GET', '/admin/v1/notifications?limit=10', { auth: owner })).body.items.filter(
-      (n) => Number(n.id) > Number(before),
-    );
-    const mine = notes.filter((n) => n.title.includes(r.body.reference) || n.title.includes(who));
-    assert.equal(mine.length, 1, `exactly one notification, got ${JSON.stringify(mine.map((n) => n.title))}`);
-    assert.equal(mine[0].kind, 'quote_request');
-    assert.match(mine[0].body, /^Estimate £/);
-    assert.equal(mine[0].link, `/quotations/${d.id}`);
+    assert.deepEqual(bell, [{ kind: 'quotation', link: `/quotations/${quotation.id}` }]);
   });
 
-  it('ignores a price sent by the browser (always recalculated)', async () => {
-    const { receipt, q } = await submitWebsiteQuote({
-      estimate: { min: 1, max: 2 },
-      totalMinor: 100,
-      subtotalMinor: 100,
+  it('is validated against the published form', async () => {
+    const form = await api('GET', '/public/v1/forms/quote');
+    const bad = await api('POST', '/public/v1/forms/quote/submissions', {
+      body: { versionId: form.body.versionId, answers: { full_name: 'X', email: 'nope', phone: '1', consent: true } },
     });
-    assert.ok(receipt.estimate.min >= 1600, 'minimum install price still applies');
-    assert.equal(q.totalMinor, receipt.estimate.min * 100);
+    assert.equal(bad.status, 400);
+    assert.ok(bad.body.error.details.fields.email);
   });
 
-  it('a commercial request uses the commercial service and factor', async () => {
-    const dom = await submitWebsiteQuote();
-    const com = await submitWebsiteQuote({ propertyType: 'commercial', building: 'office', size: 'small' });
-    const d = await detail(com.q.id);
-    assert.equal(d.answers.property.type, 'commercial');
-    assert.ok(com.receipt.estimate.max >= dom.receipt.estimate.max, 'commercial factor is not cheaper');
-  });
-
-  it('validates against the configured form and names each field', async () => {
-    const bad = quoteBody({
-      building: 'castle',
-      rooms: [{ ...quoteBody().rooms[0], length: 500 }],
-      contact: { ...quoteBody().contact, phone: '12345', postcode: 'nope', email: 'x', consent: false },
-    });
-    const r = await api('POST', '/public/v1/quote-requests', { body: bad });
-    assert.equal(r.status, 400);
-    const f = r.body.error.details.fields;
-    for (const k of [
-      'building',
-      'rooms.0.length',
-      'contact.phone',
-      'contact.postcode',
-      'contact.email',
-      'contact.consent',
-    ])
-      assert.ok(f[k], `${k} flagged`);
-  });
-
-  it('rejects unknown options, missing rooms and too many rooms', async () => {
-    const opt = await api('POST', '/public/v1/quote-requests', {
-      body: quoteBody({ options: { ...quoteBody().options, unitType: 'free-unit' } }),
-    });
-    assert.equal(opt.status, 400);
-    assert.ok(opt.body.error.details.fields['options.unitType']);
-    const none = await api('POST', '/public/v1/quote-requests', { body: quoteBody({ rooms: [] }) });
-    assert.equal(none.status, 400);
-    const many = await api('POST', '/public/v1/quote-requests', {
-      body: quoteBody({ rooms: Array.from({ length: 30 }, () => quoteBody().rooms[0]) }),
-    });
-    assert.equal(many.status, 400);
-    assert.match(many.body.error.details.fields.rooms[0], /up to \d+ rooms/);
-  });
-
-  it('follows the admin settings: hidden/optional fields and room limits are enforced live', async () => {
-    await saveEstimator((d) => {
-      d.form.contact.lastName = 'hidden';
-      d.form.contact.postcode = 'optional';
-      d.form.contact.callbackTime = 'hidden';
-      d.form.maxRooms = 1;
-    });
-    try {
-      const c = quoteBody().contact;
-      const ok = await api('POST', '/public/v1/quote-requests', {
-        body: quoteBody({ contact: { firstName: 'E2E', email: c.email, phone: c.phone, consent: true } }),
-      });
-      assert.equal(ok.status, 201, JSON.stringify(ok.body));
-      const two = await api('POST', '/public/v1/quote-requests', {
-        body: quoteBody({ rooms: [quoteBody().rooms[0], quoteBody().rooms[0]] }),
-      });
-      assert.equal(two.status, 400);
-    } finally {
-      await saveEstimator((d) => {
-        d.form.contact.lastName = 'required';
-        d.form.contact.postcode = 'required';
-        d.form.contact.callbackTime = 'required';
-        d.form.maxRooms = 12;
-      });
+  it('only Owners can see Sales (editors, viewers and workers get 403)', async () => {
+    for (const who of [viewer, editor, worker1]) {
+      assert.equal((await api('GET', '/admin/v1/quotations', { auth: who })).status, 403);
+      assert.equal((await api('GET', '/admin/v1/leads', { auth: who })).status, 403);
     }
-    const strict = await api('POST', '/public/v1/quote-requests', {
-      body: quoteBody({ contact: { ...quoteBody().contact, lastName: '' } }),
-    });
-    assert.equal(strict.status, 400);
-    assert.ok(strict.body.error.details.fields['contact.lastName']);
+    assert.equal((await api('GET', '/admin/v1/quotations')).status, 401);
   });
 
-  it('drops bots silently (honeypot) without creating a quotation', async () => {
-    const body = quoteBody({ website: 'http://spam.example' });
-    const r = await api('POST', '/public/v1/quote-requests', { body });
-    assert.equal(r.status, 201);
-    assert.equal(r.body.reference, 'Q-RECEIVED');
-    const found = await api('GET', `/admin/v1/quotations?q=${encodeURIComponent(body.contact.email)}`, { auth: owner });
-    assert.equal(found.body.items.length, 0);
-  });
-
-  it('limits one visitor to 5 submissions per 10 minutes', async () => {
-    const ip = { 'x-forwarded-for': '10.250.250.250' };
-    const statuses = [];
-    for (let i = 0; i < 6; i++)
-      statuses.push(
-        (
-          await api('POST', '/public/v1/quote-requests', {
-            body: quoteBody({ contact: { ...quoteBody().contact, consent: false } }),
-            headers: ip,
-          })
-        ).status,
-      );
-    assert.deepEqual(statuses.slice(0, 5), [400, 400, 400, 400, 400]);
-    assert.equal(statuses[5], 429);
-  });
-
-  it('the public estimator never exposes the routing rule', async () => {
-    const r = await api('GET', '/public/v1/quote-estimator');
-    assert.equal(r.status, 200);
-    assert.equal(r.body.data.routing, undefined);
-    assert.ok(r.body.data.form.steps.property.title);
-  });
-});
-
-// ============================================================ routing & assignment
-describe('routing: who gets new website quotes', () => {
-  it('a named person receives every request', async () => {
-    await saveEstimator((d) => (d.routing = { mode: 'person', personId: ED1 }));
-    const a = await submitWebsiteQuote();
-    const b = await submitWebsiteQuote();
-    assert.equal(a.q.assignedTo, ED1);
-    assert.equal(b.q.assignedTo, ED1);
-    const events = await sql(`select payload from outbox_events where topic='quotation.assigned' and aggregate_id=$1`, [
-      a.q.id,
-    ]);
-    assert.equal(events.length, 1, 'assignee is emailed');
-    assert.equal(events[0].payload.assigneeId, ED1);
-  });
-
-  it('rotation shares requests fairly across the team', async () => {
-    await saveEstimator((d) => (d.routing = { mode: 'round_robin', personId: null }));
-    const team = await sql(
-      `select count(*)::int n from admin_users where is_active and deleted_at is null and role_key in ('editor','admin','super_admin')`,
-    );
-    const n = Math.min(team[0].n, 4);
-    const got = [];
-    for (let i = 0; i < n; i++) got.push((await submitWebsiteQuote()).q.assignedTo);
-    assert.ok(got.every(Boolean), 'everyone gets assigned');
-    assert.equal(new Set(got).size, n, `each of ${n} requests goes to a different person: ${got.join(', ')}`);
-  });
-
-  it('a deactivated person is never assigned; unassigned mode leaves requests open', async () => {
-    await saveEstimator((d) => (d.routing = { mode: 'person', personId: ED2 }));
-    await sql(`update admin_users set is_active=false where id=$1`, [ED2]);
-    const a = await submitWebsiteQuote();
-    assert.equal(a.q.assignedTo, null);
-    await sql(`update admin_users set is_active=true where id=$1`, [ED2]);
-    await saveEstimator((d) => (d.routing = { mode: 'unassigned', personId: null }));
-    assert.equal((await submitWebsiteQuote()).q.assignedTo, null);
-  });
-
-  it('settings validation: a person is required for “person” routing', async () => {
-    const cur = await estimator();
-    const r = await api('PUT', '/admin/v1/quote-estimator', {
+  it('reject needs remarks and is final', async () => {
+    const { quotation: q } = await submitQuote();
+    const empty = await api('POST', `/admin/v1/quotations/${q.id}/reject`, {
       auth: owner,
-      body: { version: cur.version, data: { ...cur.data, routing: { mode: 'person', personId: null } } },
+      body: { version: q.version, remarks: '  ' },
     });
-    assert.equal(r.status, 400);
-  });
-
-  it('only admins can change the estimator; viewers can read it', async () => {
-    assert.equal((await api('GET', '/admin/v1/quote-estimator', { auth: viewer })).status, 200);
-    const cur = await estimator();
-    assert.equal(
-      (await api('PUT', '/admin/v1/quote-estimator', { auth: ed1, body: { version: cur.version, data: cur.data } }))
-        .status,
-      403,
-    );
-  });
-});
-
-// ============================================================ quotation lifecycle
-describe('quotation workflow', () => {
-  it('moves through the allowed states and blocks the rest', async () => {
-    const { q } = await submitWebsiteQuote();
-    let v = q.version;
-    const move = (status, extra = {}) =>
-      api('POST', `/admin/v1/quotations/${q.id}/status`, { auth: owner, body: { status, version: v, ...extra } });
-
-    assert.equal((await move('accepted')).body.error.code, 'INVALID_TRANSITION', 'new → accepted is not allowed');
-    let r = await move('in_review');
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    v = r.body.version;
-    const validUntil = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
-    r = await move('quoted', { validUntil });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.ok(r.body.quotedAt);
-    v = r.body.version;
-    r = await move('accepted');
-    assert.equal(r.status, 200);
-    assert.ok(r.body.decidedAt);
-    v = r.body.version;
-    assert.equal((await move('in_review')).body.error.code, 'INVALID_TRANSITION', 'accepted is final');
-  });
-
-  it('stale versions are rejected (two people editing at once)', async () => {
-    const { q } = await submitWebsiteQuote();
-    assert.equal(
-      (
-        await api('POST', `/admin/v1/quotations/${q.id}/status`, {
-          auth: owner,
-          body: { status: 'in_review', version: q.version },
-        })
-      ).status,
-      200,
-    );
-    const stale = await api('POST', `/admin/v1/quotations/${q.id}/status`, {
+    assert.equal(empty.status, 400);
+    const r = await api('POST', `/admin/v1/quotations/${q.id}/reject`, {
       auth: owner,
-      body: { status: 'rejected', version: q.version },
+      body: { version: q.version, remarks: 'Outside our area' },
     });
-    assert.equal(stale.status, 409);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.status, 'rejected');
+    assert.equal(r.body.rejectionRemarks, 'Outside our area');
+    const again = await api('POST', `/admin/v1/quotations/${q.id}/expire`, {
+      auth: owner,
+      body: { version: r.body.version },
+    });
+    assert.equal(again.body.error.code, 'INVALID_TRANSITION');
+    const detail = await api('GET', `/admin/v1/quotations/${q.id}`, { auth: owner });
+    assert.deepEqual(detail.body.actions, []);
+    assert.ok(detail.body.activity.some((a) => a.kind === 'status_change' && a.body === 'Rejected: Outside our area'));
+  });
+
+  it('expire, notes during review, and stale versions', async () => {
+    const { quotation: q } = await submitQuote();
+    const note = await api('POST', `/admin/v1/quotations/${q.id}/activity`, {
+      auth: owner,
+      body: { kind: 'call', body: 'Left a voicemail' },
+    });
+    assert.equal(note.status, 201);
+    assert.ok(note.body.authorName, 'notes carry the author');
+    assert.equal(note.body.authorId, OWNER);
+    const expired = await api('POST', `/admin/v1/quotations/${q.id}/expire`, {
+      auth: owner,
+      body: { version: q.version },
+    });
+    assert.equal(expired.body.status, 'expired');
+    const stale = await api('POST', `/admin/v1/quotations/${q.id}/reject`, {
+      auth: owner,
+      body: { version: q.version, remarks: 'x' },
+    });
+    assert.ok(['VERSION_CONFLICT', 'INVALID_TRANSITION'].includes(stale.body.error.code));
+  });
+
+  it('schedule visit: copies the customer onto the visit, moves the quotation, emails the assignee', async () => {
+    const { quotation, visit } = await scheduleFromQuote(WORKER1);
+    assert.equal(quotation.status, 'scheduled');
+    assert.match(visit.reference, /^V-\d{4}-\d{6}$/);
+    assert.equal(visit.sourceType, 'quotation');
+    assert.equal(visit.sourceId, quotation.id);
+    assert.equal(visit.assignedTo, WORKER1);
+    assert.equal(visit.assigneeName, 'E2E Worker One');
+    assert.equal(visit.customerName, quotation.customerName);
+    assert.equal(visit.postcode, 'NG9 2AB');
+    assert.match(visit.serviceLabel, /^Servicing/);
+    assert.equal(visit.dueTime, '09:30');
+    const events = await sql(`select topic, payload from outbox_events where aggregate_id = $1`, [visit.id]);
+    assert.equal(events[0].topic, 'visit.assigned');
+    assert.equal(events[0].payload.assigneeId, WORKER1);
+    const detail = await api('GET', `/admin/v1/quotations/${quotation.id}`, { auth: owner });
+    assert.equal(detail.body.visit.id, visit.id);
+  });
+
+  it('refuses a past date, a viewer as assignee and a stale version', async () => {
+    const { quotation: q } = await submitQuote();
+    const base = { version: q.version, dueDate: inDays(1), assigneeId: WORKER1 };
+    const past = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
+      auth: owner,
+      body: { ...base, dueDate: inDays(-1) },
+    });
+    assert.equal(past.status, 400);
+    const toViewer = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
+      auth: owner,
+      body: { ...base, assigneeId: VIEWER },
+    });
+    assert.equal(toViewer.body.error.code, 'INVALID_TRANSITION');
+    const stale = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
+      auth: owner,
+      body: { ...base, version: q.version + 5 },
+    });
     assert.equal(stale.body.error.code, 'VERSION_CONFLICT');
+    const ok = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
+      auth: owner,
+      body: { ...base, assigneeId: OWNER },
+    });
+    assert.equal(ok.status, 201, 'the owner can assign a visit to themself');
   });
 
-  it('assign, re-assign and unassign; notes appear on the timeline', async () => {
-    const { q } = await submitWebsiteQuote();
-    let r = await api('PATCH', `/admin/v1/quotations/${q.id}/assignee`, {
-      auth: owner,
-      body: { assignedTo: ED1, version: q.version },
-    });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.assignedTo, ED1);
-    r = await api('PATCH', `/admin/v1/quotations/${q.id}/assignee`, {
-      auth: owner,
-      body: { assignedTo: null, version: r.body.version },
-    });
-    assert.equal(r.body.assignedTo, null);
-    const note = await api('POST', `/admin/v1/quotations/${q.id}/notes`, {
-      auth: ed1,
-      body: { body: 'Called, survey booked for Tuesday', kind: 'call' },
-    });
-    assert.ok([200, 201].includes(note.status), JSON.stringify(note.body));
-    const d = await detail(q.id);
-    const timeline = JSON.stringify(d.activity ?? d.notes ?? d);
-    assert.match(timeline, /survey booked for Tuesday/);
-    assert.match(timeline, /Website quote £/, 'system note from the website');
-  });
-
-  it('viewers can read but not change quotations', async () => {
-    const { q } = await submitWebsiteQuote();
-    assert.equal((await api('GET', `/admin/v1/quotations/${q.id}`, { auth: viewer })).status, 200);
-    const r = await api('POST', `/admin/v1/quotations/${q.id}/status`, {
-      auth: viewer,
-      body: { status: 'in_review', version: q.version },
-    });
-    assert.equal(r.status, 403);
+  it('only New quotations can be deleted', async () => {
+    const { quotation: q } = await submitQuote();
     assert.equal(
-      (
-        await api('PATCH', `/admin/v1/quotations/${q.id}/assignee`, {
-          auth: viewer,
-          body: { assignedTo: ED1, version: q.version },
-        })
-      ).status,
-      403,
+      (await api('DELETE', `/admin/v1/quotations/${q.id}`, { auth: owner, body: { version: q.version } })).status,
+      204,
     );
-  });
-
-  it('website quotes cannot be re-priced from catalogue tiers', async () => {
-    const { q } = await submitWebsiteQuote();
-    const r = await api('POST', `/admin/v1/quotations/${q.id}/reprice`, { auth: owner, body: { version: q.version } });
-    assert.equal(r.status, 400);
-    assert.match(r.body.error.message, /quote estimator/);
-  });
-
-  it('PDF, CSV export, status counts, channel filter and bulk update', async () => {
-    const { q } = await submitWebsiteQuote();
-    const pdf = await api('GET', `/admin/v1/quotations/${q.id}/pdf`, { auth: owner });
-    assert.equal(pdf.status, 200);
-    assert.match(pdf.type, /pdf/);
-    const csv = await api('GET', `/admin/v1/quotations/export.csv?q=${q.reference}`, { auth: owner });
-    assert.equal(csv.status, 200);
-    assert.match(await csv.res.text(), new RegExp(q.reference));
-    const counts = await api('GET', '/admin/v1/quotations/status-counts', { auth: owner });
-    assert.equal(counts.status, 200);
-    const other = await api('GET', `/admin/v1/quotations?q=${q.reference}&channel=quote_form`, { auth: owner });
-    assert.equal(other.body.items.length, 0, 'channel filter excludes it');
-    const bulk = await api('POST', '/admin/v1/quotations/bulk/status', {
-      auth: owner,
-      body: { ids: [q.id], status: 'in_review' },
-    });
-    assert.deepEqual(bulk.body.succeeded, [q.id]);
-  });
-
-  it('admins can delete; editors cannot', async () => {
-    const { q } = await submitWebsiteQuote();
-    assert.equal(
-      (await api('DELETE', `/admin/v1/quotations/${q.id}`, { auth: ed1, body: { version: q.version } })).status,
-      403,
-    );
-    const r = await api('DELETE', `/admin/v1/quotations/${q.id}`, { auth: owner, body: { version: q.version } });
-    assert.ok([200, 204].includes(r.status), JSON.stringify(r.body));
-    assert.equal((await api('GET', `/admin/v1/quotations?q=${q.reference}`, { auth: owner })).body.items.length, 0);
+    assert.equal((await api('GET', `/admin/v1/quotations/${q.id}`, { auth: owner })).status, 404);
   });
 });
 
 // ============================================================ leads
 describe('leads', () => {
-  it('a call-back from the website chat becomes a new lead; a repeat call-back attaches to it', async () => {
-    const phone = phoneSeq();
-    const first = await api('POST', '/public/v1/leads', {
-      body: { kind: 'callback', fullName: 'E2E Callback', phone, message: 'Callback requested from the website chat' },
-    });
-    assert.equal(first.status, 201, JSON.stringify(first.body));
-    await api('POST', '/public/v1/leads', {
-      body: { kind: 'callback', fullName: 'E2E Callback', phone, message: 'Callback requested again' },
-    });
-    const list = await api('GET', `/admin/v1/leads?q=${encodeURIComponent(phone)}&source=callback`, { auth: owner });
-    assert.equal(list.body.items.length, 1, 'deduplicated on phone');
-    assert.equal(list.body.items[0].status, 'new');
-    assert.equal(list.body.items[0].submissionCount, 2);
-    const notif = await sql(`select count(*)::int n from admin_notifications where kind='callback' and body=$1`, [
-      phone,
-    ]);
-    assert.ok(notif[0].n >= 1, 'call-back raised a notification');
+  it('a contact form becomes a New lead linked to the service it names; a repeat joins it', async () => {
+    const email = `${uniq('e2e.repeat')}@example.com`;
+    const lead = await submitLead({ email });
+    assert.equal(lead.status, 'new');
+    assert.equal(lead.source, 'contact_form');
+    assert.equal(lead.serviceLabel, 'Servicing / maintenance');
+    assert.ok(lead.serviceId);
+    assert.match(lead.reference, /^L-\d{4}-\d{6}$/);
+    const again = await submitLead({ email, message: 'Any news?' });
+    assert.equal(again.id, lead.id);
+    assert.equal(again.submissionCount, 2);
+    const detail = await api('GET', `/admin/v1/leads/${lead.id}`, { auth: owner });
+    assert.ok(detail.body.activity.some((a) => a.kind === 'system' && a.body.includes('Any news?')));
   });
 
-  it('manual leads need an email or a valid phone', async () => {
-    assert.equal((await api('POST', '/admin/v1/leads', { auth: owner, body: { fullName: 'E2E Nobody' } })).status, 400);
-    const bad = await api('POST', '/admin/v1/leads', { auth: owner, body: { fullName: 'E2E Bad', phone: '12345' } });
+  it('discovery call → contacted → visit scheduled; final states stay final', async () => {
+    const lead = await submitLead({ kind: 'callback', fullName: 'Call Me' });
+    const call = await api('POST', `/admin/v1/leads/${lead.id}/activity`, {
+      auth: owner,
+      body: { kind: 'call', body: 'Wants two rooms' },
+    });
+    assert.equal(call.status, 201);
+    const fresh = (await api('GET', `/admin/v1/leads/${lead.id}`, { auth: owner })).body;
+    assert.ok(fresh.lastContactedAt, 'a logged call stamps last contacted');
+    const contacted = await api('POST', `/admin/v1/leads/${lead.id}/mark-contacted`, {
+      auth: owner,
+      body: { version: fresh.version },
+    });
+    assert.equal(contacted.body.status, 'contacted');
+    const sched = await api('POST', `/admin/v1/leads/${lead.id}/schedule-visit`, {
+      auth: owner,
+      body: { version: contacted.body.version, dueDate: inDays(3), assigneeId: WORKER2, addressLine: '3 Mill Lane' },
+    });
+    assert.equal(sched.status, 201, JSON.stringify(sched.body));
+    assert.equal(sched.body.lead.status, 'visit_scheduled');
+    assert.equal(sched.body.visit.sourceType, 'lead');
+    assert.equal(sched.body.visit.addressLine, '3 Mill Lane');
+    const no = await api('POST', `/admin/v1/leads/${lead.id}/mark-not-interested`, {
+      auth: owner,
+      body: { version: sched.body.lead.version },
+    });
+    assert.equal(no.body.error.code, 'INVALID_TRANSITION');
+  });
+
+  it('not interested keeps the reason and all activity', async () => {
+    const lead = await submitLead();
+    await api('POST', `/admin/v1/leads/${lead.id}/activity`, { auth: owner, body: { body: 'Spoke briefly' } });
+    const r = await api('POST', `/admin/v1/leads/${lead.id}/mark-not-interested`, {
+      auth: owner,
+      body: { version: lead.version, reason: 'Went elsewhere' },
+    });
+    assert.equal(r.body.status, 'not_interested');
+    const detail = (await api('GET', `/admin/v1/leads/${lead.id}`, { auth: owner })).body;
+    assert.deepEqual(detail.nextStatuses, []);
+    assert.ok(detail.activity.some((a) => a.body === 'Spoke briefly'));
+    assert.ok(detail.activity.some((a) => a.body === 'Marked not interested: Went elsewhere'));
+  });
+
+  it('manual leads need an email or a valid phone, and are not announced', async () => {
+    const bad = await api('POST', '/admin/v1/leads', { auth: owner, body: { fullName: 'Nobody', phone: '12345678' } });
     assert.equal(bad.status, 400);
-    const ok = await api('POST', '/admin/v1/leads', {
-      auth: owner,
-      body: { fullName: 'E2E Manual', phone: phoneSeq(), source: 'phone' },
-    });
-    assert.ok([200, 201].includes(ok.status), JSON.stringify(ok.body));
-  });
-
-  it('pipeline: contacted → lost needs a reason; assignment and notes work', async () => {
-    const created = await api('POST', '/admin/v1/leads', {
-      auth: owner,
-      body: { fullName: 'E2E Pipeline', email: `${uniq('lead')}@example.com`, source: 'referral' },
-    });
-    const id = created.body.id;
-    let lead = (await api('GET', `/admin/v1/leads/${id}`, { auth: owner })).body;
-    let r = await api('PATCH', `/admin/v1/leads/${id}`, {
-      auth: owner,
-      body: { version: lead.version, status: 'contacted', assignedTo: ED1, score: 70 },
-    });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const ok = await api('POST', '/admin/v1/leads', { auth: owner, body: { fullName: 'Walk In', phone: phoneSeq() } });
+    assert.equal(ok.status, 201, JSON.stringify(ok.body));
+    assert.equal(ok.body.source, 'manual');
+    assert.equal(ok.body.outcome, 'created');
     assert.equal(
-      r.body.assignedTo ?? (await api('GET', `/admin/v1/leads/${id}`, { auth: owner })).body.assignedTo,
-      ED1,
-    );
-    lead = (await api('GET', `/admin/v1/leads/${id}`, { auth: owner })).body;
-    r = await api('PATCH', `/admin/v1/leads/${id}`, { auth: owner, body: { version: lead.version, status: 'lost' } });
-    assert.equal(r.status, 400, 'lost without a reason');
-    assert.ok(r.body.error.details.fields.lostReason);
-    r = await api('PATCH', `/admin/v1/leads/${id}`, {
-      auth: owner,
-      body: { version: lead.version, status: 'lost', lostReason: 'Went with a cheaper quote' },
-    });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    const note = await api('POST', `/admin/v1/leads/${id}/notes`, { auth: owner, body: { body: 'Left voicemail' } });
-    assert.ok([200, 201].includes(note.status));
-    assert.equal(
-      (await api('PATCH', `/admin/v1/leads/${id}`, { auth: viewer, body: { version: 99, status: 'won' } })).status,
-      403,
+      (await sql(`select count(*)::int as n from outbox_events where aggregate_id = $1`, [ok.body.id]))[0].n,
+      0,
     );
   });
 });
 
-// ============================================================ bookings
-describe('bookings (survey / service appointments)', () => {
-  it('admin opens slots; customers book, cannot double-book, can reschedule and cancel; staff can confirm and complete', async () => {
-    const day = (d) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
-    const gen = await api('POST', '/admin/v1/slots/generate', {
-      auth: owner,
-      body: {
-        fromDate: day(20),
-        toDate: day(26),
-        weekdays: [1, 2, 3, 4, 5],
-        times: ['09:00', '13:00'],
-        durationMinutes: 120,
-        resourceKey: `e2e-${RUN}`,
-      },
-    });
-    assert.ok([200, 201].includes(gen.status), JSON.stringify(gen.body));
-    const from = new Date(Date.now() + 19 * 86_400_000).toISOString();
-    const to = new Date(Date.now() + 27 * 86_400_000).toISOString();
-    const slots = (await api('GET', `/public/v1/availability?service=servicing&from=${from}&to=${to}`)).body;
-    assert.ok(slots.length >= 2, 'slots are offered');
-
-    const booking = {
-      slotId: slots[0].id,
-      service: 'servicing',
-      customerName: 'E2E Booking',
-      email: `${uniq('b')}@example.com`,
-      phone: phoneSeq(),
-      postcode: 'NG1 5FS',
-    };
-    const b = await api('POST', '/public/v1/bookings', { body: booking });
-    assert.equal(b.status, 201, JSON.stringify(b.body));
-    const dup = await api('POST', '/public/v1/bookings', { body: { ...booking, email: `${uniq('b2')}@example.com` } });
-    assert.equal(dup.body.error.code, 'SLOT_UNAVAILABLE');
-
-    const moved = await api('POST', `/public/v1/bookings/${b.body.reference}/reschedule`, {
-      body: { token: b.body.manageToken, slotId: slots[1].id },
-    });
-    assert.equal(moved.status, 200, JSON.stringify(moved.body));
-
-    // Rescheduling moves the same appointment to the new slot and releases the old one.
-    const byRef = async (ref) => {
-      const [row] = await sql(`select id from appointments where reference = $1`, [ref]);
-      return (await api('GET', `/admin/v1/appointments/${row.id}`, { auth: owner })).body;
-    };
-    const appt = await byRef(b.body.reference);
-    assert.equal(appt.slotId, slots[1].id, 'now on the new slot');
-    assert.equal(appt.status, 'confirmed', 'website bookings start confirmed');
-    const original = { id: appt.id };
-
-    // Staff can't complete a visit that hasn't happened yet.
-    let r = await api('POST', `/admin/v1/appointments/${appt.id}/status`, {
-      auth: owner,
-      body: { status: 'completed', version: appt.version },
-    });
-    assert.equal(r.body.error.code, 'INVALID_TRANSITION');
-    assert.match(r.body.error.message, /after it starts/);
-    // Once it has happened: confirmed → completed, and completed is final.
-    await sql(
-      `update appointments set starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour' where id = $1`,
-      [appt.id],
+// ============================================================ visits and the worker view
+describe('visits', () => {
+  it('a worker sees only their own visits; another worker gets 404', async () => {
+    const { visit } = await scheduleFromQuote(WORKER1);
+    const mine = await api('GET', '/admin/v1/visits?pageSize=100', { auth: worker1 });
+    assert.equal(mine.status, 200);
+    assert.ok(mine.body.items.some((v) => v.id === visit.id));
+    assert.ok(mine.body.items.every((v) => v.assignedTo === WORKER1));
+    const theirs = await api('GET', `/admin/v1/visits?assignedTo=${WORKER1}&pageSize=100`, { auth: worker2 });
+    assert.ok(
+      theirs.body.items.every((v) => v.assignedTo === WORKER2),
+      'assignedTo is ignored for workers',
     );
-    const past = await byRef(b.body.reference);
-    r = await api('POST', `/admin/v1/appointments/${appt.id}/status`, {
-      auth: owner,
-      body: { status: 'completed', version: past.version },
-    });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    r = await api('POST', `/admin/v1/appointments/${appt.id}/status`, {
-      auth: owner,
-      body: { status: 'no_show', version: r.body.version },
-    });
-    assert.equal(r.body.error.code, 'INVALID_TRANSITION');
+    assert.equal((await api('GET', `/admin/v1/visits/${visit.id}`, { auth: worker2 })).status, 404);
+    const own = (await api('GET', `/admin/v1/visits/${visit.id}`, { auth: worker1 })).body;
+    assert.equal(own.source, null, 'workers do not see the source quotation');
+    assert.equal(own.canEdit, false);
+    assert.equal(own.canComplete, true);
+    assert.equal(own.brief, 'Bring the ladder');
+  });
 
-    // Staff cancel a second booking (with a reason) and the slot frees up again.
-    const second = await api('POST', '/public/v1/bookings', {
-      body: { ...booking, slotId: slots[0].id, email: `${uniq('b3')}@example.com`, phone: phoneSeq() },
+  it('a worker cannot reschedule, reassign or list assignees', async () => {
+    const { visit } = await scheduleFromQuote(WORKER1);
+    const r = await api('PATCH', `/admin/v1/visits/${visit.id}`, {
+      auth: worker1,
+      body: { version: visit.version, dueDate: inDays(5) },
     });
-    assert.equal(second.status, 201, 'the original slot was released by the reschedule');
-    const appt2 = await byRef(second.body.reference);
-    r = await api('POST', `/admin/v1/appointments/${appt2.id}/cancel`, {
+    assert.equal(r.status, 403);
+    assert.equal((await api('GET', '/admin/v1/visits/assignees', { auth: worker1 })).status, 403);
+    assert.equal((await api('GET', '/admin/v1/me', { auth: worker1 })).body.role, 'worker');
+    assert.equal((await api('GET', '/admin/v1/services', { auth: worker1 })).status, 403, 'nothing outside visits');
+    assert.equal((await api('GET', '/admin/v1/dashboard', { auth: worker1 })).status, 403);
+  });
+
+  it('the assignee marks it done with remarks; the owner is told; it is final', async () => {
+    const { visit, quotation } = await scheduleFromQuote(WORKER1);
+    const note = await api('POST', `/admin/v1/visits/${visit.id}/activity`, {
+      auth: worker1,
+      body: { kind: 'call', body: 'Running late' },
+    });
+    assert.equal(note.status, 201);
+    assert.equal(note.body.kind, 'note', 'workers write notes');
+    const empty = await api('POST', `/admin/v1/visits/${visit.id}/complete`, {
+      auth: worker1,
+      body: { version: visit.version, remarks: '' },
+    });
+    assert.equal(empty.status, 400);
+    const other = await api('POST', `/admin/v1/visits/${visit.id}/complete`, {
+      auth: worker2,
+      body: { version: visit.version, remarks: 'x' },
+    });
+    assert.equal(other.status, 404);
+    const done = await api('POST', `/admin/v1/visits/${visit.id}/complete`, {
+      auth: worker1,
+      body: { version: visit.version, remarks: 'Measured up, two indoor units' },
+    });
+    assert.equal(done.status, 200, JSON.stringify(done.body));
+    assert.equal(done.body.status, 'done');
+    assert.equal(done.body.completedBy, WORKER1);
+    const q = (await api('GET', `/admin/v1/quotations/${quotation.id}`, { auth: owner })).body;
+    assert.ok(
+      q.activity.some((a) => a.body.includes('Measured up, two indoor units')),
+      'remarks reach the quotation',
+    );
+    const bell = await sql(
+      `select n.kind, n.link from admin_notifications n join outbox_events e on e.id = n.source_event_id where e.aggregate_id = $1 and e.topic = 'visit.completed'`,
+      [visit.id],
+    );
+    assert.deepEqual(bell, [{ kind: 'visit_completed', link: `/visits/${visit.id}` }]);
+    const late = await api('PATCH', `/admin/v1/visits/${visit.id}`, {
       auth: owner,
-      body: { version: appt2.version, reason: 'Customer asked by phone' },
+      body: { version: done.body.version, brief: 'x' },
+    });
+    assert.equal(late.body.error.code, 'INVALID_TRANSITION');
+  });
+
+  it('the owner reschedules and reassigns; the new assignee is emailed', async () => {
+    const { visit } = await scheduleFromQuote(WORKER1);
+    const r = await api('PATCH', `/admin/v1/visits/${visit.id}`, {
+      auth: owner,
+      body: { version: visit.version, assigneeId: WORKER2, dueDate: inDays(6), dueTime: null },
     });
     assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.assignedTo, WORKER2);
+    assert.equal(r.body.dueTime, null);
+    const topics = await sql(
+      `select payload->>'assigneeId' as who from outbox_events where aggregate_id = $1 and topic = 'visit.assigned' order by id`,
+      [visit.id],
+    );
+    assert.deepEqual(
+      topics.map((t) => t.who),
+      [WORKER1, WORKER2],
+    );
     assert.equal(
-      (
-        await api('POST', `/admin/v1/appointments/${appt2.id}/cancel`, {
-          auth: viewer,
-          body: { version: r.body.version, reason: 'x' },
-        })
-      ).status,
-      403,
+      (await api('GET', `/admin/v1/visits/${visit.id}`, { auth: worker1 })).status,
+      404,
+      'worker 1 lost access',
     );
+    const counts = (await api('GET', '/admin/v1/visits/counts', { auth: worker2 })).body;
+    assert.ok(counts.scheduled >= 1);
+  });
 
-    const kinds = await sql(
-      `select kind from admin_notifications n join outbox_events e on e.id = n.source_event_id where e.aggregate_id = any($1) order by n.id`,
-      [[original.id, appt.id, appt2.id]],
-    );
-    const k = kinds.map((x) => x.kind);
-    for (const want of ['booking', 'booking_moved', 'booking_cancelled'])
-      assert.ok(k.includes(want), `${want} notification (got ${k.join(', ')})`);
+  it('views: overdue, today and upcoming use London dates', async () => {
+    const { visit } = await scheduleFromQuote(WORKER2, { dueDate: londonToday() });
+    const today = await api('GET', '/admin/v1/visits?view=today&pageSize=100', { auth: owner });
+    assert.ok(today.body.items.some((v) => v.id === visit.id));
+    const upcoming = await api('GET', '/admin/v1/visits?view=upcoming&pageSize=100', { auth: owner });
+    assert.ok(!upcoming.body.items.some((v) => v.id === visit.id));
+    await sql(`alter table scheduled_visits disable trigger visits_guard_update`);
+    try {
+      await sql(`update scheduled_visits set due_date = due_date - 3 where id = $1`, [visit.id]);
+    } finally {
+      await sql(`alter table scheduled_visits enable trigger visits_guard_update`);
+    }
+    const overdue = await api('GET', '/admin/v1/visits?view=overdue&pageSize=100', { auth: owner });
+    const row = overdue.body.items.find((v) => v.id === visit.id);
+    assert.ok(row && row.overdue === true);
+  });
+
+  it('someone holding scheduled visits cannot be deactivated', async () => {
+    await scheduleFromQuote(WORKER2);
+    const users = (await api('GET', '/admin/v1/users', { auth: superAdmin })).body;
+    const w2 = users.find((u) => u.id === WORKER2);
+    const r = await api('PATCH', `/admin/v1/users/${WORKER2}`, {
+      auth: superAdmin,
+      body: { version: w2.version, isActive: false },
+    });
+    assert.equal(r.body.error.code, 'INVALID_TRANSITION');
+    assert.ok(r.body.error.details.visits.length >= 1);
+  });
+});
+
+// ============================================================ booking is gone
+describe('booking removed', () => {
+  it('has no public or admin booking endpoints', async () => {
+    assert.equal((await api('GET', '/public/v1/availability')).status, 404);
+    assert.equal((await api('POST', '/public/v1/bookings', { body: {} })).status, 404);
+    assert.equal((await api('GET', '/admin/v1/appointments', { auth: owner })).status, 404);
+    assert.equal((await api('POST', '/public/v1/quote-requests', { body: {} })).status, 404);
   });
 });
 
@@ -642,11 +486,11 @@ describe('notifications', () => {
   it('unread count is per person and clears when marked seen', async () => {
     await api('POST', '/admin/v1/notifications/seen', { auth: owner });
     assert.equal((await api('GET', '/admin/v1/notifications', { auth: owner })).body.unread, 0);
-    await submitWebsiteQuote();
+    await submitQuote();
     const mine = (await api('GET', '/admin/v1/notifications', { auth: owner })).body;
     assert.ok(mine.unread >= 1);
     assert.equal(mine.items[0].unread, true);
-    await api('POST', '/admin/v1/notifications/seen', { auth: ed1 });
+    await api('POST', '/admin/v1/notifications/seen', { auth: editor });
     assert.ok(
       (await api('GET', '/admin/v1/notifications', { auth: owner })).body.unread >= 1,
       "someone else's read state doesn't clear mine",

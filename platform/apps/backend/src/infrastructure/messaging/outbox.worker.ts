@@ -13,14 +13,13 @@ const BATCH = 20;
 /**
  * Drains outbox_events. Safe with N replicas: rows are claimed with FOR UPDATE SKIP LOCKED
  * and leased (locked_until) so a crashed worker's batch is retried. Exponential backoff,
- * dead-letter after MAX_ATTEMPTS. Also runs the nightly-ish housekeeping jobs.
+ * dead-letter after MAX_ATTEMPTS.
  */
 @Injectable()
 export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly log = new Logger(OutboxWorker.name);
   private timer?: NodeJS.Timeout;
   private revisionTimer?: NodeJS.Timeout;
-  private housekeepingTimer?: NodeJS.Timeout;
   private running = false;
 
   constructor(
@@ -31,8 +30,6 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
 
   onApplicationBootstrap(): void {
     if (this.env.OUTBOX_ENABLED) this.timer = setInterval(() => this.safely('outbox tick', () => this.tick()), 5_000);
-    if (this.env.JOBS_ENABLED)
-      this.housekeepingTimer = setInterval(() => this.safely('housekeeping', () => this.housekeeping()), 15 * 60_000);
     if (this.env.LANDING_REVALIDATE_WEBHOOK) {
       const revalidator = new LandingRevalidator(
         () => this.database.contentRevision(),
@@ -56,7 +53,6 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
 
   onApplicationShutdown(): void {
     clearInterval(this.timer);
-    clearInterval(this.housekeepingTimer);
     clearInterval(this.revisionTimer);
   }
 
@@ -114,7 +110,7 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
     if (typeof payload.leadId === 'string' && !payload.fullName) {
       const l = await this.database.root
         .selectFrom('leads')
-        .select(['full_name', 'email', 'phone', 'postcode', 'message'])
+        .select(['full_name', 'email', 'phone', 'postcode', 'message', 'service_label'])
         .where('id', '=', payload.leadId)
         .executeTakeFirst();
       if (l)
@@ -125,6 +121,7 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
           phone: l.phone,
           postcode: l.postcode,
           message: l.message,
+          serviceLabel: l.service_label,
         };
     }
     if (typeof payload.assigneeId === 'string' && !payload.assigneeEmail) {
@@ -136,18 +133,5 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
       return { ...payload, assigneeEmail: u?.email };
     }
     return payload;
-  }
-
-  /** Expires quotations whose validity has passed (BUSINESS-RULES #14). Idempotent. */
-  async housekeeping(): Promise<void> {
-    try {
-      const r = await sql`update quotations set status = 'expired'
-                           where status in ('new','in_review','quoted') and valid_until < current_date and deleted_at is null`.execute(
-        this.database.root,
-      );
-      if (Number(r.numAffectedRows ?? 0) > 0) this.log.log(`expired ${r.numAffectedRows} quotation(s)`);
-    } catch (e) {
-      this.log.error(`housekeeping failed: ${(e as Error).message}`);
-    }
   }
 }

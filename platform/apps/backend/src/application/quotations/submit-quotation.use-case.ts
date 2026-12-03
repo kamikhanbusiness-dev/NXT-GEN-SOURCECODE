@@ -2,16 +2,13 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Answers, FileAnswer } from '@nxtgen/shared-types';
 import { validateSubmission, type AnswerValue, type FieldMapping, type FormSchema } from '@nxtgen/shared-types';
 import { assertVersionAcceptable } from '../../domain/forms/form';
-import { priceLine, resolveActiveTier, type PricedLine } from '../../domain/services/pricing';
-import { totals } from '../../domain/quotations/quotation';
+import { normalizeEmail, normalizePhone } from '../../domain/leads/lead';
 import { REPOSITORIES } from '../../domain/shared/repository';
-import { type ActivityRepository } from '../../domain/activity/activity.repository';
 import { type FormRepository } from '../../domain/forms/form.repository';
 import { type QuotationRepository } from '../../domain/quotations/quotation.repository';
 import { type PricingRepository } from '../../domain/services/pricing.repository';
 import { ENV, type Env } from '../../shared/config/env';
 import { AppError } from '../../shared/errors/app-error';
-import { LeadUseCases } from '../leads/lead.use-cases';
 import { requestMeta } from '../shared/request-meta';
 import { UploadUseCases } from '../uploads/uploads.use-cases';
 import { PORTS } from '../ports/port.tokens';
@@ -20,8 +17,8 @@ import { type EventPublisher } from '../ports/event-publisher.port';
 import { type Hasher } from '../ports/hasher.port';
 import type { SubmitFormDto } from '../forms/forms.dto';
 import { SPAM_GUARD, SpamGuard } from '../ports/spam-guard.port';
-import { toItem } from './quotation-item.mapper';
 
+/** The answer of the field mapped to `target` (first value for multi-choice), or null. */
 export function mapped(schema: FormSchema, values: Record<string, AnswerValue>, target: FieldMapping): string | null {
   const field = schema.fields.find((f) => f.mapsTo === target);
   const v = field ? values[field.key] : undefined;
@@ -29,6 +26,12 @@ export function mapped(schema: FormSchema, values: Record<string, AnswerValue>, 
   return Array.isArray(v) ? String(v[0] ?? '') || null : String(v);
 }
 
+const fieldKey = (schema: FormSchema, target: FieldMapping) => schema.fields.find((f) => f.mapsTo === target)?.key;
+
+/**
+ * A customer submits the Owner's quotation form on the website (spec §3.1). One transaction:
+ * spam checks → form version check → server-side validation → uploads check → quotation (New) → outbox.
+ */
 @Injectable()
 export class SubmitQuotationUseCase {
   private readonly log = new Logger(SubmitQuotationUseCase.name);
@@ -37,20 +40,14 @@ export class SubmitQuotationUseCase {
     @Inject(REPOSITORIES.forms) private readonly forms: FormRepository,
     @Inject(REPOSITORIES.quotations) private readonly quotations: QuotationRepository,
     @Inject(REPOSITORIES.pricing) private readonly pricing: PricingRepository,
-    @Inject(REPOSITORIES.activity) private readonly activity: ActivityRepository,
     @Inject(PORTS.clock) private readonly clock: Clock,
     @Inject(PORTS.events) private readonly events: EventPublisher,
     @Inject(PORTS.hasher) private readonly hasher: Hasher,
     @Inject(SPAM_GUARD) private readonly spam: SpamGuard,
     @Inject(ENV) private readonly env: Env,
-    private readonly leads: LeadUseCases,
     private readonly uploads: UploadUseCases,
   ) {}
 
-  /**
-   * Public submission (BUSINESS-RULES #3, #4, #5, #11, #12). One transaction:
-   * spam checks → version check → schema validation → lead dedupe → priced snapshot → quotation → outbox.
-   */
   async execute(formKey: string, dto: SubmitFormDto) {
     const verdict = await this.spam.check({
       honeypot: dto.website,
@@ -75,111 +72,53 @@ export class SubmitQuotationUseCase {
       throw new AppError('VALIDATION_FAILED', 'Please check the highlighted fields', { fields: result.errors });
     await this.uploads.verifySubmittedFiles(submitted.schema, result.values);
 
+    const message = submitted.schema.successMessage ?? form.successMessage;
     if (verdict === 'silent_drop') {
       this.log.warn(`dropped bot submission for form ${formKey}`);
-      return {
-        reference: 'Q-RECEIVED',
-        message: submitted.schema.successMessage ?? form.successMessage,
-        estimateMinor: null,
-        currency: 'GBP',
-      };
+      return { reference: 'Q-RECEIVED', message };
     }
 
     const v = result.values;
     const schema = submitted.schema;
-    const customerName = mapped(schema, v, 'customer_name') ?? 'Website visitor';
     const email = mapped(schema, v, 'email');
     const phone = mapped(schema, v, 'phone');
-    const postcode = mapped(schema, v, 'postcode');
-    const message = mapped(schema, v, 'message') ?? '';
+    const phoneE164 = normalizePhone(phone);
+    if (!phoneE164 && !normalizeEmail(email)) {
+      const fields: Record<string, string[]> = {};
+      const phoneField = fieldKey(schema, 'phone');
+      const emailField = fieldKey(schema, 'email');
+      if (phoneField) fields[phoneField] = ['Enter a valid UK phone number, e.g. 07700 900123'];
+      if (emailField) fields[emailField] = ['Enter a valid email address'];
+      throw new AppError('VALIDATION_FAILED', 'We need a phone number or an email address to reach you', { fields });
+    }
+
+    // A choice that names an active service links the quotation to it; anything else stays in the answers.
     const serviceRef = mapped(schema, v, 'service_id');
-    const areaRef = mapped(schema, v, 'area_id');
-
     const service = serviceRef ? await this.pricing.findServiceRef(serviceRef) : null;
-    if (serviceRef && (!service || service.status !== 'active')) {
-      throw new AppError('VALIDATION_FAILED', 'That service is not currently available', {
-        fields: { [schema.fields.find((f) => f.mapsTo === 'service_id')!.key]: ['Not available'] },
-      });
-    }
-    const area = areaRef
-      ? { id: areaRef, name: '' }
-      : postcode
-        ? await this.pricing.findAreaForPostcode(postcode)
-        : null;
-
-    // Indicative price snapshot (BUSINESS-RULES #3)
-    let lines: PricedLine[] = [];
-    let coverage: { isEnabled: boolean; surchargeMinor: number } | null = null;
-    if (service) {
-      const ctx = await this.pricing.pricingContext([service.id], now);
-      const tier = resolveActiveTier(
-        ctx.tiers.filter((t) => t.serviceId === service.id),
-        now,
-      );
-      coverage = area ? await this.pricing.coverageSurcharge(service.id, area.id) : null;
-      if (tier)
-        lines = [
-          priceLine({
-            tier,
-            discounts: ctx.discounts,
-            at: now,
-            surchargeMinor: coverage?.surchargeMinor,
-            code: dto.discountCode,
-          }),
-        ];
-    }
-    const sums = totals(lines);
-    const inServiceArea = area ? (coverage ? coverage.isEnabled : true) : postcode ? false : null;
-
-    const { lead } = await this.leads.capture({
-      fullName: customerName,
-      email,
-      phone,
-      postcode,
-      message,
-      source: 'quote_form',
-      attribution: { ...(dto.attribution ?? {}), form: formKey, formVersion: submitted.versionNo },
-      serviceId: service?.id ?? null,
-      areaId: area?.id ?? null,
-      inServiceArea,
-      estimatedValueMinor: sums.totalMinor,
-      activityLabel: `Quote request via "${form.name}"`,
-    });
+    const postcode = mapped(schema, v, 'postcode');
 
     const meta = requestMeta();
-    const quotation = await this.quotations.create(
-      {
-        formId: form.id,
-        formVersionId: submitted.id,
-        leadId: lead.id,
-        serviceId: service?.id ?? null,
-        areaId: area?.id ?? null,
-        customerName,
-        email,
-        phone,
-        postcode,
-        message,
-        answers: v,
-        attachments: schema.fields
-          .filter((f) => f.type === 'file')
-          .flatMap((f) => ((v[f.key] as FileAnswer[] | null) ?? []).map((file) => ({ fieldKey: f.key, ...file }))),
-        currency: lines[0]?.currency ?? 'GBP',
-        subtotalMinor: sums.subtotalMinor,
-        discountMinor: sums.discountMinor,
-        attribution: dto.attribution ?? {},
-        submittedAt: now,
-        ipHash: this.hasher.hashIp(meta.ip),
-        userAgent: meta.userAgent?.slice(0, 400) ?? null,
-      },
-      lines.map((l, i) => toItem(l, service?.id ?? null, i)),
-    );
+    const quotation = await this.quotations.create({
+      formId: form.id,
+      formVersionId: submitted.id,
+      customerName: (mapped(schema, v, 'customer_name') ?? 'Website visitor').slice(0, 160),
+      email,
+      phone,
+      phoneE164,
+      addressLine: (mapped(schema, v, 'address_line') ?? '').slice(0, 300),
+      postcode: postcode?.toUpperCase() ?? null,
+      serviceId: service?.status === 'active' ? service.id : null,
+      message: mapped(schema, v, 'message') ?? '',
+      answers: v,
+      attachments: schema.fields
+        .filter((f) => f.type === 'file')
+        .flatMap((f) => ((v[f.key] as FileAnswer[] | null) ?? []).map((file) => ({ fieldKey: f.key, ...file }))),
+      attribution: { ...(dto.attribution ?? {}), form: formKey, formVersion: submitted.versionNo },
+      submittedAt: now,
+      ipHash: this.hasher.hashIp(meta.ip),
+      userAgent: meta.userAgent?.slice(0, 400) ?? null,
+    });
 
-    if (inServiceArea === false) {
-      await this.activity.add(
-        { quotationId: quotation.id },
-        { kind: 'system', body: 'Postcode is outside the configured coverage for this service' },
-      );
-    }
     await this.events.publish({
       topic: 'quotation.submitted',
       aggregateType: 'quotation',
@@ -187,18 +126,13 @@ export class SubmitQuotationUseCase {
       payload: {
         quotationId: quotation.id,
         reference: quotation.reference,
-        customerName,
+        customerName: quotation.customerName,
         email,
         phone,
-        totalMinor: sums.totalMinor,
+        postcode: quotation.postcode,
       },
     });
 
-    return {
-      reference: quotation.reference,
-      message: schema.successMessage ?? form.successMessage,
-      estimateMinor: lines.length ? sums.totalMinor : null,
-      currency: quotation.currency,
-    };
+    return { reference: quotation.reference, message };
   }
 }

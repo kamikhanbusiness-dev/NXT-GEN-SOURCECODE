@@ -19,7 +19,7 @@ export const REPOSITORIES = {
   activity: Symbol('ActivityRepository'),
   forms: Symbol('FormRepository'),
   leads: Symbol('LeadRepository'),
-  bookings: Symbol('BookingRepository'),
+  visits: Symbol('VisitRepository'),
   pages: Symbol('PageRepository'),
   posts: Symbol('PostRepository'),
   site: Symbol('SiteRepository'),

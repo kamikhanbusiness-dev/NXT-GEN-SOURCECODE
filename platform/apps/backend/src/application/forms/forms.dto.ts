@@ -214,9 +214,7 @@ export class PreviewValidationResponse {
 }
 
 export class SubmissionReceiptResponse {
+  /** Quotation reference to quote on the phone, e.g. Q-2026-000123 */
   reference!: string;
   message!: string;
-  /** Indicative estimate (minor units) when the selected service has pricing */
-  estimateMinor!: number | null;
-  currency!: string;
 }

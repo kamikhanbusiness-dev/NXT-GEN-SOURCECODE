@@ -98,7 +98,7 @@ export class CreateStatisticDto {
   @IsIn(['manual', 'computed']) source!: 'manual' | 'computed';
   @ValidateIf((o: CreateStatisticDto) => o.source === 'manual') @IsNumber() value?: number | null;
   @ValidateIf((o: CreateStatisticDto) => o.source === 'computed')
-  @Matches(/^(approved_reviews_count|average_rating|completed_appointments|accepted_quotations|years_since:[0-9]{4})$/)
+  @Matches(/^(approved_reviews_count|average_rating|completed_visits|years_since:[0-9]{4})$/)
   metric?: string | null;
   @IsOptional() @IsString() @MaxLength(8) prefix?: string;
   @IsOptional() @IsString() @MaxLength(8) suffix?: string;
@@ -215,8 +215,8 @@ export class PublicLeadDto {
   @ValidateIf((o: PublicLeadDto) => !o.email) @IsString() @Length(7, 30) phone?: string;
   @IsOptional() @IsString() @MaxLength(10) postcode?: string;
   @IsOptional() @IsString() @MaxLength(5000) message?: string;
-  /** quote_form = the website's instant quote wizard */
-  @IsIn(['contact_form', 'callback', 'quote_form']) kind!: 'contact_form' | 'callback' | 'quote_form';
+  @IsIn(['contact_form', 'callback']) kind!: 'contact_form' | 'callback';
+  /** What the enquiry is about, e.g. "Servicing / maintenance" (shown on the lead; linked to a service when it names one) */
   @IsOptional() @IsString() @MaxLength(80) service?: string;
   @IsOptional() @IsBoolean() consentMarketing?: boolean;
   @IsOptional() @IsObject() attribution?: Record<string, string>;

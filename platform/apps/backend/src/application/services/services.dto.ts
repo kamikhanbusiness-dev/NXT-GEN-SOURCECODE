@@ -78,7 +78,7 @@ export class UpdateServiceDto extends PartialType(OmitType(CreateServiceDto, ['s
 export class ChangeServiceStatusDto {
   @IsIn(SERVICE_STATUSES) @ApiProperty({ enum: SERVICE_STATUSES }) status!: ServiceStatus;
   @IsInt() @Min(1) version!: number;
-  /** Deactivate even with open quotations/bookings (role ≥ admin) */
+  /** Deactivate even with new quotations or scheduled visits (role ≥ admin) */
   @IsOptional() @IsBoolean() force?: boolean;
 }
 

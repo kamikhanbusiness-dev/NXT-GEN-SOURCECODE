@@ -1,14 +1,9 @@
 export interface DomainEvent {
   topic:
     | 'quotation.submitted'
-    | 'estimate.emailed'
-    | 'quotation.status_changed'
-    | 'quotation.assigned'
     | 'lead.created'
-    | 'lead.assigned'
-    | 'appointment.booked'
-    | 'appointment.rescheduled'
-    | 'appointment.cancelled'
+    | 'visit.assigned'
+    | 'visit.completed'
     | 'review.submitted'
     | 'content.published';
   aggregateType: string;

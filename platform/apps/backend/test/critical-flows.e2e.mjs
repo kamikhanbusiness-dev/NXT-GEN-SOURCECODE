@@ -23,6 +23,10 @@ after(async () => {
   stopApi();
 });
 
+/** Fills the Address field when the published form has one (fresh databases get it from migration 0012). */
+const withAddress = (form, answers) =>
+  form.body.schema.fields.some((f) => f.key === 'address') ? { ...answers, address: '1 Test Street' } : answers;
+
 /** Each test creates the data it needs, so tests are independent of order and of each other. */
 async function submitQuote(service = 'servicing') {
   const form = await api('GET', '/public/v1/forms/quote');
@@ -36,7 +40,7 @@ async function submitQuote(service = 'servicing') {
     consent: true,
   };
   const r = await api('POST', '/public/v1/forms/quote/submissions', {
-    body: { versionId: form.body.versionId, answers },
+    body: { versionId: form.body.versionId, answers: withAddress(form, answers) },
   });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   const found = await api('GET', `/admin/v1/quotations?q=${r.body.reference}`, { auth: owner });
@@ -52,7 +56,7 @@ describe('critical flows', () => {
     assert.equal((await api('GET', '/public/v1/services', { headers: { 'if-none-match': etag } })).status, 304);
   });
 
-  it('quote submission is validated against the published schema and priced', async () => {
+  it('quote submission is validated against the published schema', async () => {
     const form = await api('GET', '/public/v1/forms/quote');
     const answers = {
       full_name: 'E2E Person',
@@ -69,11 +73,10 @@ describe('critical flows', () => {
     assert.equal(bad.status, 400);
     assert.ok(bad.body.error.details.fields.email);
     const ok = await api('POST', '/public/v1/forms/quote/submissions', {
-      body: { versionId: form.body.versionId, answers },
+      body: { versionId: form.body.versionId, answers: withAddress(form, answers) },
     });
     assert.equal(ok.status, 201);
     assert.match(ok.body.reference, /^Q-\d{4}-\d{6}$/);
-    assert.ok(ok.body.estimateMinor > 0);
   });
 
   it('unknown body properties are rejected (no mass assignment)', async () => {
@@ -83,26 +86,31 @@ describe('critical flows', () => {
     assert.equal(r.status, 400);
   });
 
-  it('quotation workflow as admin: transitions, outbox events under RLS, bulk with per-item results', async () => {
+  it('quotation review as owner: one decision only, outbox events written under RLS', async () => {
     const q = await submitQuote();
     assert.equal(q.status, 'new');
-    const bad = await api('POST', `/admin/v1/quotations/${q.id}/status`, {
+    const r = await api('POST', `/admin/v1/quotations/${q.id}/reject`, {
       auth: owner,
-      body: { status: 'accepted', version: q.version },
+      body: { remarks: 'Duplicate request', version: q.version },
     });
-    assert.equal(bad.body.error.code, 'INVALID_TRANSITION');
-    const r = await api('POST', `/admin/v1/quotations/${q.id}/status`, {
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const again = await api('POST', `/admin/v1/quotations/${q.id}/expire`, {
       auth: owner,
-      body: { status: 'in_review', version: q.version },
+      body: { version: r.body.version },
     });
-    assert.equal(r.status, 200, JSON.stringify(r.body)); // regression: admin role must be able to write the outbox
-    const bulk = await api('POST', '/admin/v1/quotations/bulk/status', {
+    assert.equal(again.body.error.code, 'INVALID_TRANSITION');
+    // Regression: the owner's role must be able to write the outbox (visit.assigned) in the same transaction.
+    const q2 = await submitQuote();
+    const due = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    const v = await api('POST', `/admin/v1/quotations/${q2.id}/schedule-visit`, {
       auth: owner,
-      body: { ids: [q.id, '00000000-0000-4000-8000-999999999999'], status: 'rejected' },
+      body: { version: q2.version, dueDate: due, assigneeId: OWNER },
     });
-    assert.equal(bulk.status, 200);
-    assert.deepEqual(bulk.body.succeeded, [q.id]);
-    assert.equal(bulk.body.failed[0].error.code, 'NOT_FOUND');
+    assert.equal(v.status, 201, JSON.stringify(v.body));
+    await api('POST', `/admin/v1/visits/${v.body.visit.id}/complete`, {
+      auth: owner,
+      body: { version: v.body.visit.version, remarks: 'e2e' },
+    });
   });
 
   it('admin auth + RBAC', async () => {
@@ -174,31 +182,5 @@ describe('critical flows', () => {
     assert.equal(r.status, 422);
     assert.equal(r.body.error.code, 'FORM_DEFINITION_INVALID');
     assert.equal((await api('DELETE', `/admin/v1/forms/fields/${field.body.id}`, { auth: owner })).status, 200);
-  });
-
-  it('a slot cannot be double-booked; customers can cancel outside the cutoff', async () => {
-    const from = new Date(Date.now() + 3 * 86_400_000).toISOString();
-    const to = new Date(Date.now() + 30 * 86_400_000).toISOString();
-    const slots = await api('GET', `/public/v1/availability?service=servicing&from=${from}&to=${to}`);
-    assert.equal(slots.status, 200);
-    const booking = {
-      slotId: slots.body[0].id,
-      service: 'servicing',
-      customerName: 'E2E',
-      email: `b${Date.now()}@example.com`,
-    };
-    const first = await api('POST', '/public/v1/bookings', { body: booking });
-    assert.equal(first.status, 201);
-    const second = await api('POST', '/public/v1/bookings', { body: { ...booking, email: 'other@example.com' } });
-    assert.equal(second.status, 409);
-    assert.equal(second.body.error.code, 'SLOT_UNAVAILABLE');
-    assert.equal(
-      (
-        await api('POST', `/public/v1/bookings/${first.body.reference}/cancel`, {
-          body: { token: first.body.manageToken },
-        })
-      ).status,
-      200,
-    );
   });
 });

@@ -23,22 +23,24 @@ export interface Service {
 }
 
 export interface ServiceUsage {
+  /** New quotations for this service */
   openQuotations: number;
-  upcomingAppointments: number;
+  /** Scheduled (not yet done) visits for this service */
+  upcomingVisits: number;
 }
 
 /**
- * BUSINESS-RULES #1/#2: a service with open quotations or upcoming bookings can only be
+ * BUSINESS-RULES #1/#2: a service with new quotations or scheduled visits can only be
  * deactivated or deleted with `force`, and only by role ≥ admin.
  */
 export const ServiceDeactivationPolicy = {
   check(usage: ServiceUsage, opts: { force: boolean; actorCanForce: boolean }): void {
-    const inUse = usage.openQuotations > 0 || usage.upcomingAppointments > 0;
+    const inUse = usage.openQuotations > 0 || usage.upcomingVisits > 0;
     if (!inUse) return;
     if (opts.force && opts.actorCanForce) return;
     throw new DomainError(
       'SERVICE_IN_USE',
-      `This service has ${usage.openQuotations} open quotation(s) and ${usage.upcomingAppointments} upcoming booking(s). ` +
+      `This service has ${usage.openQuotations} new quotation(s) and ${usage.upcomingVisits} scheduled visit(s). ` +
         (opts.actorCanForce
           ? 'Confirm to continue: existing records keep the service, but it will no longer be offered.'
           : 'Ask an admin to deactivate it.'),

@@ -50,7 +50,7 @@ export class AdminServicesController {
   @HttpCode(200)
   @ApiOperation({
     summary:
-      'Activate / deactivate. 409 SERVICE_IN_USE when open quotations or bookings exist (resend with force=true, admin only)',
+      'Activate / deactivate. 409 SERVICE_IN_USE when new quotations or scheduled visits exist (resend with force=true, admin only)',
   })
   @ApiOkResponse({ type: ServiceResponse })
   changeStatus(@Id() id: string, @Body() dto: ChangeServiceStatusDto) {

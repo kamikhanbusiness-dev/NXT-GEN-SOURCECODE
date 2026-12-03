@@ -82,7 +82,6 @@ export async function startApi() {
       LOG_LEVEL: 'error',
       SUBMISSION_MIN_FILL_MS: '0',
       OUTBOX_ENABLED: 'false',
-      JOBS_ENABLED: 'false',
       NODE_ENV: 'test',
     },
     stdio: ['ignore', 'inherit', 'inherit'],
