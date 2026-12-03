@@ -447,6 +447,11 @@ All admin routes sit under `/admin/v1` and require a portal JWT. Mutations send 
 
 ## 6. Migration notes
 
+> **As built:** the migration does not destroy the old sales data. The old tables, plus the outbox events,
+> notifications and audit rows that belong to them, move to a private `sales_archive` schema that only the
+> database owner can read. The app starts clean; the history stays recoverable. Drop it when no longer
+> needed: `drop schema sales_archive cascade;`. This replaces the separate production backup and the D4 purge.
+
 ### 6.1 Before running anything
 
 1. **Back up**: `pg_dump --data-only -t 'public.(leads|quotations|quotation_items|activity_notes|appointments|availability_slots)'` from production, plus a copy of the `quotation-uploads` bucket. Keep it off the server for an agreed period, then delete it.

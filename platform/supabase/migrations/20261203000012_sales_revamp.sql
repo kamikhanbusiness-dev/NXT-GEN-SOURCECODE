@@ -7,8 +7,11 @@
 --                Scheduled → Done (with remarks)
 --
 -- Removes customer self-booking (availability slots, appointments) and the old
--- lead → quotation → booking pipeline, and WIPES all sales data (leads, quotations, activity,
--- appointments, their outbox events, notifications and audit rows). Form designer forms are kept.
+-- lead → quotation → booking pipeline, and clears all sales data from the app. Nothing is destroyed:
+-- the old tables (leads, quotations, quotation items, activity, appointments, slots) and the matching
+-- outbox events, notifications and audit rows move to the private `sales_archive` schema, readable only
+-- by the database owner. Drop it once nobody needs the history:  drop schema sales_archive cascade;
+-- Form designer forms are kept.
 -- Customer uploads in the quotation-uploads bucket are removed separately with
 -- `pnpm --filter @nxtgen/backend sales:wipe-uploads` (Supabase forbids deleting storage rows in SQL).
 --
@@ -17,19 +20,19 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. Remove Booking, the old pipeline and every sales row
+-- 1. Move Booking, the old pipeline and every sales row out of the app (into sales_archive)
 -- ---------------------------------------------------------------------------
-delete from public.admin_notifications
- where kind in ('callback', 'quote_request', 'enquiry', 'lead', 'quotation', 'booking', 'booking_moved', 'booking_cancelled');
-delete from public.outbox_events
- where aggregate_type in ('lead', 'quotation', 'appointment')
-    or topic like 'lead.%' or topic like 'quotation.%' or topic like 'appointment.%' or topic = 'estimate.emailed';
-delete from public.audit_logs
- where table_name in ('leads', 'quotations', 'quotation_items', 'activity_notes', 'appointments', 'availability_slots');
+create schema sales_archive;
+revoke all on schema sales_archive from public, anon, authenticated, nxtgen_api;
+comment on schema sales_archive is
+  'Sales data from before the revamp (migration 20261203000012). Owner-only. Drop when no longer needed.';
 
-drop table public.activity_notes, public.quotation_items, public.appointments, public.availability_slots,
-           public.quotations, public.leads cascade;
-
+-- Their triggers keep the old pipeline in step; the archive is frozen, so remove them first.
+drop trigger quotations_sync_lead on public.quotations;
+drop trigger appointments_sync_lead on public.appointments;
+drop trigger leads_guard_status on public.leads;
+drop trigger quotations_guard_pipeline on public.quotations;
+drop trigger appointments_guard_quotation on public.appointments;
 drop function app.sync_lead_pipeline_trigger();
 drop function app.sync_lead_pipeline(uuid);
 drop function app.guard_lead_status();
@@ -38,8 +41,41 @@ drop function app.guard_appointment_quotation();
 drop function app.claim_slot(uuid);
 drop function app.release_slot(uuid);
 
-drop sequence public.appointment_reference_seq, public.quotation_reference_seq;
-drop type public.appointment_status, public.quotation_status, public.lead_status, public.lead_source;
+-- Rows in shared tables that belong to the old sales records: copy to the archive, then remove.
+create table sales_archive.outbox_events as
+  select * from public.outbox_events
+   where aggregate_type in ('lead', 'quotation', 'appointment')
+      or topic like 'lead.%' or topic like 'quotation.%' or topic like 'appointment.%' or topic = 'estimate.emailed';
+create table sales_archive.admin_notifications as
+  select * from public.admin_notifications
+   where kind in ('callback', 'quote_request', 'enquiry', 'lead', 'quotation', 'booking', 'booking_moved', 'booking_cancelled');
+create table sales_archive.audit_logs as
+  select * from public.audit_logs
+   where table_name in ('leads', 'quotations', 'quotation_items', 'activity_notes', 'appointments', 'availability_slots');
+delete from public.admin_notifications where id in (select id from sales_archive.admin_notifications);
+delete from public.outbox_events where id in (select id from sales_archive.outbox_events);
+delete from public.audit_logs where id in (select id from sales_archive.audit_logs);
+
+-- The tables themselves (with their rows, keys, enums and sequences) move as they are.
+do $$
+declare t text;
+begin
+  foreach t in array array['activity_notes', 'quotation_items', 'appointments', 'availability_slots', 'quotations', 'leads'] loop
+    execute format('alter table public.%I set schema sales_archive', t);
+    -- No more audit or row-stamp triggers on frozen history.
+    execute format('drop trigger if exists audit_row on sales_archive.%I', t);
+    execute format('drop trigger if exists touch_row on sales_archive.%I', t);
+    execute format('drop trigger if exists stamp_insert on sales_archive.%I', t);
+    execute format('revoke all on sales_archive.%I from public, anon, authenticated, nxtgen_api', t);
+  end loop;
+end $$;
+alter sequence public.appointment_reference_seq set schema sales_archive;
+alter sequence public.quotation_reference_seq set schema sales_archive;
+alter type public.appointment_status set schema sales_archive;
+alter type public.quotation_status set schema sales_archive;
+alter type public.lead_status set schema sales_archive;
+alter type public.lead_source set schema sales_archive;
+revoke all on all tables in schema sales_archive from public, anon, authenticated, nxtgen_api;
 
 -- Statistics that counted bookings / accepted quotations now count completed visits.
 alter table public.statistics drop constraint statistics_metric_check;
