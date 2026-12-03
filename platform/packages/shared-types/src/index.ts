@@ -7,4 +7,5 @@ export * from './content/blocks';
 export * from './content/site';
 export * from './content/quote';
 export * from './quote/estimate';
+export * from './quote/request';
 export * from './sales';

@@ -1,6 +1,7 @@
 /** Navigation: one list drives the sidebar and the ⌘K command palette. */
 import {
   BarChart3,
+  Calculator,
   CalendarCheck,
   FileStack,
   FileText,
@@ -79,6 +80,13 @@ const ALL_NAV: { section: string; items: NavItem[] }[] = [
     section: 'Catalogue',
     items: [
       { to: '/services', label: 'Services & pricing', icon: Wrench, keywords: 'prices tiers discounts' },
+      {
+        to: '/quote-estimator',
+        label: 'Quote estimator',
+        icon: Calculator,
+        keywords: 'website quote wizard prices questions calculator form',
+        role: 'admin',
+      },
       { to: '/areas', label: 'Service areas', icon: MapPin, keywords: 'locations towns coverage' },
       {
         to: '/forms',

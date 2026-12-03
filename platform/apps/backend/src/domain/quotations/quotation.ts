@@ -1,12 +1,16 @@
-import type { AnswerValue, QuotationStatus } from '@nxtgen/shared-types';
+import type { AnswerValue, QuotationSource, QuotationStatus } from '@nxtgen/shared-types';
 import { DomainError } from '../shared/domain-error';
 
-/** A quotation request submitted on the website with the Owner's form (spec §2.3). */
+/**
+ * A quotation request from the website (spec §2.3): the instant quote wizard (source website_quote,
+ * answers include the server-calculated estimate) or a Form designer form (source form).
+ */
 export interface Quotation {
   id: string;
   reference: string;
-  formId: string;
-  formVersionId: string;
+  source: QuotationSource;
+  formId: string | null;
+  formVersionId: string | null;
   status: QuotationStatus;
   customerName: string;
   email: string | null;

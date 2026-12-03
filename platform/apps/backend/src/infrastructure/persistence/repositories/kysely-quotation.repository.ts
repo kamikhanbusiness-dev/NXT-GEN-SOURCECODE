@@ -15,6 +15,7 @@ import { defined, json, likePattern, versionedUpdate } from './repository.helper
 const toQuotation = (r: Selectable<DB['quotations']>): Quotation => ({
   id: r.id,
   reference: r.reference,
+  source: r.source as Quotation['source'],
   formId: r.form_id,
   formVersionId: r.form_version_id,
   status: r.status,
@@ -46,6 +47,7 @@ export class KyselyQuotationRepository implements QuotationRepository {
     let q = this.database.db.selectFrom('quotations').where('deleted_at', 'is', null);
     if (filter.status?.length) q = q.where('status', 'in', filter.status);
     if (filter.serviceId) q = q.where('service_id', '=', filter.serviceId);
+    if (filter.source) q = q.where('source', '=', filter.source);
     if (filter.q) {
       // Uses the trigram index quotations_search_trgm.
       q = q.where(
@@ -115,6 +117,7 @@ export class KyselyQuotationRepository implements QuotationRepository {
     const row = await this.database.db
       .insertInto('quotations')
       .values({
+        source: q.source,
         form_id: q.formId,
         form_version_id: q.formVersionId,
         customer_name: q.customerName,

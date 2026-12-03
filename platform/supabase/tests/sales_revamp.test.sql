@@ -80,6 +80,12 @@ insert into public.leads (id, full_name, email, email_normalized, source) values
 select pg_temp.expect((select count(*)::text from public.quotations where reference ~ '^Q-\d{4}-\d{6}$' and id::text like '%-0000000000b%'), '4', 'quotations get Q- references');
 select pg_temp.expect((select reference ~ '^L-\d{4}-\d{6}$' from public.leads where id = '00000000-0000-4000-8000-0000000000a1')::text, 'true', 'leads get L- references');
 
+-- Wizard quotations (source website_quote) have no form; Form designer ones must name theirs (migration 0014).
+insert into public.quotations (source, customer_name, phone_e164, phone, answers)
+values ('website_quote', 'Wizard Customer', '+447912345679', '07912 345679', '{"estimate": {"installMin": 1600, "installMax": 2200}}');
+select pg_temp.expect_refused($$insert into public.quotations (source, customer_name, phone_e164) values ('form', 'No Form', '+447912345670')$$,
+  'a form quotation must name its form', 'quotations_form_source');
+
 -- 1. Workers see no quotations or leads ---------------------------------------------------------------
 set local role authenticated;
 select pg_temp.claims('00000000-0000-4000-8000-00000000f002');

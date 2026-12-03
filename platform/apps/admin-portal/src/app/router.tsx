@@ -60,6 +60,9 @@ const MenusPage = lazy(() => import('@/features/site/MenusPage').then((m) => ({ 
 const RedirectsPage = lazy(() =>
   import('@/features/redirects/RedirectsPage').then((m) => ({ default: m.RedirectsPage })),
 );
+const QuoteEstimatorPage = lazy(() =>
+  import('@/features/estimator/QuoteEstimatorPage').then((m) => ({ default: m.QuoteEstimatorPage })),
+);
 const MediaLibraryPage = lazy(() =>
   import('@/features/media/MediaLibrary').then((m) => ({ default: m.MediaLibraryPage })),
 );
@@ -186,6 +189,11 @@ export const router = createBrowserRouter([
                         ],
                       },
                       {
+                        path: 'quote-estimator',
+                        element: <QuoteEstimatorPage />,
+                        handle: { crumb: 'Quote estimator' },
+                      },
+                      {
                         path: 'forms',
                         handle: { crumb: 'Forms' },
                         children: [
@@ -206,7 +214,6 @@ export const router = createBrowserRouter([
                   },
                   // Booking was removed (sales revamp): old links land on Visits.
                   { path: 'appointments', element: <Navigate to="/visits" replace /> },
-                  { path: 'quote-estimator', element: <Navigate to="/forms" replace /> },
                   { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
                   { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },
                   { path: 'faqs', element: <FaqsPage />, handle: { crumb: 'FAQs' } },

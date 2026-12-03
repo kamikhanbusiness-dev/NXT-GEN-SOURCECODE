@@ -38,10 +38,13 @@ export type PriceUnit = (typeof PRICE_UNITS)[number];
 /** Sales: quotations, leads and the visits scheduled from them (see docs/SALES-REVAMP-SPEC.md). */
 export const QUOTATION_STATUSES = ['new', 'scheduled', 'rejected', 'expired'] as const;
 export type QuotationStatus = (typeof QUOTATION_STATUSES)[number];
+/** website_quote = the website's instant quote wizard; form = a Form designer form. */
+export const QUOTATION_SOURCES = ['website_quote', 'form'] as const;
+export type QuotationSource = (typeof QUOTATION_SOURCES)[number];
 
 export const LEAD_STATUSES = ['new', 'contacted', 'visit_scheduled', 'not_interested'] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
-export const LEAD_SOURCES = ['contact_form', 'callback', 'manual'] as const;
+export const LEAD_SOURCES = ['contact_form', 'callback', 'estimate_email', 'manual'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 export const VISIT_STATUSES = ['scheduled', 'done'] as const;

@@ -1,4 +1,4 @@
-import type { QuotationStatus } from '@nxtgen/shared-types';
+import type { QuotationSource, QuotationStatus } from '@nxtgen/shared-types';
 import type { Quotation } from './quotation';
 import type { ListResult, Paging, Versioned } from '../shared/repository';
 
@@ -6,10 +6,12 @@ export interface QuotationFilter {
   q?: string;
   status?: QuotationStatus[];
   serviceId?: string;
+  source?: QuotationSource;
 }
 
 export type NewQuotation = Pick<
   Quotation,
+  | 'source'
   | 'formId'
   | 'formVersionId'
   | 'customerName'

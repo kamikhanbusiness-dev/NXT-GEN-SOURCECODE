@@ -32,7 +32,7 @@ export class QuotationUseCases {
   ) {}
 
   async list(q: ListQuotationsQueryDto) {
-    const filter = { q: q.q, status: q.status, serviceId: q.serviceId };
+    const filter = { q: q.q, status: q.status, serviceId: q.serviceId, source: q.source };
     if (q.cursor !== undefined) {
       const rows = await this.quotations.listByCursor(filter, decodeCursor(q.cursor || undefined), q.pageSize);
       return toCursorPage(rows, q.pageSize, (r) => ({ at: r.submittedAt.toISOString(), id: r.id }));
@@ -54,7 +54,7 @@ export class QuotationUseCases {
     const q = await this.find(id);
     const [activity, formVersion, service, visit] = await Promise.all([
       this.activity.list({ quotationId: id }),
-      this.forms.findVersion(q.formVersionId),
+      q.formVersionId ? this.forms.findVersion(q.formVersionId) : null,
       q.serviceId ? this.pricing.findServiceRef(q.serviceId) : null,
       this.visitRepo.findBySource({ quotationId: id }),
     ]);
