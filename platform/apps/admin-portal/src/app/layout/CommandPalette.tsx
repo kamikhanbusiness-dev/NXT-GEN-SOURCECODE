@@ -62,7 +62,7 @@ export function CommandPalette() {
     const go = (to: string) => () => navigate(to);
     const pages: Command[] = NAV.flatMap((g) =>
       g.items
-        .filter((i) => !i.role || can(i.role))
+        .filter((i) => can(i.role ?? 'viewer'))
         .map((i) => ({
           id: `nav:${i.to}`,
           label: i.label,

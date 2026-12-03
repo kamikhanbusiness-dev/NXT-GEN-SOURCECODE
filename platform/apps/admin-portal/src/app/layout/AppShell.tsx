@@ -34,7 +34,7 @@ const initials = (name = '') =>
     .toUpperCase();
 
 export function AppShell() {
-  const { me, signOut } = useAuth();
+  const { me, signOut, can } = useAuth();
   const { theme, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState(() => {
@@ -141,7 +141,7 @@ export function AppShell() {
                   View site
                 </a>
               </Button>
-              <NotificationBell />
+              {can('viewer') && <NotificationBell />}
               <Hint label={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
                 <Button
                   variant="ghost"

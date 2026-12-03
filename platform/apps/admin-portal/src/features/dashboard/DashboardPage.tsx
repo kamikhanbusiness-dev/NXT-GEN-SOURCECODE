@@ -2,9 +2,9 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
-  Calculator,
-  CalendarClock,
+  CalendarCheck,
   FilePenLine,
+  FormInput,
   FileText,
   HelpCircle,
   ImagePlus,
@@ -25,26 +25,36 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { call, client } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ago, dateTime, money, titleCase } from '@/lib/utils';
+import { ago, cn } from '@/lib/utils';
+import { dayHint, visitWhen } from '@/features/sales/shared';
 
 interface Metrics {
   newQuotations: number;
   quotationsThisWeek: number;
   newLeads: number;
   leadsThisWeek: number;
-  upcomingAppointments: number;
+  visitsToday: number;
+  visitsOverdue: number;
+  visitsNextWeek: number;
   pendingReviews: number;
-  leadPipeline: Record<string, number>;
   recentQuotations: {
     id: string;
     reference: string;
     customerName: string;
     status: string;
-    totalMinor: number;
-    currency: string;
+    postcode: string | null;
     submittedAt: string;
   }[];
-  nextAppointments: { id: string; reference: string; customerName: string; startsAt: string; status: string }[];
+  upcomingVisits: {
+    id: string;
+    reference: string;
+    customerName: string;
+    postcode: string | null;
+    dueDate: string;
+    dueTime: string | null;
+    assigneeName: string | null;
+    overdue: boolean;
+  }[];
   trend: { day: string; quotations: number; leads: number }[];
 }
 
@@ -154,6 +164,8 @@ function Trend({ data }: { data: Metrics['trend'] }) {
 
 export function DashboardPage() {
   const { me, can } = useAuth();
+  // Sales figures are for owners; other roles see website and reviews only.
+  const owner = can('admin');
   const q = useQuery({
     queryKey: ['dashboard'],
     queryFn: () => call(() => client.GET('/admin/v1/dashboard')) as unknown as Promise<Metrics>,
@@ -168,12 +180,12 @@ export function DashboardPage() {
     ? [
         { to: '/pages', label: 'Edit website pages', icon: FilePenLine },
         { to: '/posts/new', label: 'Write an article', icon: PenLine },
-        { to: '/quote-estimator', label: 'Update quote prices', icon: Calculator },
+        { to: '/forms', label: 'Quotation form', icon: FormInput },
         { to: '/media?upload=1', label: 'Upload photos', icon: ImagePlus },
       ]
     : [
         ...(can('admin') ? [{ to: '/settings', label: 'Site settings', icon: Settings2 }] : []),
-        { to: '/quote-estimator', label: 'Quote prices', icon: Calculator },
+        ...(owner ? [{ to: '/forms', label: 'Quotation form', icon: FormInput }] : []),
         { to: '/services', label: 'Services', icon: Wrench },
         { to: '/faqs', label: 'FAQs', icon: HelpCircle },
       ];
@@ -191,28 +203,33 @@ export function DashboardPage() {
       ) : (
         <div className="stagger grid gap-4 sm:gap-5">
           <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            <Kpi
-              label="New quotations"
-              value={m?.newQuotations}
-              sub={m && `${m.quotationsThisWeek} in the last 7 days`}
-              icon={FileText}
-              to="/quotations?status=new"
-            />
-            <Kpi
-              label="New leads"
-              value={m?.newLeads}
-              sub={m && `${m.leadsThisWeek} in the last 7 days`}
-              icon={Users}
-              tone="info"
-              to="/leads?status=new"
-            />
-            <Kpi
-              label="Bookings next 7 days"
-              value={m?.upcomingAppointments}
-              icon={CalendarClock}
-              tone="success"
-              to="/appointments"
-            />
+            {owner && (
+              <>
+                <Kpi
+                  label="Quotations to review"
+                  value={m?.newQuotations}
+                  sub={m && `${m.quotationsThisWeek} received in the last 7 days`}
+                  icon={FileText}
+                  to="/quotations"
+                />
+                <Kpi
+                  label="New leads"
+                  value={m?.newLeads}
+                  sub={m && `${m.leadsThisWeek} in the last 7 days`}
+                  icon={Users}
+                  tone="info"
+                  to="/leads"
+                />
+                <Kpi
+                  label="Visits today"
+                  value={m?.visitsToday}
+                  sub={m && (m.visitsOverdue ? `${m.visitsOverdue} overdue` : `${m.visitsNextWeek} more this week`)}
+                  icon={CalendarCheck}
+                  tone="success"
+                  to={m?.visitsOverdue ? '/visits?tab=overdue' : '/visits'}
+                />
+              </>
+            )}
             <Kpi
               label="Reviews to moderate"
               value={m?.pendingReviews}
@@ -265,108 +282,103 @@ export function DashboardPage() {
               </div>
             </CardContent>
           </Card>
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Enquiries, last 30 days</CardTitle>
-              </CardHeader>
-              <CardContent>{m ? <Trend data={m.trend} /> : <Skeleton className="h-32" />}</CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Lead pipeline</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {!m ? (
-                  <Skeleton className="h-28" />
-                ) : Object.keys(m.leadPipeline).length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No leads yet.</p>
-                ) : (
-                  Object.entries(m.leadPipeline).map(([s, n]) => (
-                    <Link
-                      key={s}
-                      to={`/leads?status=${s}`}
-                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[12.5px] transition-colors hover:bg-accent"
-                    >
-                      <span>{titleCase(s)}</span>
-                      <span className="font-semibold tabular-nums">{n}</span>
+          {owner && (
+            <>
+              <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+                <Card className="lg:col-span-2">
+                  <CardHeader>
+                    <CardTitle>Enquiries, last 30 days</CardTitle>
+                  </CardHeader>
+                  <CardContent>{m ? <Trend data={m.trend} /> : <Skeleton className="h-32" />}</CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex-row items-center justify-between">
+                    <CardTitle>Visits this week</CardTitle>
+                    <Link to="/visits" className="text-xs text-primary hover:underline">
+                      All visits
                     </Link>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          </div>
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Latest quotations</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0 pb-2">
-                {!m ? (
-                  <div className="space-y-2 p-5">
-                    <Skeleton className="h-10" />
-                    <Skeleton className="h-10" />
-                  </div>
-                ) : m.recentQuotations.length === 0 ? (
-                  <EmptyState
-                    title="No quotations yet"
-                    description="They appear here as soon as the website form is used."
-                  />
-                ) : (
-                  <ul className="divide-y">
-                    {m.recentQuotations.map((r) => (
-                      <li key={r.id}>
-                        <Link
-                          to={`/quotations/${r.id}`}
-                          className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60 sm:px-5"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium">{r.customerName}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {r.reference} · {ago(r.submittedAt)}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-sm tabular-nums">{money(r.totalMinor, r.currency)}</span>
+                  </CardHeader>
+                  <CardContent className="p-0 pb-2">
+                    {!m ? (
+                      <div className="space-y-2 p-5">
+                        <Skeleton className="h-10" />
+                      </div>
+                    ) : m.upcomingVisits.length === 0 ? (
+                      <EmptyState
+                        title="Nothing scheduled"
+                        icon={CalendarCheck}
+                        description="Schedule visits from quotations and leads."
+                      />
+                    ) : (
+                      <ul className="divide-y">
+                        {m.upcomingVisits.map((v) => (
+                          <li key={v.id}>
+                            <Link
+                              to={`/visits/${v.id}`}
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60 sm:px-5"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate font-medium">{v.customerName}</p>
+                                <p className="truncate text-xs text-muted-foreground">
+                                  {[v.assigneeName, v.postcode].filter(Boolean).join(' · ')}
+                                </p>
+                              </div>
+                              <p
+                                className={cn(
+                                  'shrink-0 text-right text-xs tabular-nums',
+                                  v.overdue ? 'font-medium text-destructive' : 'text-muted-foreground',
+                                )}
+                              >
+                                {v.overdue ? 'Overdue' : (dayHint(v.dueDate) ?? visitWhen(v.dueDate, null))}
+                                {v.dueTime && <span className="block">{v.dueTime}</span>}
+                              </p>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Latest quotations</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 pb-2">
+                  {!m ? (
+                    <div className="space-y-2 p-5">
+                      <Skeleton className="h-10" />
+                      <Skeleton className="h-10" />
+                    </div>
+                  ) : m.recentQuotations.length === 0 ? (
+                    <EmptyState
+                      title="No quotations yet"
+                      description="They appear here as soon as the website’s quotation form is used."
+                    />
+                  ) : (
+                    <ul className="divide-y">
+                      {m.recentQuotations.map((r) => (
+                        <li key={r.id}>
+                          <Link
+                            to={`/quotations/${r.id}`}
+                            className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60 sm:px-5"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-medium">{r.customerName}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {[r.reference, r.postcode, ago(r.submittedAt)].filter(Boolean).join(' · ')}
+                              </p>
+                            </div>
                             <StatusBadge status={r.status} />
-                          </div>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Upcoming bookings</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0 pb-2">
-                {!m ? (
-                  <div className="space-y-2 p-5">
-                    <Skeleton className="h-10" />
-                  </div>
-                ) : m.nextAppointments.length === 0 ? (
-                  <EmptyState title="No upcoming bookings" icon={CalendarClock} />
-                ) : (
-                  <ul className="divide-y">
-                    {m.nextAppointments.map((a) => (
-                      <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
-                        <div>
-                          <p className="font-medium">{a.customerName}</p>
-                          <p className="text-xs text-muted-foreground">{a.reference}</p>
-                        </div>
-                        <div className="text-right text-sm">
-                          <p className="tabular-nums">{dateTime(a.startsAt)}</p>
-                          <StatusBadge status={a.status} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          )}
         </div>
       )}
     </>

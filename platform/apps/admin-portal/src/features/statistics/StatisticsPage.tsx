@@ -83,8 +83,7 @@ export const StatisticsPage = () => (
             options: [
               { value: 'approved_reviews_count', label: 'Number of approved reviews' },
               { value: 'average_rating', label: 'Average review rating' },
-              { value: 'completed_appointments', label: 'Completed bookings' },
-              { value: 'accepted_quotations', label: 'Accepted quotations' },
+              { value: 'completed_visits', label: 'Completed visits' },
               { value: 'years_since', label: 'Years since a year (e.g. years trading)' },
             ],
           },

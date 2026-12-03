@@ -122,18 +122,17 @@ function ServiceEditor({ service }: { service?: Service }) {
       await changeStatus.mutateAsync({ id: service.id, body: { status, version: service.version } });
     } catch (e) {
       if (!(e instanceof ApiError) || e.code !== 'SERVICE_IN_USE') return toastError(e);
-      const d = e.details as { openQuotations: number; upcomingAppointments: number; canForce: boolean };
+      const d = e.details as { openQuotations: number; upcomingVisits: number; canForce: boolean };
       if (!d.canForce) return toastError(e);
       const ok = await confirm({
         title: 'This service is in use',
         description: (
           <div className="space-y-2">
             <p>
-              It has <b>{d.openQuotations}</b> open quotation(s) and <b>{d.upcomingAppointments}</b> upcoming
-              booking(s).
+              It has <b>{d.openQuotations}</b> new quotation(s) and <b>{d.upcomingVisits}</b> scheduled visit(s).
             </p>
             <p>
-              Deactivating hides it from the website and new enquiries. Existing quotations and bookings keep it and are
+              Deactivating hides it from the website and new enquiries. Existing quotations and visits keep it and are
               not cancelled.
             </p>
           </div>

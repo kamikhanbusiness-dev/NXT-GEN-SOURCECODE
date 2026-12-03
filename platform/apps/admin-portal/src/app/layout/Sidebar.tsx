@@ -70,7 +70,7 @@ export function Sidebar({
         )}
       >
         {NAV.map((group) => {
-          const items = group.items.filter((i) => !i.role || can(i.role));
+          const items = group.items.filter((i) => can(i.role ?? 'viewer'));
           if (!items.length) return null;
           return (
             <div key={group.section}>
