@@ -33,6 +33,7 @@ import { ago, cn } from '@/lib/utils';
 import { siteUrl } from '@/features/pages/api';
 import { SaveBar, useDirtyGuard } from '@/features/site/SiteSettingsPage';
 import { QuoteFormSections } from './QuoteFormSections';
+import { EstimatorPreview } from './EstimatorPreview';
 
 type Versioned = { data: QuoteEstimator; version: number; updatedAt: string };
 type Path = (string | number)[];
@@ -42,15 +43,19 @@ function RangeInput({
   onChange,
   error,
   label,
+  fluid = false,
 }: {
   value: PriceRange | undefined;
   onChange: (v: PriceRange | undefined) => void;
   error?: string;
   label: string;
+  /** Fill the available width (inside small cards) instead of fixed-width boxes. */
+  fluid?: boolean;
 }) {
   const [min, max] = value ?? [undefined, undefined];
+  const box = fluid ? 'w-full min-w-0' : 'w-full sm:w-[104px]';
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0 gap-1">
       <div className="flex items-center gap-1.5">
         <NumberInput
           aria-label={`${label}: lowest £`}
@@ -58,7 +63,7 @@ function RangeInput({
           value={min}
           onChange={(v) => onChange([v ?? 0, max ?? v ?? 0])}
           invalid={!!error}
-          className="w-full sm:w-[104px]"
+          className={box}
         />
         <span className="text-xs text-muted-foreground" aria-hidden>
           –
@@ -69,7 +74,7 @@ function RangeInput({
           value={max}
           onChange={(v) => onChange([min ?? 0, v ?? 0])}
           invalid={!!error}
-          className="w-full sm:w-[104px]"
+          className={box}
         />
       </div>
       {error && <span className="text-xs text-destructive">{error}</span>}
@@ -213,8 +218,9 @@ export function QuoteEstimatorPage() {
       className="min-w-40"
     />
   );
-  const range = (p: Path, l: string) => (
+  const range = (p: Path, l: string, fluid = false) => (
     <RangeInput
+      fluid={fluid}
       label={l}
       value={p.reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], d) as PriceRange}
       onChange={(v) => set(p, v)}
@@ -237,15 +243,18 @@ export function QuoteEstimatorPage() {
     <>
       <PageHeader
         title="Quote estimator"
-        description="Everything about the website’s instant quote: who gets new requests, what the form asks, and the prices (visitors see a range, so give each price a lowest and highest figure)."
+        description="Everything about the website’s instant quote: what the form asks and the prices (visitors see a range, so give each price a lowest and highest figure)."
         meta={<span>Last saved {ago(q.data!.updatedAt)}</span>}
         actions={
-          <Button variant="outline" asChild>
-            <a href={siteUrl('/get-a-quote')} target="_blank" rel="noreferrer">
-              <ExternalLink />
-              Open the quote page
-            </a>
-          </Button>
+          <>
+            <EstimatorPreview data={d} dirty={dirty} />
+            <Button variant="outline" asChild>
+              <a href={siteUrl('/get-a-quote')} target="_blank" rel="noreferrer">
+                <ExternalLink />
+                Open the quote page
+              </a>
+            </Button>
+          </>
         }
       />
       {!canEdit && (
@@ -348,20 +357,22 @@ export function QuoteEstimatorPage() {
                         return (
                           <div
                             key={size}
-                            className={cn('flex items-center gap-2 rounded-lg border p-2', !v && 'bg-muted/40')}
+                            className={cn('grid min-w-0 gap-2 rounded-lg border p-2.5', !v && 'bg-muted/40')}
                           >
-                            <span className="w-14 shrink-0 text-[13px] font-medium tabular-nums">{size} kW</span>
-                            {v ? (
-                              range([...base, 'perIndoorUnit', size], `${u.label} ${size} kW`)
-                            ) : (
-                              <span className="flex-1 text-xs text-muted-foreground">Not sold</span>
-                            )}
-                            <Switch
-                              className="ml-auto"
-                              aria-label={`Sell ${size} kW ${u.label}`}
-                              checked={!!v}
-                              onCheckedChange={(on) => set([...base, 'perIndoorUnit', size], on ? [0, 0] : undefined)}
-                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[13px] font-medium tabular-nums">{size} kW</span>
+                              <span className="flex items-center gap-2">
+                                {!v && <span className="text-xs text-muted-foreground">Not sold</span>}
+                                <Switch
+                                  aria-label={`Sell ${size} kW ${u.label}`}
+                                  checked={!!v}
+                                  onCheckedChange={(on) =>
+                                    set([...base, 'perIndoorUnit', size], on ? [0, 0] : undefined)
+                                  }
+                                />
+                              </span>
+                            </div>
+                            {v && range([...base, 'perIndoorUnit', size], `${u.label} ${size} kW`, true)}
                           </div>
                         );
                       })}
