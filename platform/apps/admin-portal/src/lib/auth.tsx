@@ -18,6 +18,10 @@ interface AuthState {
   me: Me | null;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Emails a password-reset link to /auth/reset. Resolves the same whether or not the email has an account. */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Sets the password of the signed-in user (after an invite or reset link). */
+  setPassword(password: string): Promise<void>;
   can(role: AdminRole): boolean;
 }
 
@@ -74,6 +78,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       async signOut() {
         await supabase.auth.signOut();
+      },
+      async requestPasswordReset(email) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/reset`,
+        });
+        // Only surface rate limiting; anything else would reveal whether the email has an account.
+        if (error?.status === 429) throw new Error('Too many requests. Wait a minute and try again.');
+      },
+      async setPassword(password) {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error)
+          throw new Error(
+            error.code === 'same_password' ? 'Choose a password different from your current one' : error.message,
+          );
       },
       can: (role) => hasRole(meQuery.data?.role, role),
     }),

@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { AppShell } from './layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { SetPasswordPage } from '@/features/auth/SetPasswordPage';
 import { RouteError } from './layout/RouteError';
 
 // Route-level code splitting: each module loads on first visit.
@@ -130,6 +131,9 @@ const cmsRoutes: RouteObject[] = CMS_ENABLED
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage />, errorElement: <RouteError /> },
+  // Targets of the emailed links: admin invite (API redirect_to) and password reset.
+  { path: '/auth/accept', element: <SetPasswordPage />, errorElement: <RouteError /> },
+  { path: '/auth/reset', element: <SetPasswordPage />, errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
     errorElement: <RouteError />,
