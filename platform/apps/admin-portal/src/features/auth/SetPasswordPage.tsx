@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Input } from '@/components/ui/input';
 import { FormRow } from '@/components/common/FormRow';
 import { useAuth } from '@/lib/auth';
@@ -52,7 +52,7 @@ export function SetPasswordPage() {
     return (
       <AuthLayout title={title}>
         <div className="grid place-items-center py-6 text-muted-foreground">
-          <Loader2 className="animate-spin" />
+          <Spinner />
         </div>
       </AuthLayout>
     );
@@ -111,7 +111,7 @@ export function SetPasswordPage() {
           />
         </FormRow>
         <Button type="submit" size="lg" className="mt-1 w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
+          {form.formState.isSubmitting && <Spinner />}
           {isInvite ? 'Set password and continue' : 'Save new password'}
         </Button>
       </form>

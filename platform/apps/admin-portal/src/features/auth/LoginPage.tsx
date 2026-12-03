@@ -3,8 +3,8 @@ import { Navigate, useLocation } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Input } from '@/components/ui/input';
 import { FormRow } from '@/components/common/FormRow';
 import { useAuth } from '@/lib/auth';
@@ -101,7 +101,7 @@ function SignInForm({ email, onForgot }: { email: string; onForgot(email: string
           />
         </FormRow>
         <Button type="submit" size="lg" className="mt-1 w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
+          {form.formState.isSubmitting && <Spinner />}
           Sign in
         </Button>
       </form>
@@ -158,7 +158,7 @@ function ForgotForm({ email, onBack }: { email: string; onBack(email: string): v
             />
           </FormRow>
           <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
+            {form.formState.isSubmitting && <Spinner />}
             Email me a reset link
           </Button>
         </form>

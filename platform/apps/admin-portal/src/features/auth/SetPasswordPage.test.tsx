@@ -9,7 +9,6 @@ const auth = vi.hoisted(() => ({
   setPassword: vi.fn(),
 }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => auth }));
-vi.mock('@/app/layout/Sidebar', () => ({ BrandMark: () => null }));
 
 function renderAt(path: string) {
   const router = createMemoryRouter(

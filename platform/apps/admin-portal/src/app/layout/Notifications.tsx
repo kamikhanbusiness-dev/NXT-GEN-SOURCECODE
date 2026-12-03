@@ -236,7 +236,7 @@ export function NotificationBell() {
         >
           {unread ? <BellRing /> : <Bell />}
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground ring-2 ring-background tabular-nums">
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 animate-pop place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground ring-2 ring-background tabular-nums">
               {unread > 99 ? '99+' : unread}
             </span>
           )}
@@ -247,7 +247,7 @@ export function NotificationBell() {
           align="end"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 flex max-h-[min(560px,calc(100dvh-80px))] w-[380px] max-w-[calc(100vw-24px)] animate-pop flex-col overflow-hidden rounded-xl border bg-popover shadow-pop"
+          className="z-50 flex max-h-[min(560px,calc(100dvh-80px))] w-[380px] max-w-[calc(100vw-24px)] animate-pop flex-col overflow-hidden rounded-xl border bg-popover shadow-pop data-[state=closed]:animate-pop-out"
         >
           <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
             <div>

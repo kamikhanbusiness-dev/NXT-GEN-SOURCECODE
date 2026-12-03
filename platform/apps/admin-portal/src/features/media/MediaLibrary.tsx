@@ -6,8 +6,9 @@ import * as React from 'react';
 import { useSearchParams } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Check, Copy, ImagePlus, Loader2, Search, Trash2, UploadCloud } from 'lucide-react';
+import { Check, Copy, ImagePlus, Search, Trash2, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -179,7 +180,7 @@ function MediaGrid({
               className="grid aspect-square place-items-center rounded-xl border bg-muted/50 text-xs text-muted-foreground"
             >
               <span className="flex flex-col items-center gap-2 px-2 text-center">
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner />
                 <span className="line-clamp-2 break-all">{name}</span>
               </span>
             </li>
@@ -319,7 +320,7 @@ function Details({ item, onClose }: { item: MediaItem; onClose: () => void }) {
         <div className="flex flex-wrap gap-2">
           {can('editor') && (
             <Button size="sm" disabled={alt.trim() === item.alt || save.isPending} onClick={() => save.mutate()}>
-              {save.isPending && <Loader2 className="animate-spin" />}
+              {save.isPending && <Spinner />}
               Save alt text
             </Button>
           )}

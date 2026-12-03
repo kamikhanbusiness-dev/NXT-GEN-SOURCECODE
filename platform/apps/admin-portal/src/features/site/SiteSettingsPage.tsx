@@ -7,7 +7,6 @@ import {
   AlertCircle,
   Building2,
   Clock,
-  Loader2,
   Megaphone,
   Phone,
   Plus,
@@ -24,6 +23,7 @@ import { SitePreview } from './SitePreview';
 import { ContentTab, TitleBuilder } from './ContentTab';
 import { LinkPicker } from '@/components/cms/LinkPicker';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -122,7 +122,7 @@ export function SaveBar({
           Reset
         </Button>
         <Button size="sm" onClick={onSave} disabled={saving || errorCount > 0}>
-          {saving ? <Loader2 className="animate-spin" /> : <Save />}
+          {saving ? <Spinner /> : <Save />}
           Save
         </Button>
       </div>

@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } from 'react-router';
 import { CMS_ENABLED } from './features';
-import { Loader2 } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { AppSplash, PageLoader } from '@/components/common/Loaders';
 import { useAuth } from '@/lib/auth';
 import { AppShell } from './layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -66,19 +67,16 @@ const MediaLibraryPage = lazy(() =>
 const UsersPage = lazy(() => import('@/features/users/UsersPage').then((m) => ({ default: m.UsersPage })));
 const AuditPage = lazy(() => import('@/features/audit/AuditPage').then((m) => ({ default: m.AuditPage })));
 
-const Spinner = () => (
-  <div className="grid min-h-[50vh] place-items-center" role="status" aria-label="Loading">
-    <Loader2 className="size-6 animate-spin text-muted-foreground" />
-  </div>
-);
-
 function NotFound() {
   return (
     <div className="grid min-h-[50vh] place-items-center text-center">
-      <div>
-        <p className="font-mono text-sm text-muted-foreground">404</p>
+      <div className="flex flex-col items-center">
+        <div className="mb-4 grid size-11 place-items-center rounded-xl border bg-card shadow-raised">
+          <Compass className="size-5 text-muted-foreground" aria-hidden />
+        </div>
+        <p className="font-mono text-[11px] tracking-widest text-muted-foreground">404</p>
         <h1 className="mt-1 text-lg font-semibold">This screen doesn’t exist</h1>
-        <p className="mt-1 text-[13.5px] text-muted-foreground">Use the sidebar or press ⌘K to find what you need.</p>
+        <p className="mt-1 text-[12.5px] text-muted-foreground">Use the sidebar or press ⌘K to find what you need.</p>
       </div>
     </div>
   );
@@ -88,10 +86,10 @@ function NotFound() {
 function RequireAuth() {
   const { status } = useAuth();
   const location = useLocation();
-  if (status === 'loading') return <Spinner />;
+  if (status === 'loading') return <AppSplash />;
   if (status !== 'ready') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return (
-    <Suspense fallback={<Spinner />}>
+    <Suspense fallback={<PageLoader />}>
       <Outlet />
     </Suspense>
   );

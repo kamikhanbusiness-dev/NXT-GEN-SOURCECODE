@@ -70,7 +70,7 @@ export const NativeSelect = React.forwardRef<HTMLButtonElement, Props>(
           onBlur={onBlur as unknown as React.FocusEventHandler<HTMLButtonElement>}
           className={cn(
             field,
-            'group h-9 items-center justify-between gap-2 py-1 pr-2.5 text-left data-[placeholder]:text-muted-foreground data-[state=open]:border-ring data-[state=open]:ring-3 data-[state=open]:ring-ring/20 [&>span]:min-w-0 [&>span]:truncate',
+            'group h-8.5 items-center justify-between gap-2 py-1 pr-2.5 text-left data-[placeholder]:text-muted-foreground data-[state=open]:border-ring data-[state=open]:ring-3 data-[state=open]:ring-ring/20 [&>span]:min-w-0 [&>span]:truncate',
             className,
           )}
         >
@@ -87,7 +87,7 @@ export const NativeSelect = React.forwardRef<HTMLButtonElement, Props>(
             position="popper"
             sideOffset={4}
             collisionPadding={8}
-            className="z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] animate-pop overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-pop"
+            className="z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] animate-pop overflow-hidden data-[state=closed]:animate-pop-out rounded-xl border bg-popover text-popover-foreground shadow-pop"
           >
             <S.Viewport className="scrollbar-thin max-h-[inherit] overflow-y-auto p-1">
               {options.map((o) => (
@@ -96,7 +96,7 @@ export const NativeSelect = React.forwardRef<HTMLButtonElement, Props>(
                   value={toRadix(o.value)}
                   disabled={o.disabled}
                   textValue={o.text}
-                  className="relative flex cursor-default select-none items-center rounded-lg py-1.5 pl-2 pr-8 text-[13px] outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[state=checked]:font-medium"
+                  className="relative flex cursor-default select-none items-center rounded-md py-1.5 pl-2 pr-8 text-[12.5px] transition-colors outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[state=checked]:font-medium"
                 >
                   <S.ItemText>{o.label}</S.ItemText>
                   <S.ItemIndicator className="absolute right-2 inline-flex">

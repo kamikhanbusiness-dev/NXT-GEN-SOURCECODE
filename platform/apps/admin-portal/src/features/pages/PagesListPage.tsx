@@ -2,8 +2,9 @@ import * as React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ExternalLink, FilePlus2, FileStack, Loader2, Lock, Plus } from 'lucide-react';
+import { ExternalLink, FilePlus2, FileStack, Lock, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
@@ -118,7 +119,7 @@ function NewPageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
               Cancel
             </Button>
             <Button type="submit" disabled={create.isPending}>
-              {create.isPending && <Loader2 className="animate-spin" />}
+              {create.isPending && <Spinner />}
               Create page
             </Button>
           </DialogFooter>

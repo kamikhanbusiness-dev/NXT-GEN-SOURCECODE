@@ -9,6 +9,8 @@ import { CornerDownLeft, ExternalLink, FilePlus2, LogOut, Moon, PenLine, Search,
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { BrandMark } from '@/components/brand/Logo';
+import { Kbd } from '@/components/ui/kbd';
 import { NAV } from '../nav';
 import { CMS_ENABLED } from '../features';
 
@@ -162,9 +164,9 @@ export function CommandPalette() {
   return (
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 animate-in bg-[rgb(9_12_18/0.4)] backdrop-blur-[2px]" />
+        <D.Overlay className="fixed inset-0 z-50 animate-in bg-overlay backdrop-blur-[3px] data-[state=closed]:animate-out" />
         <D.Content
-          className="fixed left-1/2 top-[14vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 animate-pop overflow-hidden rounded-2xl border bg-popover shadow-pop"
+          className="fixed left-1/2 top-3 z-50 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 animate-pop overflow-hidden rounded-2xl border bg-popover shadow-pop outline-none data-[state=closed]:animate-pop-out sm:top-[14vh]"
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
               e.preventDefault();
@@ -189,13 +191,13 @@ export function CommandPalette() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search screens and actions…"
-              className="h-12 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+              className="h-12 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground/70"
               role="combobox"
               aria-expanded
               aria-controls="command-results"
               aria-activedescendant={results[active] ? `cmd-${results[active]!.id}` : undefined}
             />
-            <kbd className="rounded border bg-muted px-1.5 text-[11px] text-muted-foreground">Esc</kbd>
+            <Kbd className="hidden sm:inline-flex">Esc</Kbd>
           </div>
           <div
             ref={listRef}
@@ -204,11 +206,15 @@ export function CommandPalette() {
             className="scrollbar-thin max-h-[min(420px,60vh)] overflow-y-auto p-2"
           >
             {results.length === 0 && (
-              <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>
+              <p className="animate-in px-3 py-10 text-center text-[12.5px] text-muted-foreground">
+                Nothing matches “{query}”.
+              </p>
             )}
             {Object.entries(groups).map(([group, items]) => (
               <div key={group} className="pb-1">
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">{group}</p>
+                <p className="px-2.5 pt-2 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground/80 uppercase">
+                  {group}
+                </p>
                 {items.map(({ c, i }) => (
                   <div
                     key={c.id}
@@ -219,14 +225,18 @@ export function CommandPalette() {
                     onMouseMove={() => setActive(i)}
                     onClick={() => run(c)}
                     className={cn(
-                      'flex h-9 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-[13.5px]',
+                      'flex h-9 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-[13px] transition-colors duration-100',
                       i === active ? 'bg-accent text-foreground' : 'text-foreground/90',
                     )}
                   >
-                    <c.icon
-                      className={cn('size-4 shrink-0', i === active ? 'text-primary' : 'text-muted-foreground')}
-                      aria-hidden
-                    />
+                    <span
+                      className={cn(
+                        'grid size-6 shrink-0 place-items-center rounded-md border transition-colors',
+                        i === active ? 'border-primary/20 bg-primary/10 text-primary' : 'bg-card text-muted-foreground',
+                      )}
+                    >
+                      <c.icon className="size-3.5" aria-hidden />
+                    </span>
                     <span className="flex-1 truncate">{c.label}</span>
                     {i === active && <CornerDownLeft className="size-3.5 text-muted-foreground" aria-hidden />}
                   </div>
@@ -234,14 +244,18 @@ export function CommandPalette() {
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-4 border-t bg-muted/40 px-4 py-2 text-[11px] text-muted-foreground">
-            <span>
-              <kbd className="font-sans">↑↓</kbd> to move
+          <div className="hidden items-center gap-4 border-t bg-muted/40 px-4 py-2 text-[11px] text-muted-foreground sm:flex">
+            <span className="flex items-center gap-1">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd> to move
             </span>
-            <span>
-              <kbd className="font-sans">↵</kbd> to open
+            <span className="flex items-center gap-1">
+              <Kbd>↵</Kbd> to open
             </span>
-            <span className="ml-auto">NXTGEN Admin</span>
+            <span className="ml-auto flex items-center gap-1.5">
+              <BrandMark className="size-4 rounded" />
+              NXTGEN Admin
+            </span>
           </div>
         </D.Content>
       </D.Portal>

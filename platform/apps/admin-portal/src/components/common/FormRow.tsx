@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export function FieldError({ message, id }: { message?: string; id?: string }) {
   return message ? (
-    <p id={id} role="alert" className="text-xs text-destructive">
+    <p id={id} role="alert" className="animate-in text-[11.5px] text-destructive">
       {message}
     </p>
   ) : null;
@@ -26,11 +26,11 @@ export function FormRow({
 }) {
   return (
     <div className={cn('grid content-start gap-1.5', className)}>
-      <label htmlFor={htmlFor} className="text-[13px] font-medium">
+      <label htmlFor={htmlFor} className="text-[12.5px] font-medium">
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p className="text-[11.5px] leading-snug text-muted-foreground">{hint}</p>}
       <FieldError id={`${htmlFor}-error`} message={error} />
     </div>
   );

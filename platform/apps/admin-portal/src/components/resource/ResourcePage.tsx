@@ -138,6 +138,8 @@ export function ResourcePage({ cfg }: { cfg: ResourceConfig }) {
                     key={a.label}
                     variant="ghost"
                     size="sm"
+                    aria-label={a.label}
+                    className={a.label === 'Delete' ? 'hover:bg-destructive/8 hover:text-destructive' : undefined}
                     disabled={act.isPending}
                     onClick={async () => {
                       if (
@@ -149,7 +151,7 @@ export function ResourcePage({ cfg }: { cfg: ResourceConfig }) {
                     }}
                   >
                     <a.icon />
-                    {a.label}
+                    <span className="hidden sm:inline">{a.label}</span>
                   </Button>
                 ))}
             </div>
