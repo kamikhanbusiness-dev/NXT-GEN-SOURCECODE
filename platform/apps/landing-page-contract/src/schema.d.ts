@@ -1215,6 +1215,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProjects_list"];
+        put?: never;
+        post: operations["AdminProjects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProjects_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminProjects_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminProjects_update"];
+        trace?: never;
+    };
+    "/admin/v1/projects/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminProjects_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/projects/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminProjects_reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/pages": {
         parameters: {
             query?: never;
@@ -1800,6 +1864,39 @@ export interface paths {
             cookie?: never;
         };
         get: operations["PublicContent_testimonials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Our work: published projects with their photo galleries, in display order */
+        get: operations["PublicContent_projects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/projects/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicContent_project"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3259,6 +3356,60 @@ export interface components {
         UpdateCoverageDto: {
             cells: components["schemas"]["CoverageCellDto"][];
         };
+        ProjectImageDto: {
+            /** Format: uri */
+            url: string;
+            /** @description Describes the photo for screen readers and Google Images */
+            alt: string;
+            width?: number | null;
+            height?: number | null;
+            /** @description Point to keep in view when the photo is cropped to a card (0–100, % from the left / top). */
+            focalX?: number;
+            focalY?: number;
+        };
+        CreateProjectDto: {
+            title: string;
+            slug: string;
+            /** @description One or two sentences for the gallery card */
+            summary?: string;
+            /** @description The story of the job, plain text (blank lines separate paragraphs) */
+            description?: string;
+            /** @description Grouping for the website filter, e.g. Home, Office, Restaurant */
+            category?: string;
+            location?: string;
+            /** @description What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits */
+            systemDetails?: string;
+            /** Format: uuid */
+            serviceId?: string | null;
+            completedOn?: string | null;
+            /** @description Ordered gallery; the first photo is the cover */
+            images?: components["schemas"]["ProjectImageDto"][];
+            isFeatured?: boolean;
+            isPublished?: boolean;
+            sortOrder?: number;
+        };
+        UpdateProjectDto: {
+            title?: string;
+            slug?: string;
+            /** @description One or two sentences for the gallery card */
+            summary?: string;
+            /** @description The story of the job, plain text (blank lines separate paragraphs) */
+            description?: string;
+            /** @description Grouping for the website filter, e.g. Home, Office, Restaurant */
+            category?: string;
+            location?: string;
+            /** @description What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits */
+            systemDetails?: string;
+            /** Format: uuid */
+            serviceId?: string | null;
+            completedOn?: string | null;
+            /** @description Ordered gallery; the first photo is the cover */
+            images?: components["schemas"]["ProjectImageDto"][];
+            isFeatured?: boolean;
+            isPublished?: boolean;
+            sortOrder?: number;
+            version: number;
+        };
         PageSummaryResponse: {
             /** @enum {string} */
             kind: "system" | "custom";
@@ -3646,6 +3797,36 @@ export interface components {
             quote: string;
             rating: number | null;
             isFeatured: boolean;
+        };
+        PublicProjectService: {
+            slug: string;
+            name: string;
+        };
+        PublicProjectImage: {
+            url: string;
+            alt: string;
+            width: number | null;
+            height: number | null;
+            /** @description Point to keep in view when cropped (0–100, % from the left) */
+            focalX: number;
+            /** @description Point to keep in view when cropped (0–100, % from the top) */
+            focalY: number;
+        };
+        PublicProject: {
+            service: components["schemas"]["PublicProjectService"] | null;
+            /** @description Ordered gallery; the first photo is the cover */
+            images: components["schemas"]["PublicProjectImage"][];
+            slug: string;
+            title: string;
+            summary: string;
+            description: string;
+            category: string;
+            location: string;
+            systemDetails: string;
+            /** @description YYYY-MM-DD */
+            completedOn: string | null;
+            isFeatured: boolean;
+            updatedAt: string;
         };
         PublicReview: {
             id: string;
@@ -5831,6 +6012,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -6080,6 +6263,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -6329,6 +6514,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -6578,6 +6765,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -6827,6 +7016,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -7076,6 +7267,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -7325,6 +7518,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -7606,6 +7801,8 @@ export interface operations {
                 status?: string;
                 isPublished?: boolean;
                 isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -7881,6 +8078,257 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ editor */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_list: {
+        parameters: {
+            query?: {
+                dir?: "asc" | "desc";
+                includeDeleted?: boolean;
+                categoryId?: string;
+                serviceId?: string;
+                parentId?: string;
+                pageId?: string;
+                status?: string;
+                isPublished?: boolean;
+                isSpam?: boolean;
+                isFeatured?: boolean;
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ editor */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ editor */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ editor */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminProjects_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderDto"];
+            };
+        };
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9197,6 +9645,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicTestimonial"][];
+                };
+            };
+        };
+    };
+    PublicContent_projects: {
+        parameters: {
+            query?: {
+                featured?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProject"][];
+                };
+            };
+        };
+    };
+    PublicContent_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProject"];
                 };
             };
         };

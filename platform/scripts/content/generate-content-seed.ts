@@ -85,6 +85,7 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
     { label: 'Servicing', href: '/services#servicing' },
     { label: 'Commercial', href: '/services#commercial', hideOnNarrow: true },
     { label: 'Service Areas', href: '/areas', auto: 'areas' },
+    { label: 'Our Work', href: '/our-work' },
     { label: 'Advice', href: '/blog' },
   ],
   topbar: [
@@ -222,6 +223,18 @@ const pages: Record<string, PageDocument> = {
         featuredOnly: false,
       },
       processBlock(),
+      {
+        // fixed id (not id()) so adding it didn't renumber the blocks after it
+        id: 'projects-home',
+        type: 'projects',
+        hidden: false,
+        title: 'Recent *Installations*',
+        intro: 'A few of the systems we have fitted for customers across Nottinghamshire.',
+        limit: 6,
+        featuredOnly: true,
+        showFilters: false,
+        showLink: true,
+      },
       {
         id: id('reviews'),
         type: 'reviews',
@@ -426,6 +439,52 @@ const pages: Record<string, PageDocument> = {
       },
       { id: id('posts'), type: 'posts', hidden: false, title: 'Latest *Articles*', intro: '', limit: 12 },
       ctaBlock(),
+    ],
+  },
+  'our-work': {
+    title: 'Our Work',
+    seo: {
+      title: 'Our Work: Air Conditioning Installations in Nottingham',
+      description:
+        'Photos of air conditioning we have installed and serviced in homes and businesses across Nottingham and Nottinghamshire.',
+      noindex: false,
+    },
+    blocks: [
+      {
+        id: 'page-hero-work',
+        type: 'page_hero',
+        hidden: false,
+        title: 'Our *Work*',
+        body: p(
+          'A look at recent air conditioning installations by our F-Gas certified engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.',
+        ),
+        media: { kind: 'scene', name: 'angled' },
+        tone: 'light',
+        showActions: true,
+        showServiceChips: false,
+      },
+      {
+        id: 'projects-work',
+        type: 'projects',
+        hidden: false,
+        title: 'Recent *Projects*',
+        intro: '',
+        limit: 48,
+        featuredOnly: false,
+        showFilters: true,
+        showLink: false,
+      },
+      {
+        id: 'cta-work',
+        type: 'cta',
+        hidden: false,
+        title: 'Want Results Like These?',
+        text: 'Get an instant price online, then book your free, no-obligation survey with our Nottingham team.',
+        ctas: [
+          { label: 'Get a quote', href: '/get-a-quote', variant: 'primary' },
+          { label: '{phone}', href: '{phoneHref}', variant: 'dark' },
+        ],
+      },
     ],
   },
   'get-a-quote': {

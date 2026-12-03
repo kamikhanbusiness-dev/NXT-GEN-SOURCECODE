@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (Wed): Our Work showcase, Instagram
+
+- **Our Work.** New `/our-work` gallery page (system CMS page) and `/our-work/[slug]` project pages, managed in the admin portal under Website → Our work. Projects live in the new `projects` table (migration `0015_projects_portfolio`); photos go to the `public-media` Supabase Storage bucket. The gallery has category filters, a bento grid with a large lead project, and a full-screen lightbox (keyboard, swipe, thumbnails). Project pages have a photo mosaic, job details, related projects and `ImageGallery` + breadcrumb JSON-LD. Projects are in the sitemap.
+- New `projects` block. On the home page it sits above the reviews ("Recent Installations", featured projects, or the latest ones while none is featured) and is hidden when there are no projects.
+- Admin: photos are resized to 2400 px, turned the right way up (EXIF) and saved as WebP in the browser before upload. The crop & adjust editor has shape presets, rotate, and brightness/contrast/colour controls. Owners can also reorder photos, choose the cover, set a focus point for cropped cards, write alt text, and reorder projects.
+- "Our Work" added to the header menu. Instagram set to `instagram.com/nxtgenairconltd` (footer icon and a "Follow" button under the gallery).
+
 ## 2026-12-02 (Wed): Render hosting, monorepo
 
 - Moved from `nxt-gen/` to `platform/apps/website` as `@nxtgen/website` (D-018). Uses the API contract as a workspace package; vendored client removed. Commands are now pnpm (see README).

@@ -47,6 +47,10 @@ function fromPg(e: {
         fields: e.column ? { [toCamel(e.column)]: ['Required'] } : undefined,
       });
     case '23514':
+      if (e.constraint === 'projects_published_has_image')
+        return new AppError('VALIDATION_FAILED', 'Add at least one photo before publishing this project', {
+          fields: { images: ['Add at least one photo'] },
+        });
       return new AppError('VALIDATION_FAILED', 'The values break a data rule', { constraint: e.constraint });
     case '42501':
       return new AppError('FORBIDDEN', 'You do not have permission to do that');

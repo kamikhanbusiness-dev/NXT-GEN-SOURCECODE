@@ -1,9 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
-import type { PublicContentReader } from '../../../application/ports/public-content-reader.port';
+import type { PublicContentReader, PublicProjectRow } from '../../../application/ports/public-content-reader.port';
 import { Database } from '../database/database';
 
 // ---------------------------------------------------------------------------
+
+const clampPct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 50);
+const positiveInt = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null);
+
+/** Gallery JSON → clean list (the API validated it on write; this guards against hand-edited rows). */
+function projectImages(raw: unknown): PublicProjectRow['images'] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (i): i is Record<string, unknown> =>
+        !!i && typeof i === 'object' && typeof (i as { url?: unknown }).url === 'string',
+    )
+    .map((i) => ({
+      url: i.url as string,
+      alt: typeof i.alt === 'string' ? i.alt : '',
+      width: positiveInt(i.width),
+      height: positiveInt(i.height),
+      focalX: clampPct(i.focalX),
+      focalY: clampPct(i.focalY),
+    }));
+}
 
 const money = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
@@ -196,6 +217,49 @@ export class KyselyPublicContentReader implements PublicContentReader {
       quote: r.quote,
       rating: r.rating,
       isFeatured: r.is_featured,
+    }));
+  }
+
+  async projects(featuredOnly: boolean): Promise<PublicProjectRow[]> {
+    let q = this.database.db
+      .selectFrom('projects as p')
+      // services RLS (anon) hides inactive ones, so the join drops links to pages that don't exist.
+      .leftJoin('services as s', 's.id', 'p.service_id')
+      .select([
+        'p.slug',
+        'p.title',
+        'p.summary',
+        'p.description',
+        'p.category',
+        'p.location',
+        'p.system_details',
+        'p.completed_on',
+        'p.is_featured',
+        'p.images',
+        'p.updated_at',
+        's.slug as service_slug',
+        's.name as service_name',
+      ]);
+    if (featuredOnly) q = q.where('p.is_featured', '=', true);
+    const rows = await q
+      .orderBy('p.sort_order')
+      .orderBy(sql`p.completed_on desc nulls last`)
+      .orderBy('p.created_at', 'desc')
+      .limit(100)
+      .execute();
+    return rows.map((r) => ({
+      slug: r.slug,
+      title: r.title,
+      summary: r.summary,
+      description: r.description,
+      category: r.category,
+      location: r.location,
+      systemDetails: r.system_details,
+      completedOn: r.completed_on ? String(r.completed_on).slice(0, 10) : null,
+      isFeatured: r.is_featured,
+      service: r.service_slug && r.service_name ? { slug: r.service_slug, name: r.service_name } : null,
+      images: projectImages(r.images),
+      updatedAt: new Date(r.updated_at).toISOString(),
     }));
   }
 

@@ -42,6 +42,12 @@ const ReviewsPage = lazy(() => import('@/features/reviews/ReviewsPage').then((m)
 const TestimonialsPage = lazy(() =>
   import('@/features/testimonials/TestimonialsPage').then((m) => ({ default: m.TestimonialsPage })),
 );
+const ProjectsListPage = lazy(() =>
+  import('@/features/projects/ProjectsListPage').then((m) => ({ default: m.ProjectsListPage })),
+);
+const ProjectEditPage = lazy(() =>
+  import('@/features/projects/ProjectEditPage').then((m) => ({ default: m.ProjectEditPage })),
+);
 const FaqsPage = lazy(() => import('@/features/faqs/FaqsPage').then((m) => ({ default: m.FaqsPage })));
 const StatisticsPage = lazy(() =>
   import('@/features/statistics/StatisticsPage').then((m) => ({ default: m.StatisticsPage })),
@@ -216,6 +222,15 @@ export const router = createBrowserRouter([
                   { path: 'appointments', element: <Navigate to="/visits" replace /> },
                   { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
                   { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },
+                  {
+                    path: 'our-work',
+                    handle: { crumb: 'Our work' },
+                    children: [
+                      { index: true, element: <ProjectsListPage /> },
+                      { path: 'new', element: <ProjectEditPage />, handle: { crumb: 'New' } },
+                      { path: ':id', element: <ProjectEditPage />, handle: { crumb: 'Edit' } },
+                    ],
+                  },
                   { path: 'faqs', element: <FaqsPage />, handle: { crumb: 'FAQs' } },
                   { path: 'statistics', element: <StatisticsPage />, handle: { crumb: 'Statistics' } },
                   { path: 'areas', element: <AreasPage />, handle: { crumb: 'Areas' } },

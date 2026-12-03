@@ -8,6 +8,8 @@ const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL ? new URL(process.env.NEXT
 
 const nextConfig: NextConfig = {
   images: {
+    // Local Supabase (127.0.0.1) only: Next refuses to optimise images from private IPs. Production media is on supabase.co.
+    dangerouslyAllowLocalIP: !!mediaUrl && ["127.0.0.1", "localhost"].includes(mediaUrl.hostname),
     remotePatterns: mediaUrl
       ? [
           {

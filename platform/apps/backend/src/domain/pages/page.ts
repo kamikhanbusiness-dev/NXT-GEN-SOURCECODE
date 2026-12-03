@@ -47,6 +47,7 @@ export const RESERVED_SLUGS = [
   'sitemap',
   'robots',
   'privacy-policy',
+  'our-work',
 ] as const;
 
 export const PagePolicy = {

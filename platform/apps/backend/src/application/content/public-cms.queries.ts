@@ -101,11 +101,12 @@ export class PublicCmsQueries {
 
   /** Every indexable URL with its last change, for sitemap.xml. */
   async sitemap() {
-    const [pages, posts, services, areas] = await Promise.all([
+    const [pages, posts, services, areas, projects] = await Promise.all([
       this.pages.listPublishedForSitemap(),
       this.postRepo.listLiveForSitemap(),
       this.reader.services(),
       this.reader.areas(),
+      this.reader.projects(false),
     ]);
     const now = new Date().toISOString();
     return [
@@ -123,6 +124,7 @@ export class PublicCmsQueries {
       ...posts
         .filter((p) => !p.noindex)
         .map((p) => ({ path: `/blog/${p.slug}`, lastModified: p.updatedAt.toISOString(), priority: 0.6 })),
+      ...projects.map((p) => ({ path: `/our-work/${p.slug}`, lastModified: p.updatedAt, priority: 0.5 })),
     ];
   }
 }

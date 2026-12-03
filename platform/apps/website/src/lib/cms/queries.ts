@@ -73,6 +73,33 @@ export async function getTestimonials() {
   return fromCms("testimonials", (c) => c.testimonials(), () => snapshot.testimonials);
 }
 
+/** Our work. An API older than the projects endpoint answers 404: treated as "no projects yet". */
+export async function getProjects(featuredOnly = false) {
+  "use cache";
+  tag("nxtgen:projects");
+  try {
+    return await fromCms(
+      "projects",
+      (c) => c.projects(featuredOnly),
+      () => (snapshot.projects ?? []).filter((p) => !featuredOnly || p.isFeatured),
+    );
+  } catch (e) {
+    if (isNotFound(e)) return [];
+    throw e;
+  }
+}
+
+export async function getProject(slug: string) {
+  "use cache";
+  tag("nxtgen:projects");
+  try {
+    return await fromCms(`project ${slug}`, (c) => c.project(slug), () => snapshot.projects?.find((p) => p.slug === slug) ?? null);
+  } catch (e) {
+    if (isNotFound(e)) return null;
+    throw e;
+  }
+}
+
 export async function getFaqs(category?: string) {
   "use cache";
   tag("nxtgen:faqs");

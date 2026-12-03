@@ -94,7 +94,8 @@ export class KyselyContentStore implements ContentStore {
   }
 
   async slugTaken(def: ResourceDef, slug: string, exceptId?: string): Promise<boolean> {
-    if (!['faq_categories', 'service_categories', 'service_areas', 'landing_pages'].includes(def.table)) return false;
+    if (!['faq_categories', 'service_categories', 'service_areas', 'landing_pages', 'projects'].includes(def.table))
+      return false;
     let q = this.base(def).select('id').where('slug', '=', slug).where('deleted_at', 'is', null);
     if (exceptId) q = q.where('id', '<>', exceptId);
     return !!(await q.executeTakeFirst());

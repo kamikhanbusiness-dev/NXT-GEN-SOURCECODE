@@ -2729,6 +2729,23 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3087,6 +3104,23 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
             }
           }
         ],
@@ -3447,6 +3481,23 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3805,6 +3856,23 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
             }
           }
         ],
@@ -4165,6 +4233,23 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4524,6 +4609,23 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4882,6 +4984,23 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
             }
           }
         ],
@@ -5291,6 +5410,23 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5619,6 +5755,382 @@
         ],
         "tags": [
           "admin: areas"
+        ]
+      }
+    },
+    "/admin/v1/projects": {
+      "get": {
+        "operationId": "AdminProjects_list",
+        "parameters": [
+          {
+            "name": "dir",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "includeDeleted",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isPublished",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isSpam",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isFeatured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      },
+      "post": {
+        "operationId": "AdminProjects_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ editor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      }
+    },
+    "/admin/v1/projects/{id}": {
+      "get": {
+        "operationId": "AdminProjects_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminProjects_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ editor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminProjects_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ editor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      }
+    },
+    "/admin/v1/projects/{id}/restore": {
+      "post": {
+        "operationId": "AdminProjects_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
+        ]
+      }
+    },
+    "/admin/v1/projects/order": {
+      "put": {
+        "operationId": "AdminProjects_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ editor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: our work"
         ]
       }
     },
@@ -7404,6 +7916,70 @@
                   "items": {
                     "$ref": "#/components/schemas/PublicTestimonial"
                   }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "public: content"
+        ]
+      }
+    },
+    "/public/v1/projects": {
+      "get": {
+        "operationId": "PublicContent_projects",
+        "parameters": [
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicProject"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Our work: published projects with their photo galleries, in display order",
+        "tags": [
+          "public: content"
+        ]
+      }
+    },
+    "/public/v1/projects/{slug}": {
+      "get": {
+        "operationId": "PublicContent_project",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProject"
                 }
               }
             }
@@ -12324,6 +12900,189 @@
           "cells"
         ]
       },
+      "ProjectImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "alt": {
+            "type": "string",
+            "description": "Describes the photo for screen readers and Google Images",
+            "maxLength": 200
+          },
+          "width": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "height": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "focalX": {
+            "type": "number",
+            "description": "Point to keep in view when the photo is cropped to a card (0–100, % from the left / top).",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "focalY": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ]
+      },
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "summary": {
+            "type": "string",
+            "description": "One or two sentences for the gallery card",
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "description": "The story of the job, plain text (blank lines separate paragraphs)",
+            "maxLength": 5000
+          },
+          "category": {
+            "type": "string",
+            "description": "Grouping for the website filter, e.g. Home, Office, Restaurant",
+            "maxLength": 40
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "systemDetails": {
+            "type": "string",
+            "description": "What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits",
+            "maxLength": 160
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedOn": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "images": {
+            "description": "Ordered gallery; the first photo is the cover",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectImageDto"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "slug"
+        ]
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "summary": {
+            "type": "string",
+            "description": "One or two sentences for the gallery card",
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "description": "The story of the job, plain text (blank lines separate paragraphs)",
+            "maxLength": 5000
+          },
+          "category": {
+            "type": "string",
+            "description": "Grouping for the website filter, e.g. Home, Office, Restaurant",
+            "maxLength": 40
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "systemDetails": {
+            "type": "string",
+            "description": "What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits",
+            "maxLength": 160
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedOn": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "images": {
+            "description": "Ordered gallery; the first photo is the cover",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectImageDto"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
       "PageSummaryResponse": {
         "type": "object",
         "properties": {
@@ -13771,6 +14530,123 @@
           "quote",
           "rating",
           "isFeatured"
+        ]
+      },
+      "PublicProjectService": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "PublicProjectImage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "focalX": {
+            "type": "number",
+            "description": "Point to keep in view when cropped (0–100, % from the left)"
+          },
+          "focalY": {
+            "type": "number",
+            "description": "Point to keep in view when cropped (0–100, % from the top)"
+          }
+        },
+        "required": [
+          "url",
+          "alt",
+          "width",
+          "height",
+          "focalX",
+          "focalY"
+        ]
+      },
+      "PublicProject": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProjectService"
+              }
+            ]
+          },
+          "images": {
+            "description": "Ordered gallery; the first photo is the cover",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProjectImage"
+            }
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "systemDetails": {
+            "type": "string"
+          },
+          "completedOn": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "images",
+          "slug",
+          "title",
+          "summary",
+          "description",
+          "category",
+          "location",
+          "systemDetails",
+          "completedOn",
+          "isFeatured",
+          "updatedAt"
         ]
       },
       "PublicReview": {

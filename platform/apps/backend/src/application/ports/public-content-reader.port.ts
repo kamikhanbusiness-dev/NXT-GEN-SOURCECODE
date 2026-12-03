@@ -25,6 +25,21 @@ export interface PublicAreaRow {
   highlights: string[];
 }
 
+export interface PublicProjectRow {
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  category: string;
+  location: string;
+  systemDetails: string;
+  completedOn: string | null;
+  isFeatured: boolean;
+  service: { slug: string; name: string } | null;
+  images: { url: string; alt: string; width: number | null; height: number | null; focalX: number; focalY: number }[];
+  updatedAt: string;
+}
+
 /** Read models for the public site (run as the `anon` DB role: RLS filters drafts/hidden rows). */
 export interface PublicContentReader {
   services(): Promise<PublicServiceSummaryRow[]>;
@@ -32,6 +47,8 @@ export interface PublicContentReader {
   areas(): Promise<PublicAreaRow[]>;
   area(slug: string): Promise<Record<string, unknown> | null>;
   testimonials(featuredOnly: boolean): Promise<Record<string, unknown>[]>;
+  /** Published projects (Our work), display order; images normalised. */
+  projects(featuredOnly: boolean): Promise<PublicProjectRow[]>;
   reviews(
     page: number,
     pageSize: number,
