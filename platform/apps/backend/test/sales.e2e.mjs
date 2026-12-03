@@ -8,13 +8,12 @@ import { api, createAdmins, deactivateAdmins, sql, startApi, stopApi, token } fr
 
 const RUN = Date.now().toString(36);
 const OWNER = '5a5a5a5a-0000-4000-8000-0000000000a1';
-const VIEWER = '5a5a5a5a-0000-4000-8000-0000000000a2';
-const EDITOR = '5a5a5a5a-0000-4000-8000-0000000000a3';
+const INACTIVE = '5a5a5a5a-0000-4000-8000-0000000000a2';
 const WORKER1 = '5a5a5a5a-0000-4000-8000-0000000000b1';
 const WORKER2 = '5a5a5a5a-0000-4000-8000-0000000000b2';
 const SUPER = '5a5a5a5a-0000-4000-8000-0000000000c1';
-const ALL = [OWNER, VIEWER, EDITOR, WORKER1, WORKER2, SUPER];
-let owner, viewer, editor, worker1, worker2, superAdmin;
+const ALL = [OWNER, INACTIVE, WORKER1, WORKER2, SUPER];
+let owner, worker1, worker2, superAdmin;
 
 const uniq = (p) => `${p}.${RUN}.${Math.random().toString(36).slice(2, 7)}`;
 const phoneSeq = (() => {
@@ -36,17 +35,15 @@ const inDays = (n) => {
 
 before(async () => {
   await createAdmins([
-    { id: OWNER, email: 'sales-owner@e2e.test', name: 'E2E Owner', role: 'admin' },
-    { id: VIEWER, email: 'sales-viewer@e2e.test', name: 'E2E Viewer', role: 'viewer' },
-    { id: EDITOR, email: 'sales-ed1@e2e.test', name: 'E2E Editor', role: 'editor' },
+    { id: OWNER, email: 'sales-owner@e2e.test', name: 'E2E Owner', role: 'super_admin' },
+    { id: INACTIVE, email: 'sales-inactive@e2e.test', name: 'E2E Former Worker', role: 'worker' },
     { id: WORKER1, email: 'sales-w1@e2e.test', name: 'E2E Worker One', role: 'worker' },
     { id: WORKER2, email: 'sales-w2@e2e.test', name: 'E2E Worker Two', role: 'worker' },
     { id: SUPER, email: 'sales-super@e2e.test', name: 'E2E Super', role: 'super_admin' },
   ]);
   await startApi();
-  [owner, viewer, editor, worker1, worker2, superAdmin] = await Promise.all(
-    ALL.map(async (id) => `Bearer ${await token(id)}`),
-  );
+  await deactivateAdmins([INACTIVE]);
+  [owner, , worker1, worker2, superAdmin] = await Promise.all(ALL.map(async (id) => `Bearer ${await token(id)}`));
 });
 after(async () => {
   try {
@@ -158,8 +155,8 @@ describe('quotations', () => {
     assert.ok(bad.body.error.details.fields.email);
   });
 
-  it('only Owners can see Sales (editors, viewers and workers get 403)', async () => {
-    for (const who of [viewer, editor, worker1]) {
+  it('only Owners can see Sales (workers get 403)', async () => {
+    for (const who of [worker1, worker2]) {
       assert.equal((await api('GET', '/admin/v1/quotations', { auth: who })).status, 403);
       assert.equal((await api('GET', '/admin/v1/leads', { auth: who })).status, 403);
     }
@@ -230,7 +227,7 @@ describe('quotations', () => {
     assert.equal(detail.body.visit.id, visit.id);
   });
 
-  it('refuses a past date, a viewer as assignee and a stale version', async () => {
+  it('refuses a past date, a former worker as assignee and a stale version', async () => {
     const { quotation: q } = await submitQuote();
     const base = { version: q.version, dueDate: inDays(1), assigneeId: WORKER1 };
     const past = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
@@ -240,7 +237,7 @@ describe('quotations', () => {
     assert.equal(past.status, 400);
     const toViewer = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
       auth: owner,
-      body: { ...base, assigneeId: VIEWER },
+      body: { ...base, assigneeId: INACTIVE },
     });
     assert.equal(toViewer.body.error.code, 'INVALID_TRANSITION');
     const stale = await api('POST', `/admin/v1/quotations/${q.id}/schedule-visit`, {
@@ -471,6 +468,30 @@ describe('visits', () => {
   });
 });
 
+// ============================================================ two kinds of user
+describe('roles', () => {
+  it('only Worker and Owner can be given', async () => {
+    const users = (await api('GET', '/admin/v1/users', { auth: superAdmin })).body;
+    const w1 = users.find((u) => u.id === WORKER1);
+    for (const role of ['viewer', 'editor', 'admin']) {
+      const r = await api('PATCH', `/admin/v1/users/${WORKER1}`, {
+        auth: superAdmin,
+        body: { version: w1.version, role },
+      });
+      assert.equal(r.status, 400, `${role} refused`);
+      const inv = await api('POST', '/admin/v1/users/invite', {
+        auth: superAdmin,
+        body: { email: `${uniq('inv')}@example.com`, fullName: 'Nobody', role },
+      });
+      assert.equal(inv.status, 400, `invite as ${role} refused`);
+    }
+    assert.ok(
+      users.every((u) => ['worker', 'super_admin'].includes(u.roleKey)),
+      'nobody holds another role',
+    );
+  });
+});
+
 // ============================================================ booking is gone
 describe('booking removed', () => {
   it('has no public or admin booking endpoints', async () => {
@@ -490,7 +511,7 @@ describe('notifications', () => {
     const mine = (await api('GET', '/admin/v1/notifications', { auth: owner })).body;
     assert.ok(mine.unread >= 1);
     assert.equal(mine.items[0].unread, true);
-    await api('POST', '/admin/v1/notifications/seen', { auth: editor });
+    await api('POST', '/admin/v1/notifications/seen', { auth: superAdmin });
     assert.ok(
       (await api('GET', '/admin/v1/notifications', { auth: owner })).body.unread >= 1,
       "someone else's read state doesn't clear mine",

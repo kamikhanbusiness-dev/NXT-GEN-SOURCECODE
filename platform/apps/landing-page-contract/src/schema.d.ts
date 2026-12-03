@@ -3751,7 +3751,7 @@ export interface components {
         UpdateAdminUserDto: {
             version: number;
             /** @enum {string} */
-            role?: "worker" | "viewer" | "editor" | "admin" | "super_admin";
+            role?: "worker" | "super_admin";
             isActive?: boolean;
             fullName?: string;
         };
@@ -3760,7 +3760,7 @@ export interface components {
             email: string;
             fullName: string;
             /** @enum {string} */
-            role: "worker" | "viewer" | "editor" | "admin" | "super_admin";
+            role: "worker" | "super_admin";
         };
         AdminNotificationDto: {
             /** @enum {string} */

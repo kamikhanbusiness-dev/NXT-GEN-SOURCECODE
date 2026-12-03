@@ -16,8 +16,9 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Hint } from '@/components/ui/tooltip';
 import { PageLoader } from '@/components/common/Loaders';
 import { useAuth } from '@/lib/auth';
+import { ROLE_LABEL } from '@nxtgen/shared-types';
 import { useTheme } from '@/lib/theme';
-import { cn, titleCase } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { Sidebar } from './Sidebar';
 import { Breadcrumbs } from './Breadcrumbs';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
@@ -179,7 +180,7 @@ export function AppShell() {
                   </DropdownMenuLabel>
                   <div className="px-2 pb-1.5">
                     <span className="inline-flex rounded-full border bg-muted px-2 py-px text-[10.5px] font-medium text-muted-foreground">
-                      {titleCase(me?.role ?? '')}
+                      {me ? ROLE_LABEL[me.role] : ''}
                     </span>
                   </div>
                   <DropdownMenuSeparator />

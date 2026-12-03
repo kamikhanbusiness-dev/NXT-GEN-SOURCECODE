@@ -14144,9 +14144,6 @@
             "type": "string",
             "enum": [
               "worker",
-              "viewer",
-              "editor",
-              "admin",
               "super_admin"
             ]
           },
@@ -14179,9 +14176,6 @@
             "type": "string",
             "enum": [
               "worker",
-              "viewer",
-              "editor",
-              "admin",
               "super_admin"
             ]
           }

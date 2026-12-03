@@ -54,6 +54,11 @@ These change what gets built. Each one has a recommendation, and the spec is wri
 
 `worker` gets rank 5 on purpose. Every existing RLS policy grants read access through `app.has_role('viewer')` (rank 10), so a Worker is automatically shut out of every table that isn't Sales: content, services, reviews, users and audit. No policy outside Sales has to change.
 
+> **As built (migration 0013):** only **Worker** (`worker`) and **Owner** (`super_admin`, shown as "Owner") can be
+> given to anyone; a database constraint refuses the rest. `viewer`, `editor` and `admin` remain only as internal
+> permission thresholds that policies compare ranks against. Existing admins became Owners; viewers and editors
+> became Workers.
+
 ### 1.2 Permission matrix
 
 ✅ = allowed · ❌ = not allowed · _own_ = only rows where `assigned_to` is the current user.

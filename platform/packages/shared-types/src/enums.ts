@@ -9,6 +9,20 @@ export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ROLE_RANK: Record<AdminRole, number> = { worker: 5, viewer: 10, editor: 20, admin: 30, super_admin: 40 };
 /** Minimum role that runs Sales (quotations, leads, scheduling and assigning visits). */
 export const SALES_OWNER_ROLE: AdminRole = 'admin';
+
+/**
+ * The two kinds of user people can be given (migration 0013). `super_admin` is shown as "Owner";
+ * viewer / editor / admin are internal permission thresholds that nobody is assigned.
+ */
+export const ASSIGNABLE_ROLES = ['worker', 'super_admin'] as const satisfies readonly AdminRole[];
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+export const ROLE_LABEL: Record<AdminRole, string> = {
+  worker: 'Worker',
+  viewer: 'Owner',
+  editor: 'Owner',
+  admin: 'Owner',
+  super_admin: 'Owner',
+};
 export const hasRole = (actual: AdminRole | null | undefined, required: AdminRole): boolean =>
   !!actual && ROLE_RANK[actual] >= ROLE_RANK[required];
 
