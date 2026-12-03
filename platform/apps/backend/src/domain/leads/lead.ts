@@ -1,8 +1,11 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import type { LeadSource, LeadStatus } from '@nxtgen/shared-types';
+import { canMoveLead, type LeadSource, type LeadStatus } from '@nxtgen/shared-types';
+import { DomainError } from '../shared/domain-error';
 
+/** A website enquiry (contact form, call-back) or one the Owner added by hand (spec §2.4). */
 export interface Lead {
   id: string;
+  reference: string;
   fullName: string;
   email: string | null;
   emailNormalized: string | null;
@@ -10,21 +13,17 @@ export interface Lead {
   phoneE164: string | null;
   postcode: string | null;
   message: string;
-  source: LeadSource;
-  attribution: Record<string, unknown>;
-  status: LeadStatus;
-  /** Why it was lost (staff, or the pipeline: "Quotation rejected", "Booking cancelled"…) */
-  lostReason: string | null;
-  score: number;
-  assignedTo: string | null;
-  duplicateOfId: string | null;
   serviceId: string | null;
-  areaId: string | null;
+  serviceLabel: string;
+  source: LeadSource;
+  status: LeadStatus;
+  notInterestedReason: string | null;
+  attribution: Record<string, unknown>;
+  consentMarketing: boolean;
   submissionCount: number;
   lastSubmittedAt: Date;
   lastContactedAt: Date | null;
-  convertedQuotationId: string | null;
-  convertedAppointmentId: string | null;
+  closedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   version: number;
@@ -48,69 +47,52 @@ export function normalizePhone(phone: string | null | undefined, defaultCountry:
   return parsed?.isValid() ? parsed.number : null;
 }
 
-export const CLOSED_LEAD_STATUSES: readonly LeadStatus[] = ['won', 'lost', 'duplicate'];
+/** Leads the Owner is still working: a repeat enquiry joins one of these instead of making a new lead. */
+export const OPEN_LEAD_STATUSES: readonly LeadStatus[] = ['new', 'contacted'];
 
-export type DedupeDecision =
-  | { action: 'create' }
-  | { action: 'attach'; leadId: string; matchedOn: 'email' | 'phone' }
-  | { action: 'create_linked'; duplicateOfId: string; matchedOn: 'email' | 'phone' };
+export type DedupeDecision = { action: 'create' } | { action: 'attach'; leadId: string; matchedOn: 'email' | 'phone' };
 
 /**
- * BUSINESS-RULES #11. `candidates` = leads matching normalised email or phone, newest first.
- * Open lead within the window → attach. Closed or older match → new lead linked via duplicate_of_id.
+ * Spec A11. `candidates` = leads matching the normalised email or phone. The newest open lead
+ * created within the window absorbs the repeat; otherwise (closed, or too old) a new lead is made.
  */
 export function decideDuplicate(
   incoming: { emailNormalized: string | null; phoneE164: string | null },
-  candidates: Pick<Lead, 'id' | 'status' | 'emailNormalized' | 'phoneE164' | 'createdAt' | 'duplicateOfId'>[],
+  candidates: Pick<Lead, 'id' | 'status' | 'emailNormalized' | 'phoneE164' | 'createdAt'>[],
   windowDays: number,
   now: Date,
 ): DedupeDecision {
-  const matchOf = (c: (typeof candidates)[number]) =>
-    incoming.emailNormalized && c.emailNormalized === incoming.emailNormalized
-      ? ('email' as const)
-      : incoming.phoneE164 && c.phoneE164 === incoming.phoneE164
-        ? ('phone' as const)
-        : null;
-  const matches = candidates
-    .map((c) => ({ c, on: matchOf(c) }))
-    .filter((m): m is { c: (typeof candidates)[number]; on: 'email' | 'phone' } => m.on !== null)
-    .sort((a, b) => b.c.createdAt.getTime() - a.c.createdAt.getTime());
-  if (matches.length === 0) return { action: 'create' };
-
   const windowStart = now.getTime() - windowDays * 86_400_000;
-  const open = matches.find(
-    (m) => !CLOSED_LEAD_STATUSES.includes(m.c.status) && m.c.createdAt.getTime() >= windowStart,
-  );
-  if (open) return { action: 'attach', leadId: open.c.id, matchedOn: open.on };
-
-  const root = matches[0]!;
-  return { action: 'create_linked', duplicateOfId: root.c.duplicateOfId ?? root.c.id, matchedOn: root.on };
+  const match = candidates
+    .map((c) => ({
+      c,
+      on:
+        incoming.emailNormalized && c.emailNormalized === incoming.emailNormalized
+          ? ('email' as const)
+          : incoming.phoneE164 && c.phoneE164 === incoming.phoneE164
+            ? ('phone' as const)
+            : null,
+    }))
+    .filter((m) => m.on && OPEN_LEAD_STATUSES.includes(m.c.status) && m.c.createdAt.getTime() >= windowStart)
+    .sort((a, b) => b.c.createdAt.getTime() - a.c.createdAt.getTime())[0];
+  return match ? { action: 'attach', leadId: match.c.id, matchedOn: match.on! } : { action: 'create' };
 }
 
-/** Simple, explainable lead score 0–100. Tunable weights; recomputed on every submission. */
-export function scoreLead(input: {
-  hasEmail: boolean;
-  hasPhone: boolean;
-  source: LeadSource;
-  inServiceArea: boolean | null;
-  estimatedValueMinor?: number;
-  submissionCount: number;
-  wantsSoonDays?: number | null;
-}): number {
-  let s = 0;
-  if (input.hasEmail) s += 10;
-  if (input.hasPhone) s += 15;
-  s +=
-    (
-      { quote_form: 20, booking: 25, callback: 20, contact_form: 10, referral: 20, phone: 15 } as Partial<
-        Record<LeadSource, number>
-      >
-    )[input.source] ?? 5;
-  if (input.inServiceArea === true) s += 15;
-  if (input.inServiceArea === false) s -= 20;
-  if ((input.estimatedValueMinor ?? 0) >= 300_000) s += 15;
-  else if ((input.estimatedValueMinor ?? 0) >= 150_000) s += 10;
-  if (input.submissionCount > 1) s += 5;
-  if (input.wantsSoonDays !== undefined && input.wantsSoonDays !== null && input.wantsSoonDays <= 14) s += 10;
-  return Math.max(0, Math.min(100, s));
+export function assertLeadMove(lead: Pick<Lead, 'status' | 'reference'>, to: LeadStatus): void {
+  if (!canMoveLead(lead.status, to))
+    throw new DomainError(
+      'INVALID_TRANSITION',
+      `Lead ${lead.reference} is ${lead.status.replace('_', ' ')} and can't be marked ${to.replace('_', ' ')}`,
+      { status: lead.status, to },
+    );
+}
+
+/** The website's "Enquiry about" choice → a service slug, when it clearly names one. */
+export function serviceSlugFor(label: string | null | undefined): string | null {
+  if (!label) return null;
+  if (/commercial/i.test(label)) return 'commercial';
+  if (/repair|breakdown|fault/i.test(label)) return 'repairs';
+  if (/servic|mainten/i.test(label)) return 'servicing';
+  if (/install/i.test(label)) return 'installation';
+  return null;
 }

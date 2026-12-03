@@ -27,6 +27,6 @@ export interface ServiceRepository {
     expectedVersion: number,
     patch: ServiceWrite & { deletedAt?: Date | null },
   ): Promise<Versioned<Service>>;
-  usage(id: string, now: Date): Promise<ServiceUsage>;
+  usage(id: string): Promise<ServiceUsage>;
   reorder(order: { id: string; sortOrder: number }[]): Promise<void>;
 }

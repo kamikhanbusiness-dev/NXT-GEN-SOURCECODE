@@ -8,7 +8,7 @@ export const UsersPage = () => (
     cfg={{
       title: 'Team & roles',
       description:
-        'Viewer < Editor < Admin < Super admin. Roles are checked by the API and by the database on every request.',
+        'Worker < Viewer < Editor < Admin < Super admin. Admins and super admins run Sales (the owners). Workers only see the visits assigned to them. Roles are checked by the API and the database on every request.',
       path: '/admin/v1/users',
       unpaged: true,
       sortable: [],
@@ -34,7 +34,8 @@ export const UsersPage = () => (
             label: 'Role',
             type: 'select',
             required: true,
-            options: opts(['viewer', 'editor', 'admin', 'super_admin']),
+            options: opts(['worker', 'viewer', 'editor', 'admin', 'super_admin']),
+            hint: 'Worker: field engineer, sees only their own visits. Admin: owner, runs Sales.',
           },
           {
             name: 'isActive',

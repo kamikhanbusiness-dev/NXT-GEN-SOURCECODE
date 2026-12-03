@@ -3,8 +3,7 @@ import { DomainError } from '../shared/domain-error';
 export type ComputedMetric =
   | { kind: 'approved_reviews_count' }
   | { kind: 'average_rating' }
-  | { kind: 'completed_appointments' }
-  | { kind: 'accepted_quotations' }
+  | { kind: 'completed_visits' }
   | { kind: 'years_since'; year: number };
 
 /** Whitelisted metric parser (BUSINESS-RULES #19). Never builds SQL from admin input. */
@@ -14,8 +13,7 @@ export function parseMetric(metric: string): ComputedMetric {
   switch (metric) {
     case 'approved_reviews_count':
     case 'average_rating':
-    case 'completed_appointments':
-    case 'accepted_quotations':
+    case 'completed_visits':
       return { kind: metric };
     default:
       throw new DomainError('VALIDATION_FAILED', `Unknown metric "${metric}"`);

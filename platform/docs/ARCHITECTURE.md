@@ -89,18 +89,19 @@ Services, FAQs, testimonials, etc. use simpler `status`/`is_published` fields wi
   (`packages/shared-types/src/forms/validate.ts`) used client-side. A stale `versionId` is accepted if that version
   was published within `FORM_VERSION_GRACE_HOURS` (tab left open), otherwise 409 `FORM_VERSION_STALE` with the new schema.
 - Each quotation stores `form_version_id` + raw `answers`, so old submissions always render against the schema they were made with.
+- The website's `/get-a-quote` renders the published `quote` form; each submission becomes a New quotation in Sales.
 
-## 6. Pricing and quotation snapshots
+## 6. Pricing and Sales
 
 Prices are integers in minor units (`amount_minor`, pence). Each tier has an effective period. Overlaps for the same
 `(service, tier_code)` are rejected by a Postgres `EXCLUDE` constraint. Every change appends to `service_price_history`.
-When a quotation is created, `PriceCalculator` resolves the active tier and best applicable discount at `now()`
-and writes `quotation_items.snapshot` (tier, amount, discount, rule). Later price edits never change a pending quotation.
-Re-quoting is an explicit admin action that creates new items and logs a note.
+Quotations carry no price: the owner reviews each request, schedules a site visit (assigned to a Worker or to
+themselves), and prices the job after the visit. Quotations, leads and scheduled visits, their roles and their
+database rules are specified in [SALES-REVAMP-SPEC.md](SALES-REVAMP-SPEC.md).
 
 ## 7. Async work: transactional outbox
 
-Use cases that must notify someone (booking confirmed/cancelled, new quotation, lead assigned) insert into
+Use cases that must notify someone (new quotation or enquiry, visit assigned or rescheduled, visit done) insert into
 `outbox_events` **in the same transaction**. `OutboxWorker` (in every replica) claims rows with
 `FOR UPDATE SKIP LOCKED`, sends through the `Notifier` port (console / Resend adapter), retries with backoff, and dead-letters after 8 attempts.
 No lost or duplicate-on-rollback notifications, and no extra infrastructure.
@@ -126,13 +127,13 @@ Codes live in `packages/shared-types/src/errors.ts`. The admin portal maps them 
 
 - Migrations apply cleanly on Postgres 17 (Supabase shim) and are idempotent. Seed mirrors the `nxt-gen` prototype content.
 - RLS checked directly in SQL: `anon` sees only published rows and cannot read review emails. Editors cannot change prices. Unknown users see nothing. The audit log rejects UPDATE/DELETE. Form versions are immutable.
-- Unit tests: 22 domain (pricing/discounts, state machines, form versioning, dedupe, booking cutoff + DST, spam), 6 shared validator, 2 portal components.
-- E2E (10 flows) against the **built** API on a fresh database as `nxtgen_api`: ETag/304, quote submission + pricing, mass-assignment rejection, RBAC, optimistic locking, in-use deactivation, price overlap, form publish validation, quotation workflow + outbox under RLS, double booking.
+- Unit tests: domain (pricing/discounts, sales state rules, form versioning, dedupe, spam), shared validator and sales helpers, portal components. Sales database rules: `supabase/tests/sales_revamp.test.sql`.
+- E2E against the **built** API as `nxtgen_api` (`apps/backend/test`): ETag/304, quote submission, mass-assignment rejection, RBAC, optimistic locking, in-use deactivation, price overlap, form publish validation, and the Sales flows (owner review, leads, visits, worker isolation, notifications).
 - Manually exercised: dedupe across Gmail aliases, honeypot, time trap, rate limiting (429), stale-form grace period, scheduled price change + history, PDF, CSV, timezone display.
 - Admin portal: strict typecheck + production build (route-level code splitting). `pnpm audit --prod`: no known vulnerabilities.
 
 **Not yet done**
 
 - Portal not exercised in a browser against real Supabase Auth (needs `supabase start` + an anon key).
-- The website reads services, FAQs and testimonials from the API (static fallback). Header/footer nav, areas, site config and the quote wizard are still static.
+- The website reads services, FAQs and testimonials from the API (static fallback). Header/footer nav, areas, site config are still static.
 - Deploy job in CI is an outline (hosts not chosen).

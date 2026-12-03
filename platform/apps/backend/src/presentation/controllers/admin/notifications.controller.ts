@@ -17,17 +17,7 @@ export class NotificationsQueryDto {
 export class AdminNotificationDto {
   id!: string;
   @ApiProperty({
-    enum: [
-      'callback',
-      'quote_request',
-      'enquiry',
-      'lead',
-      'quotation',
-      'booking',
-      'booking_moved',
-      'booking_cancelled',
-      'review',
-    ],
+    enum: ['callback', 'enquiry', 'lead', 'quotation', 'visit_completed', 'review'],
   })
   kind!: string;
   title!: string;
@@ -47,7 +37,7 @@ export class AdminNotificationsResponse {
 
 /**
  * The admin portal's notification bell. Rows are created by a DB trigger on outbox_events
- * (migration 0009), so every lead, call-back, quotation, booking and review is covered.
+ * (migrations 0009, 0012), so every lead, call-back, quotation, finished visit and review is covered.
  */
 @ApiTags('admin: notifications')
 @AdminApi()

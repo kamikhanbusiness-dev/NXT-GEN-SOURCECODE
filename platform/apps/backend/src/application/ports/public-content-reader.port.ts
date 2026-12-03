@@ -51,9 +51,7 @@ export interface PublicContentReader {
       metric: string | null;
     }[]
   >;
-  metric(
-    kind: 'approved_reviews_count' | 'average_rating' | 'completed_appointments' | 'accepted_quotations',
-  ): Promise<number | null>;
+  metric(kind: 'approved_reviews_count' | 'average_rating' | 'completed_visits'): Promise<number | null>;
   /** Active redirect rules (old URL → new URL). */
   redirects(): Promise<{ from: string; to: string; status: number }[]>;
 }

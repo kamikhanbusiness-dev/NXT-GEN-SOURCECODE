@@ -1,6 +1,6 @@
 /**
- * Notification bell: new website enquiries, call-backs, quote requests, quotations, bookings and
- * reviews (rows created by a DB trigger, see migration 0009). Checks every 20 s, also in the background.
+ * Notification bell: new website enquiries, call-backs, quotations, finished visits and reviews
+ * (rows created by a DB trigger, see migrations 0009 and 0012). Checks every 20 s, also in the background.
  * When something new arrives: toast with "Open", optional chime, optional desktop notification,
  * and the unread count in the browser tab title.
  */
@@ -12,10 +12,8 @@ import { toast } from 'sonner';
 import {
   Bell,
   BellRing,
-  CalendarCheck,
-  CalendarClock,
-  CalendarX,
   CheckCheck,
+  ClipboardCheck,
   FileText,
   Inbox,
   Mail,
@@ -36,16 +34,7 @@ import { formatDistanceToNowStrict } from 'date-fns';
 
 export interface AdminNotification {
   id: string;
-  kind:
-    | 'callback'
-    | 'quote_request'
-    | 'enquiry'
-    | 'lead'
-    | 'quotation'
-    | 'booking'
-    | 'booking_moved'
-    | 'booking_cancelled'
-    | 'review';
+  kind: 'callback' | 'enquiry' | 'lead' | 'quotation' | 'visit_completed' | 'review';
   title: string;
   body: string;
   link: string;
@@ -56,13 +45,10 @@ type Feed = { items: AdminNotification[]; unread: number; seenAt: string };
 
 const KIND: Record<AdminNotification['kind'], { icon: React.ElementType; tone: string; label: string }> = {
   callback: { icon: PhoneCall, tone: 'bg-destructive/10 text-destructive', label: 'Call-back' },
-  quote_request: { icon: FileText, tone: 'bg-primary/10 text-primary', label: 'Quote request' },
   enquiry: { icon: Mail, tone: 'bg-info/10 text-info', label: 'Enquiry' },
   lead: { icon: UserPlus, tone: 'bg-info/10 text-info', label: 'Lead' },
   quotation: { icon: FileText, tone: 'bg-primary/10 text-primary', label: 'Quotation' },
-  booking: { icon: CalendarCheck, tone: 'bg-success/10 text-success', label: 'Booking' },
-  booking_moved: { icon: CalendarClock, tone: 'bg-warning/10 text-warning', label: 'Booking moved' },
-  booking_cancelled: { icon: CalendarX, tone: 'bg-muted text-muted-foreground', label: 'Cancelled' },
+  visit_completed: { icon: ClipboardCheck, tone: 'bg-success/10 text-success', label: 'Visit done' },
   review: { icon: Star, tone: 'bg-warning/10 text-warning', label: 'Review' },
 };
 
@@ -367,7 +353,7 @@ export function NotificationBell() {
                       {filter === 'unread' ? 'No unread notifications' : 'Nothing yet'}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      New quote requests, call-backs, bookings and reviews from the website appear here.
+                      New quotations, enquiries, call-backs, finished visits and reviews appear here.
                     </p>
                   </div>
                 ) : (

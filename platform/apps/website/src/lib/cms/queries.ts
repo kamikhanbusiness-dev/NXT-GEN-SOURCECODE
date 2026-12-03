@@ -1,8 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
-import { quoteEstimatorSchema } from "@nxtgen/landing-page-contract";
-import { fallbackPricing, type PricingData } from "@/config/pricing";
+import type { PublishedForm } from "@nxtgen/landing-page-contract";
 import { api, fromCms, isNotFound, snapshot } from "./source";
 import { toSiteView } from "./site-view";
 
@@ -114,24 +113,19 @@ export async function getSitemap() {
 }
 
 /**
- * Quote estimator pricing (admin portal → Website → Quote estimator). Validated against the shared schema:
- * if the API answer or the snapshot is unusable, the built-in pricing in src/config/pricing.ts is used.
+ * The quotation form the owner builds in the admin portal (Form designer, key "quote"). Publishing a new
+ * version refreshes the site through the content revision. null when it isn't published or the API is down
+ * (the page then asks visitors to call).
  */
-export async function getQuotePricing(): Promise<PricingData> {
+export async function getQuoteForm(): Promise<PublishedForm | null> {
   "use cache";
-  tag("nxtgen:quote-estimator");
-  const fallback = () => snapshot.quoteEstimator ?? fallbackPricing;
-  let data: unknown;
+  tag("nxtgen:forms");
   try {
-    data = await fromCms("quote estimator", (c) => c.quoteEstimator(), fallback);
+    return (await fromCms("quote form", (c) => c.form("quote"), () => snapshot.quoteForm ?? null)) as PublishedForm | null;
   } catch (e) {
-    if (!isNotFound(e)) throw e;
-    data = fallback(); // an API older than the estimator endpoint
+    if (isNotFound(e)) return null;
+    throw e;
   }
-  const parsed = quoteEstimatorSchema.safeParse(data);
-  if (parsed.success) return parsed.data;
-  console.warn(`[cms] quote estimator: invalid data, using built-in pricing (${parsed.error.issues[0]?.message})`);
-  return fallbackPricing;
 }
 
 export async function getRedirects() {

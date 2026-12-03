@@ -4,6 +4,7 @@ import { CMS_ENABLED } from './features';
 import { Compass } from 'lucide-react';
 import { AppSplash, PageLoader } from '@/components/common/Loaders';
 import { useAuth } from '@/lib/auth';
+import type { AdminRole } from '@nxtgen/shared-types';
 import { AppShell } from './layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { SetPasswordPage } from '@/features/auth/SetPasswordPage';
@@ -33,8 +34,9 @@ const LeadsPage = lazy(() => import('@/features/leads/LeadsPage').then((m) => ({
 const LeadDetailPage = lazy(() =>
   import('@/features/leads/LeadDetailPage').then((m) => ({ default: m.LeadDetailPage })),
 );
-const AppointmentsPage = lazy(() =>
-  import('@/features/bookings/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })),
+const VisitsPage = lazy(() => import('@/features/visits/VisitsPage').then((m) => ({ default: m.VisitsPage })));
+const VisitDetailPage = lazy(() =>
+  import('@/features/visits/VisitDetailPage').then((m) => ({ default: m.VisitDetailPage })),
 );
 const ReviewsPage = lazy(() => import('@/features/reviews/ReviewsPage').then((m) => ({ default: m.ReviewsPage })));
 const TestimonialsPage = lazy(() =>
@@ -57,9 +59,6 @@ const SiteSettingsPage = lazy(() =>
 const MenusPage = lazy(() => import('@/features/site/MenusPage').then((m) => ({ default: m.MenusPage })));
 const RedirectsPage = lazy(() =>
   import('@/features/redirects/RedirectsPage').then((m) => ({ default: m.RedirectsPage })),
-);
-const QuoteEstimatorPage = lazy(() =>
-  import('@/features/estimator/QuoteEstimatorPage').then((m) => ({ default: m.QuoteEstimatorPage })),
 );
 const MediaLibraryPage = lazy(() =>
   import('@/features/media/MediaLibrary').then((m) => ({ default: m.MediaLibraryPage })),
@@ -93,6 +92,16 @@ function RequireAuth() {
       <Outlet />
     </Suspense>
   );
+}
+
+/**
+ * Screens that need at least `min`. Workers (below viewer) only have Visits, so anything else
+ * sends them there; other roles without access go to the dashboard. The API enforces the same.
+ */
+function RoleRoute({ min }: { min: AdminRole }) {
+  const { can } = useAuth();
+  if (can(min)) return <Outlet />;
+  return <Navigate to={can('viewer') ? '/' : '/visits'} replace />;
 }
 
 /**
@@ -143,53 +152,74 @@ export const router = createBrowserRouter([
           {
             errorElement: <RouteError />,
             children: [
-              { index: true, element: <DashboardPage /> },
+              // Workers and owners: scheduled visits (workers see only their own).
               {
-                path: 'quotations',
-                handle: { crumb: 'Quotations' },
+                path: 'visits',
+                handle: { crumb: 'Visits' },
                 children: [
-                  { index: true, element: <QuotationsListPage /> },
-                  { path: ':id', element: <QuotationDetailPage />, handle: { crumb: 'Details' } },
+                  { index: true, element: <VisitsPage /> },
+                  { path: ':id', element: <VisitDetailPage />, handle: { crumb: 'Visit' } },
                 ],
               },
               {
-                path: 'services',
-                handle: { crumb: 'Services' },
+                element: <RoleRoute min="viewer" />,
                 children: [
-                  { index: true, element: <ServicesListPage /> },
-                  { path: 'new', element: <ServiceEditPage />, handle: { crumb: 'New' } },
-                  { path: ':id', element: <ServiceEditPage />, handle: { crumb: 'Edit' } },
+                  { index: true, element: <DashboardPage /> },
+                  // Sales: owners only (spec §1.2).
+                  {
+                    element: <RoleRoute min="admin" />,
+                    children: [
+                      {
+                        path: 'quotations',
+                        handle: { crumb: 'Quotations' },
+                        children: [
+                          { index: true, element: <QuotationsListPage /> },
+                          { path: ':id', element: <QuotationDetailPage />, handle: { crumb: 'Review' } },
+                        ],
+                      },
+                      {
+                        path: 'leads',
+                        handle: { crumb: 'Leads' },
+                        children: [
+                          { index: true, element: <LeadsPage /> },
+                          { path: ':id', element: <LeadDetailPage />, handle: { crumb: 'Lead' } },
+                        ],
+                      },
+                      {
+                        path: 'forms',
+                        handle: { crumb: 'Forms' },
+                        children: [
+                          { index: true, element: <FormsListPage /> },
+                          { path: ':id', element: <FormDesignerPage />, handle: { crumb: 'Designer' } },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    path: 'services',
+                    handle: { crumb: 'Services' },
+                    children: [
+                      { index: true, element: <ServicesListPage /> },
+                      { path: 'new', element: <ServiceEditPage />, handle: { crumb: 'New' } },
+                      { path: ':id', element: <ServiceEditPage />, handle: { crumb: 'Edit' } },
+                    ],
+                  },
+                  // Booking was removed (sales revamp): old links land on Visits.
+                  { path: 'appointments', element: <Navigate to="/visits" replace /> },
+                  { path: 'quote-estimator', element: <Navigate to="/forms" replace /> },
+                  { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
+                  { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },
+                  { path: 'faqs', element: <FaqsPage />, handle: { crumb: 'FAQs' } },
+                  { path: 'statistics', element: <StatisticsPage />, handle: { crumb: 'Statistics' } },
+                  { path: 'areas', element: <AreasPage />, handle: { crumb: 'Areas' } },
+                  ...cmsRoutes,
+                  { path: 'settings', element: <SiteSettingsPage />, handle: { crumb: 'Site settings' } },
+                  // The old "Landing page" screen edited tables that no longer exist.
+                  { path: 'landing', element: <Navigate to="/settings" replace /> },
+                  { path: 'users', element: <UsersPage />, handle: { crumb: 'Team' } },
+                  { path: 'audit', element: <AuditPage />, handle: { crumb: 'Audit log' } },
                 ],
               },
-              {
-                path: 'forms',
-                handle: { crumb: 'Forms' },
-                children: [
-                  { index: true, element: <FormsListPage /> },
-                  { path: ':id', element: <FormDesignerPage />, handle: { crumb: 'Designer' } },
-                ],
-              },
-              {
-                path: 'leads',
-                handle: { crumb: 'Leads' },
-                children: [
-                  { index: true, element: <LeadsPage /> },
-                  { path: ':id', element: <LeadDetailPage />, handle: { crumb: 'Lead' } },
-                ],
-              },
-              { path: 'appointments', element: <AppointmentsPage />, handle: { crumb: 'Bookings' } },
-              { path: 'reviews', element: <ReviewsPage />, handle: { crumb: 'Reviews' } },
-              { path: 'testimonials', element: <TestimonialsPage />, handle: { crumb: 'Testimonials' } },
-              { path: 'faqs', element: <FaqsPage />, handle: { crumb: 'FAQs' } },
-              { path: 'statistics', element: <StatisticsPage />, handle: { crumb: 'Statistics' } },
-              { path: 'areas', element: <AreasPage />, handle: { crumb: 'Areas' } },
-              ...cmsRoutes,
-              { path: 'settings', element: <SiteSettingsPage />, handle: { crumb: 'Site settings' } },
-              { path: 'quote-estimator', element: <QuoteEstimatorPage />, handle: { crumb: 'Quote estimator' } },
-              // The old "Landing page" screen edited tables that no longer exist.
-              { path: 'landing', element: <Navigate to="/settings" replace /> },
-              { path: 'users', element: <UsersPage />, handle: { crumb: 'Team' } },
-              { path: 'audit', element: <AuditPage />, handle: { crumb: 'Audit log' } },
               { path: '*', element: <NotFound /> },
             ],
           },

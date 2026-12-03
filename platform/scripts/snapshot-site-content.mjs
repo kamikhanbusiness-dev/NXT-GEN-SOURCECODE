@@ -16,7 +16,7 @@ async function get(path) {
   return res.json();
 }
 
-const [layout, services, areas, testimonials, faqs, statistics, reviewSummary, sitemap, posts, quoteEstimator] =
+const [layout, services, areas, testimonials, faqs, statistics, reviewSummary, sitemap, posts, quoteForm] =
   await Promise.all([
     get('/layout'),
     get('/services'),
@@ -27,7 +27,7 @@ const [layout, services, areas, testimonials, faqs, statistics, reviewSummary, s
     get('/reviews/summary'),
     get('/sitemap'),
     get('/posts?pageSize=48'),
-    get('/quote-estimator'),
+    get('/forms/quote').catch(() => null),
   ]);
 
 const pageSlugs = sitemap
@@ -71,7 +71,7 @@ const snapshot = {
   posts,
   postDetails,
   sitemap,
-  quoteEstimator: quoteEstimator.data,
+  quoteForm,
 };
 writeFileSync(OUT, `${JSON.stringify(snapshot, null, 2)}\n`);
 console.log(

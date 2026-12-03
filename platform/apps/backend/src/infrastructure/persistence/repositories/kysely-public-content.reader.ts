@@ -287,9 +287,7 @@ export class KyselyPublicContentReader implements PublicContentReader {
   }
 
   /** Aggregates over tables anon cannot read; executed on the root (nxtgen_api) connection. */
-  async metric(
-    kind: 'approved_reviews_count' | 'average_rating' | 'completed_appointments' | 'accepted_quotations',
-  ): Promise<number | null> {
+  async metric(kind: 'approved_reviews_count' | 'average_rating' | 'completed_visits'): Promise<number | null> {
     const db = this.database.root;
     switch (kind) {
       case 'approved_reviews_count':
@@ -301,19 +299,11 @@ export class KyselyPublicContentReader implements PublicContentReader {
             ? null
             : Number(r.average_rating);
       }
-      case 'completed_appointments': {
+      case 'completed_visits': {
         const r = await db
-          .selectFrom('appointments')
+          .selectFrom('scheduled_visits')
           .select((eb) => eb.fn.countAll<number>().as('n'))
-          .where('status', '=', 'completed')
-          .executeTakeFirstOrThrow();
-        return Number(r.n);
-      }
-      case 'accepted_quotations': {
-        const r = await db
-          .selectFrom('quotations')
-          .select((eb) => eb.fn.countAll<number>().as('n'))
-          .where('status', '=', 'accepted')
+          .where('status', '=', 'done')
           .executeTakeFirstOrThrow();
         return Number(r.n);
       }

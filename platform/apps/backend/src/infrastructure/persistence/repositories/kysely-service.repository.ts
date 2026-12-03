@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { sql, type Insertable, type Selectable } from 'kysely';
 import type { DB } from '../database/db.types';
-import { OPEN_QUOTATION_STATUSES } from '@nxtgen/shared-types';
 import type { ListResult, Paging, Versioned } from '../../../domain/shared/repository';
 import type { ServiceFilter, ServiceRepository, ServiceWrite } from '../../../domain/services/service.repository';
 import type { Service, ServiceUsage } from '../../../domain/services/service';
@@ -109,26 +108,24 @@ export class KyselyServiceRepository implements ServiceRepository {
     return versionedUpdate(this.database.db, 'services', id, expectedVersion, serviceColumns(patch), toService);
   }
 
-  async usage(id: string, now: Date): Promise<ServiceUsage> {
+  async usage(id: string): Promise<ServiceUsage> {
     const db = this.database.db;
-    const [q, a] = await Promise.all([
+    const [q, v] = await Promise.all([
       db
         .selectFrom('quotations')
         .select((eb) => eb.fn.countAll<number>().as('n'))
         .where('service_id', '=', id)
-        .where('status', 'in', [...OPEN_QUOTATION_STATUSES])
+        .where('status', '=', 'new')
         .where('deleted_at', 'is', null)
         .executeTakeFirstOrThrow(),
       db
-        .selectFrom('appointments')
+        .selectFrom('scheduled_visits')
         .select((eb) => eb.fn.countAll<number>().as('n'))
         .where('service_id', '=', id)
-        .where('status', 'in', ['pending', 'confirmed'])
-        .where('starts_at', '>', now)
-        .where('deleted_at', 'is', null)
+        .where('status', '=', 'scheduled')
         .executeTakeFirstOrThrow(),
     ]);
-    return { openQuotations: Number(q.n), upcomingAppointments: Number(a.n) };
+    return { openQuotations: Number(q.n), upcomingVisits: Number(v.n) };
   }
 
   async reorder(order: { id: string; sortOrder: number }[]): Promise<void> {

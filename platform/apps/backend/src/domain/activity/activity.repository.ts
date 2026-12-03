@@ -1,6 +1,9 @@
-export interface ActivityNote {
+import type { ManualActivityKind, SalesActivityKind } from '@nxtgen/shared-types';
+
+/** One line on a quotation, lead or visit timeline. Append-only (the database refuses edits). */
+export interface SalesActivity {
   id: string;
-  kind: string;
+  kind: SalesActivityKind;
   body: string;
   meta: Record<string, unknown>;
   authorId: string | null;
@@ -8,12 +11,12 @@ export interface ActivityNote {
   createdAt: Date;
 }
 
-export type NoteSubject = { leadId: string } | { quotationId: string } | { appointmentId: string };
+export type ActivitySubject = { quotationId: string } | { leadId: string } | { visitId: string };
 
 export interface ActivityRepository {
-  add(
-    subject: NoteSubject,
-    note: { kind: string; body: string; meta?: Record<string, unknown>; authorId?: string | null },
-  ): Promise<ActivityNote>;
-  list(subject: NoteSubject): Promise<ActivityNote[]>;
+  /** A note written by the signed-in user (the database checks the author and that they may see the subject). */
+  add(subject: ActivitySubject, note: { kind: ManualActivityKind; body: string }): Promise<SalesActivity>;
+  /** A system line with no author (public submissions; the API's own database role only). */
+  addSystem(subject: ActivitySubject, body: string, meta?: Record<string, unknown>): Promise<void>;
+  list(subject: ActivitySubject): Promise<SalesActivity[]>;
 }

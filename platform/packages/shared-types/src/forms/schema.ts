@@ -27,8 +27,8 @@ export const FIELD_MAPPINGS = [
   'email',
   'phone',
   'postcode',
+  'address_line',
   'service_id',
-  'area_id',
   'message',
 ] as const;
 export type FieldMapping = (typeof FIELD_MAPPINGS)[number];

@@ -295,7 +295,7 @@
             "bearer": []
           }
         ],
-        "summary": "Activate / deactivate. 409 SERVICE_IN_USE when open quotations or bookings exist (resend with force=true, admin only)",
+        "summary": "Activate / deactivate. 409 SERVICE_IN_USE when new quotations or scheduled visits exist (resend with force=true, admin only)",
         "tags": [
           "admin: services"
         ]
@@ -1340,7 +1340,7 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "comma-separated: new,contacted,qualified,proposal,won,lost,duplicate",
+            "description": "comma-separated: new,contacted,visit_scheduled,not_interested",
             "schema": {
               "type": "string",
               "items": {
@@ -1348,11 +1348,8 @@
                 "enum": [
                   "new",
                   "contacted",
-                  "qualified",
-                  "proposal",
-                  "won",
-                  "lost",
-                  "duplicate"
+                  "visit_scheduled",
+                  "not_interested"
                 ]
               }
             }
@@ -1364,45 +1361,29 @@
             "schema": {
               "type": "string",
               "enum": [
-                "quote_form",
                 "contact_form",
                 "callback",
-                "booking",
-                "review",
-                "phone",
-                "email",
-                "referral",
-                "manual",
-                "other"
+                "manual"
               ]
-            }
-          },
-          {
-            "name": "assignedTo",
-            "required": false,
-            "in": "query",
-            "description": "admin user id or \"unassigned\"",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "minScore",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 0,
-              "maximum": 100,
-              "type": "number"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadPageResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1428,11 +1409,21 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreatedResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1440,7 +1431,39 @@
             "bearer": []
           }
         ],
-        "summary": "Manual lead (phone/walk-in). Runs duplicate detection; may attach to an existing open lead",
+        "summary": "Manual lead (phone call, walk-in). A repeat of an open lead joins it instead",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/leads/status-counts": {
+      "get": {
+        "operationId": "AdminLeads_statusCounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadStatusCountsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "admin: leads"
         ]
@@ -1472,6 +1495,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1518,6 +1544,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1525,14 +1554,13 @@
             "bearer": []
           }
         ],
+        "summary": "Correct contact details",
         "tags": [
           "admin: leads"
         ]
-      }
-    },
-    "/admin/v1/leads/{id}/notes": {
-      "post": {
-        "operationId": "AdminLeads_addNote",
+      },
+      "delete": {
+        "operationId": "AdminLeads_remove",
         "parameters": [
           {
             "name": "id",
@@ -1548,7 +1576,52 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddNoteDto"
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete a spam / test enquiry (New, no visit)",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/leads/{id}/activity": {
+      "post": {
+        "operationId": "AdminLeads_addActivity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddActivityDto"
               }
             }
           }
@@ -1559,13 +1632,307 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ActivityNoteResponse"
+                  "$ref": "#/components/schemas/ActivityResponse"
                 }
               }
             }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a note or log a call / email (a call or email stamps \"last contacted\")",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/leads/{id}/mark-contacted": {
+      "post": {
+        "operationId": "AdminLeads_markContacted",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkContactedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "New → Contacted (optional call summary)",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/leads/{id}/mark-not-interested": {
+      "post": {
+        "operationId": "AdminLeads_markNotInterested",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkNotInterestedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "New / Contacted → Not interested (optional reason)",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/leads/{id}/schedule-visit": {
+      "post": {
+        "operationId": "AdminLeads_scheduleVisit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadScheduledResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "New / Contacted → Visit scheduled. Creates the visit and emails the assignee",
+        "tags": [
+          "admin: leads"
+        ]
+      }
+    },
+    "/admin/v1/visits": {
+      "get": {
+        "operationId": "AdminVisits_list",
+        "parameters": [
+          {
+            "name": "dir",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "comma-separated: scheduled,done",
+            "schema": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "done"
+                ]
+              }
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Shortcut views (London dates): overdue, today, upcoming (after today)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overdue",
+                "today",
+                "upcoming"
+              ]
+            }
+          },
+          {
+            "name": "assignedTo",
+            "required": false,
+            "in": "query",
+            "description": "Owners only: a team member's id. Ignored for workers (they always see their own).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Owners: every visit (filter by assignee). Workers: their own",
+        "tags": [
+          "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/visits/counts": {
+      "get": {
+        "operationId": "AdminVisits_counts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitCountsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
           }
         },
         "security": [
@@ -1574,7 +1941,237 @@
           }
         ],
         "tags": [
-          "admin: leads"
+          "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/visits/assignees": {
+      "get": {
+        "operationId": "AdminVisits_assignees",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssigneeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Active Workers and Owners a visit can be assigned to",
+        "tags": [
+          "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/visits/{id}": {
+      "get": {
+        "operationId": "AdminVisits_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: visits"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminVisits_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reschedule, reassign or correct details (while Scheduled). Emails the assignee",
+        "tags": [
+          "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/visits/{id}/complete": {
+      "post": {
+        "operationId": "AdminVisits_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scheduled → Done with remarks (the assignee or an Owner)",
+        "tags": [
+          "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/visits/{id}/activity": {
+      "post": {
+        "operationId": "AdminVisits_addActivity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: visits"
         ]
       }
     },
@@ -1598,39 +2195,16 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "comma-separated: new,in_review,quoted,accepted,rejected,expired",
+            "description": "comma-separated: new,scheduled,rejected,expired",
             "schema": {
               "type": "string",
               "items": {
                 "type": "string",
                 "enum": [
                   "new",
-                  "in_review",
-                  "quoted",
-                  "accepted",
+                  "scheduled",
                   "rejected",
                   "expired"
-                ]
-              }
-            }
-          },
-          {
-            "name": "channel",
-            "required": false,
-            "in": "query",
-            "description": "comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other",
-            "schema": {
-              "type": "string",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "website_quote",
-                  "quote_form",
-                  "phone",
-                  "email",
-                  "referral",
-                  "walk_in",
-                  "other"
                 ]
               }
             }
@@ -1641,31 +2215,6 @@
             "in": "query",
             "schema": {
               "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "assignedTo",
-            "required": false,
-            "in": "query",
-            "description": "admin user id or \"unassigned\"",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "schema": {
               "type": "string"
             }
           },
@@ -1693,6 +2242,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1701,133 +2253,6 @@
           }
         ],
         "summary": "Offset pagination by default; pass `cursor` (empty for the first page) for keyset pagination",
-        "tags": [
-          "admin: quotations"
-        ]
-      }
-    },
-    "/admin/v1/quotations/export.csv": {
-      "get": {
-        "operationId": "AdminQuotations_exportCsv",
-        "parameters": [
-          {
-            "name": "dir",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "comma-separated: new,in_review,quoted,accepted,rejected,expired",
-            "schema": {
-              "type": "string",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "new",
-                  "in_review",
-                  "quoted",
-                  "accepted",
-                  "rejected",
-                  "expired"
-                ]
-              }
-            }
-          },
-          {
-            "name": "channel",
-            "required": false,
-            "in": "query",
-            "description": "comma-separated: website_quote,quote_form,phone,email,referral,walk_in,other",
-            "schema": {
-              "type": "string",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "website_quote",
-                  "quote_form",
-                  "phone",
-                  "email",
-                  "referral",
-                  "walk_in",
-                  "other"
-                ]
-              }
-            }
-          },
-          {
-            "name": "serviceId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "assignedTo",
-            "required": false,
-            "in": "query",
-            "description": "admin user id or \"unassigned\"",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "Keyset pagination: when present, `page` is ignored and `nextCursor` is returned",
-            "schema": {
-              "maxLength": 200,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
           "admin: quotations"
         ]
@@ -1843,13 +2268,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/QuotationStatusCountsResponse"
                 }
               }
             }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1857,46 +2285,6 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "admin: quotations"
-        ]
-      }
-    },
-    "/admin/v1/quotations/bulk/status": {
-      "post": {
-        "operationId": "AdminQuotations_bulkStatus",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkQuotationStatusDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BulkResultResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Per-item results; failures do not affect the others",
         "tags": [
           "admin: quotations"
         ]
@@ -1928,6 +2316,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -1977,6 +2368,7 @@
             "bearer": []
           }
         ],
+        "summary": "Soft delete a spam / test submission (New, no visit)",
         "tags": [
           "admin: quotations"
         ]
@@ -2016,6 +2408,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -2029,40 +2424,9 @@
         ]
       }
     },
-    "/admin/v1/quotations/{id}/pdf": {
-      "get": {
-        "operationId": "AdminQuotations_pdf",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: quotations"
-        ]
-      }
-    },
-    "/admin/v1/quotations/{id}/status": {
+    "/admin/v1/quotations/{id}/activity": {
       "post": {
-        "operationId": "AdminQuotations_changeStatus",
+        "operationId": "AdminQuotations_addActivity",
         "parameters": [
           {
             "name": "id",
@@ -2078,7 +2442,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeQuotationStatusDto"
+                "$ref": "#/components/schemas/AddActivityDto"
               }
             }
           }
@@ -2089,13 +2453,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuotationResponse"
+                  "$ref": "#/components/schemas/ActivityResponse"
                 }
               }
             }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -2103,14 +2470,15 @@
             "bearer": []
           }
         ],
+        "summary": "Add a note, or log a call / email, while reviewing",
         "tags": [
           "admin: quotations"
         ]
       }
     },
-    "/admin/v1/quotations/{id}/assignee": {
-      "patch": {
-        "operationId": "AdminQuotations_assign",
+    "/admin/v1/quotations/{id}/schedule-visit": {
+      "post": {
+        "operationId": "AdminQuotations_scheduleVisit",
         "parameters": [
           {
             "name": "id",
@@ -2126,7 +2494,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AssignQuotationDto"
+                "$ref": "#/components/schemas/ScheduleVisitDto"
               }
             }
           }
@@ -2137,13 +2505,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuotationResponse"
+                  "$ref": "#/components/schemas/QuotationScheduledResponse"
                 }
               }
             }
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
           }
         },
         "security": [
@@ -2151,14 +2522,15 @@
             "bearer": []
           }
         ],
+        "summary": "New → Scheduled. Creates the visit, copies the customer details onto it, emails the assignee",
         "tags": [
           "admin: quotations"
         ]
       }
     },
-    "/admin/v1/quotations/{id}/notes": {
+    "/admin/v1/quotations/{id}/reject": {
       "post": {
-        "operationId": "AdminQuotations_addNote",
+        "operationId": "AdminQuotations_reject",
         "parameters": [
           {
             "name": "id",
@@ -2174,104 +2546,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddNoteDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ActivityNoteResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: quotations"
-        ]
-      }
-    },
-    "/admin/v1/quotations/{id}/items": {
-      "post": {
-        "operationId": "AdminQuotations_setItems",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetQuotationItemsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QuotationResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Replace priced lines using prices in effect now (new snapshot)",
-        "tags": [
-          "admin: quotations"
-        ]
-      }
-    },
-    "/admin/v1/quotations/{id}/reprice": {
-      "post": {
-        "operationId": "AdminQuotations_reprice",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RepriceQuotationDto"
+                "$ref": "#/components/schemas/RejectQuotationDto"
               }
             }
           }
@@ -2299,123 +2574,15 @@
             "bearer": []
           }
         ],
-        "summary": "Re-price existing lines at current prices (explicit; never automatic)",
+        "summary": "New → Rejected (remarks required)",
         "tags": [
           "admin: quotations"
         ]
       }
     },
-    "/admin/v1/appointments": {
-      "get": {
-        "operationId": "AdminBookings_list",
-        "parameters": [
-          {
-            "name": "dir",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "comma-separated statuses",
-            "schema": {
-              "type": "string",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "pending",
-                  "confirmed",
-                  "completed",
-                  "cancelled",
-                  "no_show"
-                ]
-              }
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/appointments/{id}": {
-      "get": {
-        "operationId": "AdminBookings_get",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/appointments/{id}/cancel": {
+    "/admin/v1/quotations/{id}/expire": {
       "post": {
-        "operationId": "AdminBookings_cancel",
+        "operationId": "AdminQuotations_expire",
         "parameters": [
           {
             "name": "id",
@@ -2431,90 +2598,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AdminCancelDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel; inside the cutoff window the reason is recorded as an override",
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/appointments/{id}/reschedule": {
-      "post": {
-        "operationId": "AdminBookings_reschedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminRescheduleDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/appointments/{id}/status": {
-      "post": {
-        "operationId": "AdminBookings_setStatus",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminAppointmentStatusDto"
+                "$ref": "#/components/schemas/VersionDto"
               }
             }
           }
@@ -2525,91 +2609,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AppointmentResponse"
+                  "$ref": "#/components/schemas/QuotationResponse"
                 }
               }
             }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/slots": {
-      "get": {
-        "operationId": "AdminBookings_slots",
-        "parameters": [
-          {
-            "name": "from",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SlotResponse"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/slots/generate": {
-      "post": {
-        "operationId": "AdminBookings_generate",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenerateSlotsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
           },
           "401": {
             "description": "Missing or expired Supabase session"
@@ -2623,107 +2626,9 @@
             "bearer": []
           }
         ],
-        "summary": "Generate slots in local wall-clock time (DST-safe); overlapping slots are skipped",
+        "summary": "New → Expired",
         "tags": [
-          "admin: bookings"
-        ]
-      }
-    },
-    "/admin/v1/leads/{id}/quotations": {
-      "post": {
-        "operationId": "AdminPipeline_createQuotation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLeadQuotationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QuotationDetailResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Start a quotation for a lead (customer details come from the lead; price it with POST /quotations/:id/items)",
-        "tags": [
-          "admin: pipeline"
-        ]
-      }
-    },
-    "/admin/v1/quotations/{id}/appointments": {
-      "post": {
-        "operationId": "AdminPipeline_scheduleJob",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScheduleJobDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or expired Supabase session"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Book the job for an accepted quotation: claims the slot, links quotation and lead, emails the customer",
-        "tags": [
-          "admin: pipeline"
+          "admin: quotations"
         ]
       }
     },
@@ -7771,164 +7676,6 @@
         ]
       }
     },
-    "/public/v1/availability": {
-      "get": {
-        "operationId": "PublicEngagement_availability",
-        "parameters": [
-          {
-            "name": "service",
-            "required": true,
-            "in": "query",
-            "description": "Service id or slug",
-            "schema": {
-              "maxLength": 80,
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "tz",
-            "required": false,
-            "in": "query",
-            "description": "Visitor's IANA timezone for `localStart` labels",
-            "schema": {
-              "maxLength": 64,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PublicSlotResponse"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "public: engagement"
-        ]
-      }
-    },
-    "/public/v1/bookings": {
-      "post": {
-        "operationId": "PublicEngagement_book",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BookAppointmentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingReceiptResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "public: engagement"
-        ]
-      }
-    },
-    "/public/v1/bookings/{reference}/cancel": {
-      "post": {
-        "operationId": "PublicEngagement_cancel",
-        "parameters": [
-          {
-            "name": "reference",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ManageBookingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "public: engagement"
-        ]
-      }
-    },
-    "/public/v1/bookings/{reference}/reschedule": {
-      "post": {
-        "operationId": "PublicEngagement_reschedule",
-        "parameters": [
-          {
-            "name": "reference",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicRescheduleDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "public: engagement"
-        ]
-      }
-    },
     "/public/v1/leads": {
       "post": {
         "operationId": "PublicEngagement_lead",
@@ -7955,83 +7702,9 @@
             }
           }
         },
-        "summary": "Contact form or callback request",
+        "summary": "Contact form or call-back request → a lead in Sales",
         "tags": [
           "public: engagement"
-        ]
-      }
-    },
-    "/public/v1/quote-requests": {
-      "post": {
-        "description": "Fields and options follow Quote estimator → Quote form. The price is always recalculated on the server.",
-        "operationId": "PublicQuoteRequests_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QuoteRequestReceipt"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED"
-          }
-        },
-        "summary": "Submit the instant quote wizard: creates a priced quotation (channel website_quote) and links a lead",
-        "tags": [
-          "public: quotes"
-        ]
-      }
-    },
-    "/public/v1/quote-requests/email-estimate": {
-      "post": {
-        "description": "Same property, room and option fields as a quote request, plus contact.firstName, contact.email and contact.consent. The price is recalculated on the server.",
-        "operationId": "PublicQuoteRequests_sendEstimate",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EstimateEmailReceipt"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED"
-          }
-        },
-        "summary": "Email the visitor their instant estimate (before they request a survey): records a lead and sends a fixed template",
-        "tags": [
-          "public: quotes"
         ]
       }
     },
@@ -8082,6 +7755,9 @@
           },
           "401": {
             "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ worker"
           }
         },
         "security": [
@@ -8089,7 +7765,7 @@
             "bearer": []
           }
         ],
-        "summary": "Current admin (role drives UI visibility)",
+        "summary": "Current user (role drives UI visibility; workers only see their visits)",
         "tags": [
           "admin: system"
         ]
@@ -8721,7 +8397,7 @@
           },
           "force": {
             "type": "boolean",
-            "description": "Deactivate even with open quotations/bookings (role ≥ admin)"
+            "description": "Deactivate even with new quotations or scheduled visits (role ≥ admin)"
           }
         },
         "required": [
@@ -9560,8 +9236,8 @@
               "email",
               "phone",
               "postcode",
+              "address_line",
               "service_id",
-              "area_id",
               "message"
             ],
             "type": "string"
@@ -9835,8 +9511,8 @@
               "email",
               "phone",
               "postcode",
+              "address_line",
               "service_id",
-              "area_id",
               "message"
             ],
             "type": "string"
@@ -9925,8 +9601,8 @@
               "email",
               "phone",
               "postcode",
+              "address_line",
               "service_id",
-              "area_id",
               "message"
             ],
             "type": "string"
@@ -10096,169 +9772,14 @@
           "unknownKeys"
         ]
       },
-      "ActivityNoteResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "authorId": {
-            "type": "string",
-            "nullable": true
-          },
-          "authorName": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "body",
-          "meta",
-          "authorId",
-          "authorName",
-          "createdAt"
-        ]
-      },
-      "LeadQuotationSummary": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "new",
-              "in_review",
-              "quoted",
-              "accepted",
-              "rejected",
-              "expired"
-            ],
-            "type": "string"
-          },
-          "channel": {
-            "enum": [
-              "website_quote",
-              "quote_form",
-              "phone",
-              "email",
-              "referral",
-              "walk_in",
-              "other"
-            ],
-            "type": "string"
-          },
-          "jobStage": {
-            "nullable": true,
-            "enum": [
-              "to_schedule",
-              "scheduled",
-              "completed"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "totalMinor": {
-            "type": "number"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "submittedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "validUntil": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "status",
-          "channel",
-          "jobStage",
-          "id",
-          "reference",
-          "totalMinor",
-          "currency",
-          "submittedAt",
-          "validUntil"
-        ]
-      },
-      "LeadAppointmentSummary": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "no_show"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "quotationId": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "status",
-          "id",
-          "reference",
-          "startsAt",
-          "endsAt",
-          "quotationId"
-        ]
-      },
-      "LeadDetailResponse": {
+      "LeadResponse": {
         "type": "object",
         "properties": {
           "source": {
             "enum": [
-              "quote_form",
               "contact_form",
               "callback",
-              "booking",
-              "review",
-              "phone",
-              "email",
-              "referral",
-              "manual",
-              "other"
+              "manual"
             ],
             "type": "string"
           },
@@ -10266,37 +9787,19 @@
             "enum": [
               "new",
               "contacted",
-              "qualified",
-              "proposal",
-              "won",
-              "lost",
-              "duplicate"
+              "visit_scheduled",
+              "not_interested"
             ],
             "type": "string"
           },
-          "activity": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNoteResponse"
-            }
-          },
-          "quotations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LeadQuotationSummary"
-            }
-          },
-          "appointments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LeadAppointmentSummary"
-            }
-          },
-          "statusAutomatic": {
-            "type": "boolean",
-            "description": "true once the lead has a quotation or booking: its status then follows them and can't be set by hand"
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
           },
           "id": {
+            "type": "string"
+          },
+          "reference": {
             "type": "string"
           },
           "fullName": {
@@ -10321,35 +9824,24 @@
           "message": {
             "type": "string"
           },
-          "attribution": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "lostReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "score": {
-            "type": "number"
-          },
-          "assignedTo": {
-            "type": "string",
-            "nullable": true
-          },
-          "duplicateOfId": {
-            "type": "string",
-            "nullable": true
-          },
           "serviceId": {
             "type": "string",
             "nullable": true
           },
-          "areaId": {
+          "serviceLabel": {
+            "type": "string",
+            "description": "What the visitor chose on the website, e.g. \"Servicing / maintenance\""
+          },
+          "notInterestedReason": {
             "type": "string",
             "nullable": true
           },
+          "consentMarketing": {
+            "type": "boolean"
+          },
           "submissionCount": {
-            "type": "number"
+            "type": "number",
+            "description": "How many times this person has enquired (repeats join the open lead)"
           },
           "lastSubmittedAt": {
             "format": "date-time",
@@ -10360,11 +9852,8 @@
             "type": "string",
             "nullable": true
           },
-          "convertedQuotationId": {
-            "type": "string",
-            "nullable": true
-          },
-          "convertedAppointmentId": {
+          "closedAt": {
+            "format": "date-time",
             "type": "string",
             "nullable": true
           },
@@ -10383,29 +9872,424 @@
         "required": [
           "source",
           "status",
-          "activity",
-          "quotations",
-          "appointments",
-          "statusAutomatic",
+          "attribution",
           "id",
+          "reference",
           "fullName",
           "email",
           "phone",
           "phoneE164",
           "postcode",
           "message",
-          "attribution",
-          "lostReason",
-          "score",
-          "assignedTo",
-          "duplicateOfId",
           "serviceId",
-          "areaId",
+          "serviceLabel",
+          "notInterestedReason",
+          "consentMarketing",
           "submissionCount",
           "lastSubmittedAt",
           "lastContactedAt",
-          "convertedQuotationId",
-          "convertedAppointmentId",
+          "closedAt",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "LeadPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadResponse"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ]
+      },
+      "LeadStatusCountsResponse": {
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "number"
+          },
+          "contacted": {
+            "type": "number"
+          },
+          "visit_scheduled": {
+            "type": "number"
+          },
+          "not_interested": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "new",
+          "contacted",
+          "visit_scheduled",
+          "not_interested"
+        ]
+      },
+      "ActivityResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "note",
+              "call",
+              "email",
+              "status_change",
+              "assignment",
+              "system"
+            ],
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "null = written by the system (or by someone a worker can't see)"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "meta",
+          "id",
+          "body",
+          "authorId",
+          "authorName",
+          "createdAt"
+        ]
+      },
+      "VisitResponse": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "enum": [
+              "quotation",
+              "lead"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "done"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The quotation or lead it was scheduled from"
+          },
+          "quotationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "leadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "dueTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "HH:MM"
+          },
+          "assignedTo": {
+            "type": "string"
+          },
+          "assigneeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Scheduled and due before today (London)"
+          },
+          "brief": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceLabel": {
+            "type": "string"
+          },
+          "completionRemarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "completedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sourceType",
+          "status",
+          "id",
+          "reference",
+          "sourceId",
+          "quotationId",
+          "leadId",
+          "dueDate",
+          "dueTime",
+          "assignedTo",
+          "assigneeName",
+          "overdue",
+          "brief",
+          "customerName",
+          "phone",
+          "email",
+          "addressLine",
+          "postcode",
+          "serviceId",
+          "serviceLabel",
+          "completionRemarks",
+          "completedAt",
+          "completedBy",
+          "scheduledBy",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "LeadDetailResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "contact_form",
+              "callback",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "contacted",
+              "visit_scheduled",
+              "not_interested"
+            ],
+            "type": "string"
+          },
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityResponse"
+            }
+          },
+          "visit": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisitResponse"
+              }
+            ]
+          },
+          "nextStatuses": {
+            "type": "array",
+            "description": "Statuses the lead can move to now",
+            "items": {
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "visit_scheduled",
+                "not_interested"
+              ]
+            }
+          },
+          "serviceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceLabel": {
+            "type": "string",
+            "description": "What the visitor chose on the website, e.g. \"Servicing / maintenance\""
+          },
+          "notInterestedReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "consentMarketing": {
+            "type": "boolean"
+          },
+          "submissionCount": {
+            "type": "number",
+            "description": "How many times this person has enquired (repeats join the open lead)"
+          },
+          "lastSubmittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastContactedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "status",
+          "attribution",
+          "activity",
+          "visit",
+          "nextStatuses",
+          "serviceName",
+          "id",
+          "reference",
+          "fullName",
+          "email",
+          "phone",
+          "phoneE164",
+          "postcode",
+          "message",
+          "serviceId",
+          "serviceLabel",
+          "notInterestedReason",
+          "consentMarketing",
+          "submissionCount",
+          "lastSubmittedAt",
+          "lastContactedAt",
+          "closedAt",
           "createdAt",
           "updatedAt",
           "version"
@@ -10414,21 +10298,6 @@
       "CreateLeadDto": {
         "type": "object",
         "properties": {
-          "source": {
-            "enum": [
-              "quote_form",
-              "contact_form",
-              "callback",
-              "booking",
-              "review",
-              "phone",
-              "email",
-              "referral",
-              "manual",
-              "other"
-            ],
-            "type": "string"
-          },
           "fullName": {
             "type": "string",
             "minLength": 1,
@@ -10460,59 +10329,14 @@
           "fullName"
         ]
       },
-      "UpdateLeadDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "new",
-              "contacted",
-              "qualified",
-              "proposal",
-              "won",
-              "lost",
-              "duplicate"
-            ],
-            "type": "string"
-          },
-          "version": {
-            "type": "number",
-            "minimum": 1
-          },
-          "assignedTo": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "score": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "lostReason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "version"
-        ]
-      },
-      "LeadResponse": {
+      "LeadCreatedResponse": {
         "type": "object",
         "properties": {
           "source": {
             "enum": [
-              "quote_form",
               "contact_form",
               "callback",
-              "booking",
-              "review",
-              "phone",
-              "email",
-              "referral",
-              "manual",
-              "other"
+              "manual"
             ],
             "type": "string"
           },
@@ -10520,15 +10344,59 @@
             "enum": [
               "new",
               "contacted",
-              "qualified",
-              "proposal",
-              "won",
-              "lost",
-              "duplicate"
+              "visit_scheduled",
+              "not_interested"
             ],
             "type": "string"
           },
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityResponse"
+            }
+          },
+          "visit": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisitResponse"
+              }
+            ]
+          },
+          "nextStatuses": {
+            "type": "array",
+            "description": "Statuses the lead can move to now",
+            "items": {
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "visit_scheduled",
+                "not_interested"
+              ]
+            }
+          },
+          "outcome": {
+            "description": "attached = the same person already had an open lead, which this joined",
+            "enum": [
+              "created",
+              "attached"
+            ],
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
+            "type": "string"
+          },
+          "reference": {
             "type": "string"
           },
           "fullName": {
@@ -10553,35 +10421,24 @@
           "message": {
             "type": "string"
           },
-          "attribution": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "lostReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "score": {
-            "type": "number"
-          },
-          "assignedTo": {
-            "type": "string",
-            "nullable": true
-          },
-          "duplicateOfId": {
-            "type": "string",
-            "nullable": true
-          },
           "serviceId": {
             "type": "string",
             "nullable": true
           },
-          "areaId": {
+          "serviceLabel": {
+            "type": "string",
+            "description": "What the visitor chose on the website, e.g. \"Servicing / maintenance\""
+          },
+          "notInterestedReason": {
             "type": "string",
             "nullable": true
           },
+          "consentMarketing": {
+            "type": "boolean"
+          },
           "submissionCount": {
-            "type": "number"
+            "type": "number",
+            "description": "How many times this person has enquired (repeats join the open lead)"
           },
           "lastSubmittedAt": {
             "format": "date-time",
@@ -10592,11 +10449,8 @@
             "type": "string",
             "nullable": true
           },
-          "convertedQuotationId": {
-            "type": "string",
-            "nullable": true
-          },
-          "convertedAppointmentId": {
+          "closedAt": {
+            "format": "date-time",
             "type": "string",
             "nullable": true
           },
@@ -10615,49 +10469,522 @@
         "required": [
           "source",
           "status",
+          "attribution",
+          "activity",
+          "visit",
+          "nextStatuses",
+          "outcome",
+          "serviceName",
           "id",
+          "reference",
           "fullName",
           "email",
           "phone",
           "phoneE164",
           "postcode",
           "message",
-          "attribution",
-          "lostReason",
-          "score",
-          "assignedTo",
-          "duplicateOfId",
           "serviceId",
-          "areaId",
+          "serviceLabel",
+          "notInterestedReason",
+          "consentMarketing",
           "submissionCount",
           "lastSubmittedAt",
           "lastContactedAt",
-          "convertedQuotationId",
-          "convertedAppointmentId",
+          "closedAt",
           "createdAt",
           "updatedAt",
           "version"
         ]
       },
-      "AddNoteDto": {
+      "UpdateLeadDto": {
         "type": "object",
         "properties": {
-          "body": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "fullName": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 5000
+            "maxLength": 160
           },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 7,
+            "maxLength": 30
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AddActivityDto": {
+        "type": "object",
+        "properties": {
           "kind": {
+            "description": "note (default), call or email. Workers may only add notes to their visits.",
             "enum": [
               "note",
               "call",
               "email"
             ],
             "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
           }
         },
         "required": [
           "body"
+        ]
+      },
+      "MarkContactedDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional summary of the discovery call, added to the activity",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "MarkNotInterestedDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "ScheduleVisitDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Version of the quotation / lead being scheduled",
+            "minimum": 1
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD (London), today or later"
+          },
+          "dueTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "HH:MM, optional arrival time"
+          },
+          "assigneeId": {
+            "type": "string",
+            "description": "A Worker or an Owner",
+            "format": "uuid"
+          },
+          "brief": {
+            "type": "string",
+            "description": "Instructions for the assignee",
+            "maxLength": 4000
+          },
+          "addressLine": {
+            "type": "string",
+            "description": "Overrides the address taken from the quotation",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "version",
+          "dueDate",
+          "assigneeId"
+        ]
+      },
+      "LeadScheduledResponse": {
+        "type": "object",
+        "properties": {
+          "lead": {
+            "$ref": "#/components/schemas/LeadResponse"
+          },
+          "visit": {
+            "$ref": "#/components/schemas/VisitResponse"
+          }
+        },
+        "required": [
+          "lead",
+          "visit"
+        ]
+      },
+      "VisitPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitResponse"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ]
+      },
+      "VisitCountsResponse": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number"
+          },
+          "today": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "scheduled",
+          "done",
+          "overdue",
+          "today"
+        ]
+      },
+      "AssigneeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string",
+            "description": "worker, admin or super_admin"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "roleKey"
+        ]
+      },
+      "VisitSourceSummary": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "quotation",
+              "lead"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "reference",
+          "status"
+        ]
+      },
+      "VisitDetailResponse": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "enum": [
+              "quotation",
+              "lead"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "done"
+            ],
+            "type": "string"
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityResponse"
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Owners only (null for workers, who don't see quotations or leads)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisitSourceSummary"
+              }
+            ]
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "What the signed-in user may do"
+          },
+          "canComplete": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The quotation or lead it was scheduled from"
+          },
+          "quotationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "leadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "dueTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "HH:MM"
+          },
+          "assignedTo": {
+            "type": "string"
+          },
+          "assigneeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Scheduled and due before today (London)"
+          },
+          "brief": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceLabel": {
+            "type": "string"
+          },
+          "completionRemarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "completedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sourceType",
+          "status",
+          "activity",
+          "source",
+          "canEdit",
+          "canComplete",
+          "id",
+          "reference",
+          "sourceId",
+          "quotationId",
+          "leadId",
+          "dueDate",
+          "dueTime",
+          "assignedTo",
+          "assigneeName",
+          "overdue",
+          "brief",
+          "customerName",
+          "phone",
+          "email",
+          "addressLine",
+          "postcode",
+          "serviceId",
+          "serviceLabel",
+          "completionRemarks",
+          "completedAt",
+          "completedBy",
+          "scheduledBy",
+          "createdAt",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "UpdateVisitDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "dueTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brief": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "customerName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 7,
+            "maxLength": 30
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email"
+          },
+          "addressLine": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "postcode": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "CompleteVisitDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "remarks": {
+            "type": "string",
+            "description": "What happened on site",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "version",
+          "remarks"
         ]
       },
       "QuotationResponse": {
@@ -10666,23 +10993,9 @@
           "status": {
             "enum": [
               "new",
-              "in_review",
-              "quoted",
-              "accepted",
+              "scheduled",
               "rejected",
               "expired"
-            ],
-            "type": "string"
-          },
-          "channel": {
-            "enum": [
-              "website_quote",
-              "quote_form",
-              "phone",
-              "email",
-              "referral",
-              "walk_in",
-              "other"
             ],
             "type": "string"
           },
@@ -10696,6 +11009,10 @@
               "type": "object"
             }
           },
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
+          },
           "id": {
             "type": "string"
           },
@@ -10703,24 +11020,10 @@
             "type": "string"
           },
           "formId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "formVersionId": {
-            "type": "string",
-            "nullable": true
-          },
-          "leadId": {
-            "type": "string",
-            "nullable": true
-          },
-          "serviceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "areaId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "customerName": {
             "type": "string"
@@ -10733,48 +11036,38 @@
             "type": "string",
             "nullable": true
           },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine": {
+            "type": "string"
+          },
           "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceId": {
             "type": "string",
             "nullable": true
           },
           "message": {
             "type": "string"
           },
-          "currency": {
-            "type": "string"
-          },
-          "subtotalMinor": {
-            "type": "number"
-          },
-          "discountMinor": {
-            "type": "number"
-          },
-          "totalMinor": {
-            "type": "number"
-          },
-          "validUntil": {
-            "type": "string",
-            "nullable": true
-          },
-          "assignedTo": {
-            "type": "string",
-            "nullable": true
-          },
-          "attribution": {
-            "type": "object",
-            "additionalProperties": true
-          },
           "submittedAt": {
             "format": "date-time",
             "type": "string"
           },
-          "quotedAt": {
+          "decidedAt": {
             "format": "date-time",
             "type": "string",
             "nullable": true
           },
-          "decidedAt": {
-            "format": "date-time",
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionRemarks": {
             "type": "string",
             "nullable": true
           },
@@ -10792,31 +11085,25 @@
         },
         "required": [
           "status",
-          "channel",
           "answers",
           "attachments",
+          "attribution",
           "id",
           "reference",
           "formId",
           "formVersionId",
-          "leadId",
-          "serviceId",
-          "areaId",
           "customerName",
           "email",
           "phone",
+          "phoneE164",
+          "addressLine",
           "postcode",
+          "serviceId",
           "message",
-          "currency",
-          "subtotalMinor",
-          "discountMinor",
-          "totalMinor",
-          "validUntil",
-          "assignedTo",
-          "attribution",
           "submittedAt",
-          "quotedAt",
           "decidedAt",
+          "decidedBy",
+          "rejectionRemarks",
           "createdAt",
           "updatedAt",
           "version"
@@ -10853,201 +11140,27 @@
           "items"
         ]
       },
-      "BulkQuotationStatusDto": {
+      "QuotationStatusCountsResponse": {
         "type": "object",
         "properties": {
-          "status": {
-            "enum": [
-              "new",
-              "in_review",
-              "quoted",
-              "accepted",
-              "rejected",
-              "expired"
-            ],
-            "type": "string"
-          },
-          "ids": {
-            "minItems": 1,
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        },
-        "required": [
-          "status",
-          "ids"
-        ]
-      },
-      "BulkResultResponse": {
-        "type": "object",
-        "properties": {
-          "failed": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "error": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "succeeded": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "failed",
-          "succeeded"
-        ]
-      },
-      "QuotationItemResponse": {
-        "type": "object",
-        "properties": {
-          "snapshot": {
-            "type": "object",
-            "description": "Frozen pricing at quote time",
-            "additionalProperties": true
-          },
-          "id": {
-            "type": "string"
-          },
-          "serviceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "pricingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "description": {
-            "type": "string"
-          },
-          "quantity": {
+          "new": {
             "type": "number"
           },
-          "unit": {
-            "type": "string"
-          },
-          "unitAmountMinor": {
+          "scheduled": {
             "type": "number"
           },
-          "discountMinor": {
+          "rejected": {
             "type": "number"
           },
-          "lineTotalMinor": {
-            "type": "number"
-          },
-          "sortOrder": {
+          "expired": {
             "type": "number"
           }
         },
         "required": [
-          "snapshot",
-          "id",
-          "serviceId",
-          "pricingId",
-          "description",
-          "quantity",
-          "unit",
-          "unitAmountMinor",
-          "discountMinor",
-          "lineTotalMinor",
-          "sortOrder"
-        ]
-      },
-      "AppointmentResponse": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "no_show"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "leadId": {
-            "type": "string",
-            "nullable": true,
-            "description": "The lead this job belongs to"
-          },
-          "quotationId": {
-            "type": "string",
-            "nullable": true,
-            "description": "The accepted quotation this job carries out, when booked from one"
-          },
-          "serviceId": {
-            "type": "string"
-          },
-          "slotId": {
-            "type": "string",
-            "nullable": true
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "customerTimezone": {
-            "type": "string"
-          },
-          "customerName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true
-          },
-          "postcode": {
-            "type": "string",
-            "nullable": true
-          },
-          "version": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "status",
-          "id",
-          "reference",
-          "leadId",
-          "quotationId",
-          "serviceId",
-          "slotId",
-          "startsAt",
-          "endsAt",
-          "customerTimezone",
-          "customerName",
-          "email",
-          "phone",
-          "postcode",
-          "version"
+          "new",
+          "scheduled",
+          "rejected",
+          "expired"
         ]
       },
       "QuotationDetailResponse": {
@@ -11056,23 +11169,9 @@
           "status": {
             "enum": [
               "new",
-              "in_review",
-              "quoted",
-              "accepted",
+              "scheduled",
               "rejected",
               "expired"
-            ],
-            "type": "string"
-          },
-          "channel": {
-            "enum": [
-              "website_quote",
-              "quote_form",
-              "phone",
-              "email",
-              "referral",
-              "walk_in",
-              "other"
             ],
             "type": "string"
           },
@@ -11086,48 +11185,14 @@
               "type": "object"
             }
           },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QuotationItemResponse"
-            }
+          "attribution": {
+            "type": "object",
+            "additionalProperties": true
           },
           "activity": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ActivityNoteResponse"
-            }
-          },
-          "appointments": {
-            "description": "Jobs booked to carry this quotation out (BUSINESS-RULES #20), newest first",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppointmentResponse"
-            }
-          },
-          "jobStage": {
-            "nullable": true,
-            "description": "Where the job stands once accepted; null before acceptance",
-            "enum": [
-              "to_schedule",
-              "scheduled",
-              "completed"
-            ],
-            "type": "string"
-          },
-          "nextStatuses": {
-            "type": "array",
-            "description": "Allowed next statuses",
-            "items": {
-              "type": "string",
-              "enum": [
-                "new",
-                "in_review",
-                "quoted",
-                "accepted",
-                "rejected",
-                "expired"
-              ]
+              "$ref": "#/components/schemas/ActivityResponse"
             }
           },
           "formVersion": {
@@ -11140,14 +11205,31 @@
               }
             ]
           },
-          "lead": {
+          "visit": {
             "nullable": true,
+            "description": "The visit scheduled from this quotation",
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/LeadResponse"
+                "$ref": "#/components/schemas/VisitResponse"
               }
             ]
+          },
+          "actions": {
+            "type": "array",
+            "description": "Review actions available now (all three while New, none after)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "schedule",
+                "reject",
+                "expire"
+              ]
+            }
+          },
+          "serviceName": {
+            "type": "string",
+            "nullable": true
           },
           "id": {
             "type": "string"
@@ -11156,24 +11238,10 @@
             "type": "string"
           },
           "formId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "formVersionId": {
-            "type": "string",
-            "nullable": true
-          },
-          "leadId": {
-            "type": "string",
-            "nullable": true
-          },
-          "serviceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "areaId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "customerName": {
             "type": "string"
@@ -11186,48 +11254,38 @@
             "type": "string",
             "nullable": true
           },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine": {
+            "type": "string"
+          },
           "postcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "serviceId": {
             "type": "string",
             "nullable": true
           },
           "message": {
             "type": "string"
           },
-          "currency": {
-            "type": "string"
-          },
-          "subtotalMinor": {
-            "type": "number"
-          },
-          "discountMinor": {
-            "type": "number"
-          },
-          "totalMinor": {
-            "type": "number"
-          },
-          "validUntil": {
-            "type": "string",
-            "nullable": true
-          },
-          "assignedTo": {
-            "type": "string",
-            "nullable": true
-          },
-          "attribution": {
-            "type": "object",
-            "additionalProperties": true
-          },
           "submittedAt": {
             "format": "date-time",
             "type": "string"
           },
-          "quotedAt": {
+          "decidedAt": {
             "format": "date-time",
             "type": "string",
             "nullable": true
           },
-          "decidedAt": {
-            "format": "date-time",
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionRemarks": {
             "type": "string",
             "nullable": true
           },
@@ -11245,38 +11303,30 @@
         },
         "required": [
           "status",
-          "channel",
           "answers",
           "attachments",
-          "items",
+          "attribution",
           "activity",
-          "appointments",
-          "jobStage",
-          "nextStatuses",
           "formVersion",
-          "lead",
+          "visit",
+          "actions",
+          "serviceName",
           "id",
           "reference",
           "formId",
           "formVersionId",
-          "leadId",
-          "serviceId",
-          "areaId",
           "customerName",
           "email",
           "phone",
+          "phoneE164",
+          "addressLine",
           "postcode",
+          "serviceId",
           "message",
-          "currency",
-          "subtotalMinor",
-          "discountMinor",
-          "totalMinor",
-          "validUntil",
-          "assignedTo",
-          "attribution",
           "submittedAt",
-          "quotedAt",
           "decidedAt",
+          "decidedBy",
+          "rejectionRemarks",
           "createdAt",
           "updatedAt",
           "version"
@@ -11297,325 +11347,38 @@
           "expiresInSeconds"
         ]
       },
-      "ChangeQuotationStatusDto": {
+      "QuotationScheduledResponse": {
         "type": "object",
         "properties": {
-          "status": {
-            "enum": [
-              "new",
-              "in_review",
-              "quoted",
-              "accepted",
-              "rejected",
-              "expired"
-            ],
-            "type": "string"
+          "quotation": {
+            "$ref": "#/components/schemas/QuotationResponse"
           },
-          "version": {
-            "type": "number",
-            "minimum": 1
-          },
-          "validUntil": {
-            "type": "string",
-            "description": "YYYY-MM-DD, used when moving to `quoted`"
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 1000
+          "visit": {
+            "$ref": "#/components/schemas/VisitResponse"
           }
         },
         "required": [
-          "status",
-          "version"
+          "quotation",
+          "visit"
         ]
       },
-      "AssignQuotationDto": {
+      "RejectQuotationDto": {
         "type": "object",
         "properties": {
           "version": {
             "type": "number",
             "minimum": 1
           },
-          "assignedTo": {
+          "remarks": {
             "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "version",
-          "assignedTo"
-        ]
-      },
-      "QuotationLineInputDto": {
-        "type": "object",
-        "properties": {
-          "pricingId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "quantity": {
-            "type": "number",
-            "minimum": 0.01,
-            "maximum": 10000
-          },
-          "description": {
-            "type": "string",
+            "description": "Why it was rejected (kept on the quotation and in its activity)",
             "minLength": 1,
-            "maxLength": 300
-          }
-        },
-        "required": [
-          "pricingId"
-        ]
-      },
-      "SetQuotationItemsDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "minimum": 1
-          },
-          "items": {
-            "minItems": 1,
-            "maxItems": 50,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QuotationLineInputDto"
-            }
-          },
-          "discountCode": {
-            "type": "string",
-            "maxLength": 32
-          }
-        },
-        "required": [
-          "version",
-          "items"
-        ]
-      },
-      "RepriceQuotationDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "minimum": 1
-          }
-        },
-        "required": [
-          "version"
-        ]
-      },
-      "AdminCancelDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "minimum": 1
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "version",
-          "reason"
-        ]
-      },
-      "AdminRescheduleDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "minimum": 1
-          },
-          "slotId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "reason": {
-            "type": "string",
-            "description": "Required when inside the cutoff window",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "version",
-          "slotId"
-        ]
-      },
-      "AdminAppointmentStatusDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "confirmed",
-              "completed",
-              "no_show"
-            ],
-            "type": "string"
-          },
-          "version": {
-            "type": "number",
-            "minimum": 1
-          }
-        },
-        "required": [
-          "status",
-          "version"
-        ]
-      },
-      "SlotResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "resourceKey": {
-            "type": "string"
-          },
-          "serviceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "timezone": {
-            "type": "string"
-          },
-          "capacity": {
-            "type": "number"
-          },
-          "bookedCount": {
-            "type": "number"
-          },
-          "isBlocked": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "resourceKey",
-          "serviceId",
-          "startsAt",
-          "endsAt",
-          "timezone",
-          "capacity",
-          "bookedCount",
-          "isBlocked"
-        ]
-      },
-      "GenerateSlotsDto": {
-        "type": "object",
-        "properties": {
-          "fromDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "toDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "weekdays": {
-            "description": "ISO weekdays 1=Mon … 7=Sun",
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "number",
-              "maximum": 7,
-              "minimum": 1
-            }
-          },
-          "times": {
-            "description": "Local wall-clock start times, HH:mm",
-            "minItems": 1,
-            "maxItems": 24,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-            }
-          },
-          "durationMinutes": {
-            "type": "number",
-            "minimum": 15,
-            "maximum": 720
-          },
-          "timezone": {
-            "type": "string"
-          },
-          "resourceKey": {
-            "type": "string",
-            "pattern": "^[a-z0-9_-]+$"
-          },
-          "serviceId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "capacity": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 50
-          }
-        },
-        "required": [
-          "fromDate",
-          "toDate",
-          "weekdays",
-          "times",
-          "durationMinutes"
-        ]
-      },
-      "CreateLeadQuotationDto": {
-        "type": "object",
-        "properties": {
-          "serviceId": {
-            "type": "string",
-            "description": "Defaults to the lead's service.",
-            "format": "uuid"
-          },
-          "message": {
-            "type": "string",
-            "description": "What the customer asked for, in the team's words.",
-            "maxLength": 4000
-          }
-        }
-      },
-      "ScheduleJobDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "description": "The quotation's current version (optimistic locking).",
-            "minimum": 1
-          },
-          "slotId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "serviceId": {
-            "type": "string",
-            "description": "Service for the job; defaults to the quotation's service.",
-            "format": "uuid"
-          },
-          "notes": {
-            "type": "string",
-            "description": "Visible to the team on the job (access, parking, parts to bring…).",
             "maxLength": 2000
           }
         },
         "required": [
           "version",
-          "slotId"
+          "remarks"
         ]
       },
       "CreateTestimonialDto": {
@@ -11894,7 +11657,7 @@
           "metric": {
             "type": "string",
             "nullable": true,
-            "pattern": "^(approved_reviews_count|average_rating|completed_appointments|accepted_quotations|years_since:[0-9]{4})$"
+            "pattern": "^(approved_reviews_count|average_rating|completed_visits|years_since:[0-9]{4})$"
           },
           "prefix": {
             "type": "string",
@@ -11949,7 +11712,7 @@
           "metric": {
             "type": "string",
             "nullable": true,
-            "pattern": "^(approved_reviews_count|average_rating|completed_appointments|accepted_quotations|years_since:[0-9]{4})$"
+            "pattern": "^(approved_reviews_count|average_rating|completed_visits|years_since:[0-9]{4})$"
           },
           "prefix": {
             "type": "string",
@@ -14215,196 +13978,16 @@
         "type": "object",
         "properties": {
           "reference": {
-            "type": "string"
+            "type": "string",
+            "description": "Quotation reference to quote on the phone, e.g. Q-2026-000123"
           },
           "message": {
             "type": "string"
-          },
-          "estimateMinor": {
-            "type": "number",
-            "nullable": true,
-            "description": "Indicative estimate (minor units) when the selected service has pricing"
-          },
-          "currency": {
-            "type": "string"
           }
         },
         "required": [
           "reference",
-          "message",
-          "estimateMinor",
-          "currency"
-        ]
-      },
-      "PublicSlotResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "startsAt": {
-            "type": "string"
-          },
-          "endsAt": {
-            "type": "string"
-          },
-          "localStart": {
-            "type": "string",
-            "description": "Formatted in the requested timezone, e.g. \"Tue 2 Dec, 09:00\""
-          },
-          "timezone": {
-            "type": "string"
-          },
-          "remaining": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "startsAt",
-          "endsAt",
-          "localStart",
-          "timezone",
-          "remaining"
-        ]
-      },
-      "BookAppointmentDto": {
-        "type": "object",
-        "properties": {
-          "slotId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "service": {
-            "type": "string",
-            "description": "Service id or slug",
-            "maxLength": 80
-          },
-          "customerName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string",
-            "minLength": 7,
-            "maxLength": 30
-          },
-          "postcode": {
-            "type": "string",
-            "maxLength": 10
-          },
-          "addressLine": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "notes": {
-            "type": "string",
-            "maxLength": 2000
-          },
-          "timezone": {
-            "type": "string",
-            "description": "Customer's IANA timezone, e.g. Europe/London",
-            "maxLength": 64
-          },
-          "website": {
-            "type": "string"
-          },
-          "startedAt": {
-            "type": "number"
-          },
-          "captchaToken": {
-            "type": "string",
-            "maxLength": 4096
-          },
-          "attribution": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "slotId",
-          "service",
-          "customerName"
-        ]
-      },
-      "BookingReceiptResponse": {
-        "type": "object",
-        "properties": {
-          "reference": {
-            "type": "string"
-          },
-          "startsAt": {
-            "type": "string"
-          },
-          "endsAt": {
-            "type": "string"
-          },
-          "localStart": {
-            "type": "string"
-          },
-          "timezone": {
-            "type": "string"
-          },
-          "manageToken": {
-            "type": "string",
-            "description": "Secret for self-service cancel/reschedule. Shown once, emailed to the customer"
-          }
-        },
-        "required": [
-          "reference",
-          "startsAt",
-          "endsAt",
-          "localStart",
-          "timezone",
-          "manageToken"
-        ]
-      },
-      "ManageBookingDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "description": "Token from the confirmation email",
-            "minLength": 16,
-            "maxLength": 128
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "token"
-        ]
-      },
-      "PublicRescheduleDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "description": "Token from the confirmation email",
-            "minLength": 16,
-            "maxLength": 128
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          },
-          "slotId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "token",
-          "slotId"
+          "message"
         ]
       },
       "PublicReviewDto": {
@@ -14515,15 +14098,14 @@
           },
           "kind": {
             "type": "string",
-            "description": "quote_form = the website's instant quote wizard",
             "enum": [
               "contact_form",
-              "callback",
-              "quote_form"
+              "callback"
             ]
           },
           "service": {
             "type": "string",
+            "description": "What the enquiry is about, e.g. \"Servicing / maintenance\" (shown on the lead; linked to a service when it names one)",
             "maxLength": 80
           },
           "consentMarketing": {
@@ -14551,74 +14133,6 @@
           "kind"
         ]
       },
-      "QuoteEstimateRange": {
-        "type": "object",
-        "properties": {
-          "min": {
-            "type": "number"
-          },
-          "max": {
-            "type": "number"
-          },
-          "annualMin": {
-            "type": "number",
-            "nullable": true
-          },
-          "annualMax": {
-            "type": "number",
-            "nullable": true
-          }
-        },
-        "required": [
-          "min",
-          "max",
-          "annualMin",
-          "annualMax"
-        ]
-      },
-      "QuoteRequestReceipt": {
-        "type": "object",
-        "properties": {
-          "estimate": {
-            "nullable": true,
-            "description": "Server-calculated estimate in £ (null when the request was dropped as spam)",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QuoteEstimateRange"
-              }
-            ]
-          },
-          "reference": {
-            "type": "string",
-            "description": "Quotation reference, e.g. Q-2026-000123"
-          },
-          "title": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "estimate",
-          "reference",
-          "title",
-          "message"
-        ]
-      },
-      "EstimateEmailReceipt": {
-        "type": "object",
-        "properties": {
-          "sent": {
-            "type": "boolean",
-            "description": "Always true once accepted; the email itself is sent by the outbox (retried on failure)."
-          }
-        },
-        "required": [
-          "sent"
-        ]
-      },
       "UpdateAdminUserDto": {
         "type": "object",
         "properties": {
@@ -14629,6 +14143,7 @@
           "role": {
             "type": "string",
             "enum": [
+              "worker",
               "viewer",
               "editor",
               "admin",
@@ -14663,6 +14178,7 @@
           "role": {
             "type": "string",
             "enum": [
+              "worker",
               "viewer",
               "editor",
               "admin",
@@ -14683,13 +14199,10 @@
             "type": "string",
             "enum": [
               "callback",
-              "quote_request",
               "enquiry",
               "lead",
               "quotation",
-              "booking",
-              "booking_moved",
-              "booking_cancelled",
+              "visit_completed",
               "review"
             ]
           }

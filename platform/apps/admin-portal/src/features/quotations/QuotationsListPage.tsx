@@ -1,33 +1,23 @@
-import { CHANNEL_OPTIONS, ChannelBadge, estimateText } from './channel';
 import { useNavigate } from 'react-router';
 import type { ColumnDef } from '@tanstack/react-table';
-import { CheckCircle2, Download, FileText, XCircle } from 'lucide-react';
-import { QUOTATION_STATUSES } from '@nxtgen/shared-types';
-import { Button } from '@/components/ui/button';
+import { FileText } from 'lucide-react';
+import { QUOTATION_STATUS_LABEL, QUOTATION_STATUSES, type QuotationStatus } from '@nxtgen/shared-types';
 import { DataTable } from '@/components/data-table/DataTable';
-import { FilterSelect } from '@/components/data-table/FilterSelect';
 import { useTableState } from '@/components/data-table/useTableState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { toastError } from '@/lib/toast-error';
-import { useConfirm } from '@/components/common/ConfirmDialog';
-import { download } from '@/lib/api';
-import { RequireRole } from '@/lib/auth';
-import { ago, downloadBlob, titleCase } from '@/lib/utils';
-import { useQuotationMutations, useQuotations, useTeam, type Quotation } from './api';
+import { StatusTabs } from '../sales/StatusTabs';
+import { ago, dateOnly } from '@/lib/utils';
+import { useQuotationCounts, useQuotations, type Quotation } from './api';
 
 export function QuotationsListPage() {
   const navigate = useNavigate();
-  const confirm = useConfirm();
-  const team = useTeam();
-  const { state, update, query } = useTableState(['status', 'assignedTo', 'channel'], {
-    sort: 'submitted_at',
-    dir: 'desc',
-  });
-  const q = useQuotations(query);
-  const { bulkStatus } = useQuotationMutations();
-  const nameOf = (id: string | null) => (id ? (team.data?.find((u) => u.id === id)?.fullName ?? '…') : 'Unassigned');
+  const { state, update, query } = useTableState(['status'], { sort: 'submitted_at', dir: 'desc' });
+  // Opens on New: the review queue. "all" shows every status.
+  const status = (state.filters.status || 'new') as QuotationStatus | 'all';
+  const q = useQuotations({ ...query, status: status === 'all' ? undefined : status });
+  const counts = useQuotationCounts();
 
   const columns: ColumnDef<Quotation, unknown>[] = [
     {
@@ -40,24 +30,26 @@ export function QuotationsListPage() {
       id: 'customer_name',
       header: 'Customer',
       cell: ({ row }) => (
-        <div>
+        <div className="min-w-0">
           <p className="font-medium">{row.original.customerName}</p>
-          <p className="text-xs text-muted-foreground">{row.original.email ?? row.original.phone}</p>
+          <p className="truncate text-xs text-muted-foreground">{row.original.phone ?? row.original.email}</p>
         </div>
       ),
     },
-    { id: 'channel', header: 'Channel', cell: ({ row }) => <ChannelBadge channel={row.original.channel} /> },
     { id: 'postcode', header: 'Postcode', cell: ({ row }) => row.original.postcode ?? '—' },
     {
-      id: 'total_minor',
-      header: 'Estimate',
-      cell: ({ row }) => <span className="tabular-nums">{estimateText(row.original)}</span>,
-    },
-    { id: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
-    {
-      id: 'assignee',
-      header: 'Assigned',
-      cell: ({ row }) => <span className="text-muted-foreground">{nameOf(row.original.assignedTo)}</span>,
+      id: 'status',
+      header: 'Status',
+      cell: ({ row }) => (
+        <div className="grid gap-0.5">
+          <StatusBadge status={row.original.status} />
+          {row.original.decidedAt && (
+            <span className="text-[11px] text-muted-foreground">
+              {dateOnly(row.original.decidedAt as unknown as string)}
+            </span>
+          )}
+        </div>
+      ),
     },
     {
       id: 'submitted_at',
@@ -68,33 +60,19 @@ export function QuotationsListPage() {
     },
   ];
 
-  async function exportCsv() {
-    try {
-      const params = new URLSearchParams(
-        Object.entries(query)
-          .filter(([, v]) => v !== undefined && v !== '')
-          .map(([k, v]) => [k, String(v)]),
-      );
-      downloadBlob(
-        await download(`/admin/v1/quotations/export.csv?${params}`),
-        `quotations-${new Date().toISOString().slice(0, 10)}.csv`,
-      );
-    } catch (e) {
-      toastError(e, 'Export failed');
-    }
-  }
-
   return (
     <>
       <PageHeader
         title="Quotations"
-        description="Quote requests from the website. Prices are frozen at the moment the customer submitted."
-        actions={
-          <Button variant="outline" onClick={exportCsv}>
-            <Download />
-            Export CSV
-          </Button>
-        }
+        description="Requests from the quotation form on the website. Review each one, then schedule a visit, reject it or let it expire."
+      />
+      <StatusTabs
+        value={status}
+        onChange={(s) => update({ filters: { status: s === 'new' ? '' : s } })}
+        tabs={[
+          ...QUOTATION_STATUSES.map((s) => ({ value: s, label: QUOTATION_STATUS_LABEL[s], count: counts.data?.[s] })),
+          { value: 'all' as const, label: 'All' },
+        ]}
       />
       <DataTable
         caption="Quotations"
@@ -107,69 +85,15 @@ export function QuotationsListPage() {
         state={state}
         onStateChange={update}
         getRowId={(r) => r.id}
-        sortable={['customer_name', 'total_minor', 'status', 'submitted_at']}
-        searchPlaceholder="Name, email or reference…"
+        sortable={['customer_name', 'status', 'submitted_at']}
+        searchPlaceholder="Name, email, reference or postcode…"
         onRowClick={(r) => navigate(`/quotations/${r.id}`)}
-        filters={
-          <>
-            <FilterSelect
-              label="Status"
-              value={state.filters.status ?? ''}
-              onChange={(v) => update({ filters: { status: v } })}
-              options={QUOTATION_STATUSES.map((s) => ({ value: s, label: titleCase(s) }))}
-            />
-            <FilterSelect
-              label="Channel"
-              value={state.filters.channel ?? ''}
-              onChange={(v) => update({ filters: { channel: v } })}
-              options={CHANNEL_OPTIONS}
-            />
-            <FilterSelect
-              label="Assigned"
-              value={state.filters.assignedTo ?? ''}
-              onChange={(v) => update({ filters: { assignedTo: v } })}
-              options={[
-                { value: 'unassigned', label: 'Unassigned' },
-                ...(team.data ?? []).map((u) => ({ value: u.id, label: u.fullName })),
-              ]}
-            />
-          </>
-        }
-        bulkActions={(ids, clear) => (
-          <RequireRole role="editor">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={async () => {
-                if (
-                  await confirm({
-                    title: `Reject ${ids.length} quotation(s)?`,
-                    confirmLabel: 'Reject',
-                    destructive: true,
-                  })
-                )
-                  bulkStatus.mutate({ ids, status: 'rejected' }, { onSuccess: clear, onError: toastError });
-              }}
-            >
-              <XCircle />
-              Reject
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => bulkStatus.mutate({ ids, status: 'in_review' }, { onSuccess: clear, onError: toastError })}
-            >
-              <CheckCircle2 />
-              Mark in review
-            </Button>
-          </RequireRole>
-        )}
         empty={
-          !state.q && !Object.keys(state.filters).length ? (
+          !state.q ? (
             <EmptyState
               icon={FileText}
-              title="No quote requests yet"
-              description="Requests from the website's quote form will appear here."
+              title={status === 'new' ? 'Nothing waiting for review' : 'No quotations here'}
+              description="Requests from the website’s quotation form appear here as New."
             />
           ) : undefined
         }

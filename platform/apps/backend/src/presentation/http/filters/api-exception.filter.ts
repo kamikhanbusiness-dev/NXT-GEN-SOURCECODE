@@ -26,10 +26,10 @@ function fromPg(e: {
 }): AppError | null {
   switch (e.code) {
     case '23505':
-      if (e.constraint === 'appointments_one_active_per_quotation')
+      if (e.constraint === 'visits_quotation_uq' || e.constraint === 'visits_lead_uq')
         return new AppError(
           'INVALID_TRANSITION',
-          'This quotation already has a booked job. Reschedule that one instead.',
+          'A visit has already been scheduled for this. Open that visit instead.',
         );
       return new AppError('DUPLICATE', 'A record with these details already exists', { constraint: e.constraint });
     case '23P01':
@@ -39,8 +39,6 @@ function fromPg(e: {
           'Another price for this tier is already in effect for part of that period. End it first or schedule a change.',
         );
       }
-      if (e.constraint === 'slots_no_overlap')
-        return new AppError('SLOT_UNAVAILABLE', 'That time overlaps an existing slot for this team');
       return new AppError('DUPLICATE', 'Overlaps an existing record', { constraint: e.constraint });
     case '23503':
       return new AppError('VALIDATION_FAILED', 'A referenced record does not exist', { constraint: e.constraint });
@@ -55,8 +53,8 @@ function fromPg(e: {
     case 'P0001':
       if (e.hint === 'FIELD_KEY_LOCKED') return new AppError('FIELD_KEY_LOCKED', e.message);
       if (e.hint === 'IMMUTABLE_RECORD') return new AppError('FORBIDDEN', 'Published versions cannot be changed');
-      // Sales pipeline guards (migration 20261201000011): the message is written for staff.
-      if (e.hint === 'PIPELINE_RULE') return new AppError('INVALID_TRANSITION', e.message);
+      // Sales rules (migration 20261203000012): the message is written for staff.
+      if (e.hint === 'INVALID_TRANSITION') return new AppError('INVALID_TRANSITION', e.message);
       return null;
     case '22P02':
       return new AppError('VALIDATION_FAILED', 'Invalid identifier or value format');

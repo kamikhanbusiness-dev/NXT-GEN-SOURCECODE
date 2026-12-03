@@ -5,8 +5,6 @@
 
 import type { ColumnType } from "kysely";
 
-export type AppointmentStatus = "cancelled" | "completed" | "confirmed" | "no_show" | "pending";
-
 export type AreaKind = "city" | "postcode_district" | "region" | "zone";
 
 export type FormFieldType = "checkbox" | "date" | "email" | "file" | "multi_select" | "number" | "phone" | "postcode" | "radio" | "select" | "text" | "textarea";
@@ -29,9 +27,9 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type LeadSource = "booking" | "callback" | "contact_form" | "email" | "manual" | "other" | "phone" | "quote_form" | "referral" | "review";
+export type LeadSource = "callback" | "contact_form" | "manual";
 
-export type LeadStatus = "contacted" | "duplicate" | "lost" | "new" | "proposal" | "qualified" | "won";
+export type LeadStatus = "contacted" | "new" | "not_interested" | "visit_scheduled";
 
 export type Numeric = ColumnType<number, number | string, number | string>;
 
@@ -39,27 +37,21 @@ export type PriceUnit = "fixed" | "from" | "per_day" | "per_hour" | "per_kw" | "
 
 export type PublishStatus = "archived" | "draft" | "published";
 
-export type QuotationStatus = "accepted" | "expired" | "in_review" | "new" | "quoted" | "rejected";
+export type QuotationStatus = "expired" | "new" | "rejected" | "scheduled";
 
 export type ReviewSource = "checkatrade" | "facebook" | "google" | "other" | "trustpilot" | "website";
 
 export type ReviewStatus = "approved" | "pending" | "rejected";
 
+export type SalesActivityKind = "assignment" | "call" | "email" | "note" | "status_change" | "system";
+
 export type ServiceStatus = "active" | "draft" | "inactive";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
-export interface ActivityNotes {
-  appointment_id: string | null;
-  author_id: string | null;
-  body: Generated<string>;
-  created_at: Generated<Timestamp>;
-  id: Generated<string>;
-  kind: string;
-  lead_id: string | null;
-  meta: Generated<Json>;
-  quotation_id: string | null;
-}
+export type VisitSource = "lead" | "quotation";
+
+export type VisitStatus = "done" | "scheduled";
 
 export interface AdminNotifications {
   body: Generated<string>;
@@ -93,40 +85,6 @@ export interface AdminUsers {
   version: Generated<number>;
 }
 
-export interface Appointments {
-  address_line: Generated<string>;
-  area_id: string | null;
-  assigned_to: string | null;
-  cancellation_reason: string | null;
-  cancelled_at: Timestamp | null;
-  cancelled_by: string | null;
-  created_at: Generated<Timestamp>;
-  created_by: string | null;
-  customer_name: string;
-  customer_timezone: Generated<string>;
-  cutoff_overridden: Generated<boolean>;
-  deleted_at: Timestamp | null;
-  email: string | null;
-  ends_at: Timestamp;
-  id: Generated<string>;
-  lead_id: string | null;
-  manage_token_hash: string;
-  notes: Generated<string>;
-  phone: string | null;
-  postcode: string | null;
-  quotation_id: string | null;
-  reference: Generated<string>;
-  reminder_sent_at: Timestamp | null;
-  rescheduled_from_id: string | null;
-  service_id: string;
-  slot_id: string | null;
-  starts_at: Timestamp;
-  status: Generated<AppointmentStatus>;
-  updated_at: Generated<Timestamp>;
-  updated_by: string | null;
-  version: Generated<number>;
-}
-
 export interface AuditLogs {
   action: string;
   actor_email: string | null;
@@ -139,25 +97,6 @@ export interface AuditLogs {
   record_id: string;
   request_id: string | null;
   table_name: string;
-}
-
-export interface AvailabilitySlots {
-  booked_count: Generated<number>;
-  capacity: Generated<number>;
-  created_at: Generated<Timestamp>;
-  created_by: string | null;
-  deleted_at: Timestamp | null;
-  ends_at: Timestamp;
-  id: Generated<string>;
-  is_blocked: Generated<boolean>;
-  notes: Generated<string>;
-  resource_key: Generated<string>;
-  service_id: string | null;
-  starts_at: Timestamp;
-  timezone: Generated<string>;
-  updated_at: Generated<Timestamp>;
-  updated_by: string | null;
-  version: Generated<number>;
 }
 
 export interface FaqCategories {
@@ -192,29 +131,27 @@ export interface Faqs {
 }
 
 export interface Leads {
-  area_id: string | null;
-  assigned_to: string | null;
   attribution: Generated<Json>;
+  closed_at: Timestamp | null;
+  closed_by: string | null;
   consent_marketing: Generated<boolean>;
-  converted_appointment_id: string | null;
-  converted_quotation_id: string | null;
   created_at: Generated<Timestamp>;
   created_by: string | null;
   deleted_at: Timestamp | null;
-  duplicate_of_id: string | null;
   email: string | null;
   email_normalized: string | null;
   full_name: string;
   id: Generated<string>;
   last_contacted_at: Timestamp | null;
   last_submitted_at: Generated<Timestamp>;
-  lost_reason: string | null;
   message: Generated<string>;
+  not_interested_reason: string | null;
   phone: string | null;
   phone_e164: string | null;
   postcode: string | null;
-  score: Generated<number>;
+  reference: Generated<string>;
   service_id: string | null;
+  service_label: Generated<string>;
   source: LeadSource;
   status: Generated<LeadStatus>;
   submission_count: Generated<number>;
@@ -364,56 +301,34 @@ export interface QuotationFormVersions {
   version_no: number;
 }
 
-export interface QuotationItems {
-  created_at: Generated<Timestamp>;
-  description: string;
-  discount_minor: Generated<Int8>;
-  id: Generated<string>;
-  line_total_minor: Int8;
-  pricing_id: string | null;
-  quantity: Generated<Numeric>;
-  quotation_id: string;
-  service_id: string | null;
-  snapshot: Json;
-  sort_order: Generated<number>;
-  unit: Generated<PriceUnit>;
-  unit_amount_minor: Int8;
-}
-
 export interface Quotations {
+  address_line: Generated<string>;
   answers: Generated<Json>;
-  area_id: string | null;
-  assigned_to: string | null;
   attachments: Generated<Json>;
   attribution: Generated<Json>;
-  channel: Generated<string>;
   created_at: Generated<Timestamp>;
   created_by: string | null;
-  currency: Generated<string>;
   customer_name: string;
   decided_at: Timestamp | null;
+  decided_by: string | null;
   deleted_at: Timestamp | null;
-  discount_minor: Generated<Int8>;
   email: string | null;
-  form_id: string | null;
-  form_version_id: string | null;
+  form_id: string;
+  form_version_id: string;
   id: Generated<string>;
   ip_hash: string | null;
-  lead_id: string | null;
   message: Generated<string>;
   phone: string | null;
+  phone_e164: string | null;
   postcode: string | null;
-  quoted_at: Timestamp | null;
   reference: Generated<string>;
+  rejection_remarks: string | null;
   service_id: string | null;
   status: Generated<QuotationStatus>;
   submitted_at: Generated<Timestamp>;
-  subtotal_minor: Generated<Int8>;
-  total_minor: Generated<Int8 | null>;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
   user_agent: string | null;
-  valid_until: string | null;
   version: Generated<number>;
 }
 
@@ -485,6 +400,47 @@ export interface Roles {
   key: string;
   name: string;
   rank: number;
+}
+
+export interface SalesActivity {
+  author_id: string | null;
+  body: Generated<string>;
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  kind: SalesActivityKind;
+  lead_id: string | null;
+  meta: Generated<Json>;
+  quotation_id: string | null;
+  visit_id: string | null;
+}
+
+export interface ScheduledVisits {
+  address_line: Generated<string>;
+  assigned_to: string;
+  brief: Generated<string>;
+  completed_at: Timestamp | null;
+  completed_by: string | null;
+  completion_remarks: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  customer_name: string;
+  due_date: string;
+  due_time: string | null;
+  email: string | null;
+  id: Generated<string>;
+  lead_id: string | null;
+  phone: string | null;
+  postcode: string | null;
+  quotation_id: string | null;
+  reference: Generated<string>;
+  scheduled_by: string | null;
+  service_id: string | null;
+  service_label: Generated<string>;
+  source_type: VisitSource;
+  status: Generated<VisitStatus>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  version: Generated<number>;
 }
 
 export interface ServiceAreaCoverage {
@@ -674,13 +630,10 @@ export interface Testimonials {
 }
 
 export interface DB {
-  activity_notes: ActivityNotes;
   admin_notification_state: AdminNotificationState;
   admin_notifications: AdminNotifications;
   admin_users: AdminUsers;
-  appointments: Appointments;
   audit_logs: AuditLogs;
-  availability_slots: AvailabilitySlots;
   faq_categories: FaqCategories;
   faqs: Faqs;
   leads: Leads;
@@ -693,13 +646,14 @@ export interface DB {
   quotation_form_fields: QuotationFormFields;
   quotation_form_versions: QuotationFormVersions;
   quotation_forms: QuotationForms;
-  quotation_items: QuotationItems;
   quotations: Quotations;
   quote_estimator: QuoteEstimator;
   redirects: Redirects;
   review_stats: ReviewStats;
   reviews: Reviews;
   roles: Roles;
+  sales_activity: SalesActivity;
+  scheduled_visits: ScheduledVisits;
   service_area_coverage: ServiceAreaCoverage;
   service_areas: ServiceAreas;
   service_categories: ServiceCategories;

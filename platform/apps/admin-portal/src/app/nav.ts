@@ -1,8 +1,7 @@
 /** Navigation: one list drives the sidebar and the ⌘K command palette. */
 import {
   BarChart3,
-  Calculator,
-  CalendarClock,
+  CalendarCheck,
   FileStack,
   FileText,
   FormInput,
@@ -28,7 +27,7 @@ export interface NavItem {
   to: string;
   label: string;
   icon: React.ElementType;
-  /** Minimum role to see the item (default: everyone) */
+  /** Minimum role to see the item (default: viewer, so workers only see what is opened to them) */
   role?: AdminRole;
   /** Extra words the command palette matches on */
   keywords?: string;
@@ -41,9 +40,15 @@ const ALL_NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Sales',
     items: [
-      { to: '/quotations', label: 'Quotations', icon: FileText, keywords: 'quotes estimates' },
-      { to: '/leads', label: 'Leads', icon: UserRound, keywords: 'enquiries contacts callbacks' },
-      { to: '/appointments', label: 'Bookings', icon: CalendarClock, keywords: 'appointments surveys calendar' },
+      { to: '/quotations', label: 'Quotations', icon: FileText, keywords: 'quotes requests review', role: 'admin' },
+      { to: '/leads', label: 'Leads', icon: UserRound, keywords: 'enquiries contacts callbacks', role: 'admin' },
+      {
+        to: '/visits',
+        label: 'Visits',
+        icon: CalendarCheck,
+        keywords: 'site visits surveys schedule calendar jobs my visits',
+        role: 'worker',
+      },
     ],
   },
   {
@@ -74,14 +79,14 @@ const ALL_NAV: { section: string; items: NavItem[] }[] = [
     section: 'Catalogue',
     items: [
       { to: '/services', label: 'Services & pricing', icon: Wrench, keywords: 'prices tiers discounts' },
-      {
-        to: '/quote-estimator',
-        label: 'Quote estimator',
-        icon: Calculator,
-        keywords: 'online quote wizard prices calculator',
-      },
       { to: '/areas', label: 'Service areas', icon: MapPin, keywords: 'locations towns coverage' },
-      { to: '/forms', label: 'Form designer', icon: FormInput, keywords: 'quote form fields' },
+      {
+        to: '/forms',
+        label: 'Form designer',
+        icon: FormInput,
+        keywords: 'quotation form fields website',
+        role: 'admin',
+      },
     ],
   },
   {

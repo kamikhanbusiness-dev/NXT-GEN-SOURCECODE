@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { Selectable, Updateable } from 'kysely';
+import { sql, type Selectable } from 'kysely';
+import { LEAD_STATUSES, type LeadStatus } from '@nxtgen/shared-types';
 import type { DB } from '../database/db.types';
-import { sql } from 'kysely';
-import type { LeadFilter, LeadRepository, NewLead } from '../../../domain/leads/lead.repository';
+import type { LeadFilter, LeadPatch, LeadRepository, NewLead } from '../../../domain/leads/lead.repository';
 import type { ListResult, Paging, Versioned } from '../../../domain/shared/repository';
 import type { Lead } from '../../../domain/leads/lead';
 import { Database } from '../database/database';
@@ -10,6 +10,7 @@ import { defined, json, likePattern, versionedUpdate } from './repository.helper
 
 const toLead = (r: Selectable<DB['leads']>): Lead => ({
   id: r.id,
+  reference: r.reference,
   fullName: r.full_name,
   email: r.email,
   emailNormalized: r.email_normalized,
@@ -17,20 +18,17 @@ const toLead = (r: Selectable<DB['leads']>): Lead => ({
   phoneE164: r.phone_e164,
   postcode: r.postcode,
   message: r.message,
-  source: r.source,
-  attribution: (r.attribution ?? {}) as Record<string, unknown>,
-  status: r.status,
-  score: r.score,
-  assignedTo: r.assigned_to,
-  duplicateOfId: r.duplicate_of_id,
   serviceId: r.service_id,
-  areaId: r.area_id,
+  serviceLabel: r.service_label,
+  source: r.source,
+  status: r.status,
+  notInterestedReason: r.not_interested_reason,
+  attribution: (r.attribution ?? {}) as Record<string, unknown>,
+  consentMarketing: r.consent_marketing,
   submissionCount: r.submission_count,
   lastSubmittedAt: r.last_submitted_at,
   lastContactedAt: r.last_contacted_at,
-  lostReason: r.lost_reason,
-  convertedQuotationId: r.converted_quotation_id,
-  convertedAppointmentId: r.converted_appointment_id,
+  closedAt: r.closed_at,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   version: r.version,
@@ -46,12 +44,12 @@ export class KyselyLeadRepository implements LeadRepository {
       .selectFrom('leads')
       .selectAll()
       .where('deleted_at', 'is', null)
-      .where((eb) => {
-        const ors = [];
-        if (emailNormalized) ors.push(eb('email_normalized', '=', emailNormalized));
-        if (phoneE164) ors.push(eb('phone_e164', '=', phoneE164));
-        return eb.or(ors);
-      })
+      .where((eb) =>
+        eb.or([
+          ...(emailNormalized ? [eb('email_normalized', '=', emailNormalized)] : []),
+          ...(phoneE164 ? [eb('phone_e164', '=', phoneE164)] : []),
+        ]),
+      )
       .orderBy('created_at', 'desc')
       .limit(20)
       .execute();
@@ -69,30 +67,24 @@ export class KyselyLeadRepository implements LeadRepository {
         phone_e164: d.phoneE164,
         postcode: d.postcode,
         message: d.message,
+        service_id: d.serviceId,
+        service_label: d.serviceLabel,
         source: d.source,
         attribution: json(d.attribution),
-        status: d.status ?? 'new',
-        score: d.score,
-        duplicate_of_id: d.duplicateOfId,
-        service_id: d.serviceId,
-        area_id: d.areaId,
+        consent_marketing: d.consentMarketing,
       })
       .returningAll()
       .executeTakeFirstOrThrow();
     return toLead(row);
   }
 
-  async recordResubmission(
-    id: string,
-    patch: { attribution: Record<string, unknown>; message?: string; score: number },
-  ): Promise<void> {
+  async recordResubmission(id: string, patch: { attribution: Record<string, unknown>; message?: string }) {
     await this.database.db
       .updateTable('leads')
       .set({
         submission_count: sql`submission_count + 1`,
         last_submitted_at: new Date(),
         attribution: sql`attribution || ${json(patch.attribution)}::jsonb`,
-        score: sql`greatest(score, ${patch.score})`,
         ...(patch.message ? { message: patch.message } : {}),
       })
       .where('id', '=', id)
@@ -113,20 +105,15 @@ export class KyselyLeadRepository implements LeadRepository {
     let q = this.database.db.selectFrom('leads').where('deleted_at', 'is', null);
     if (filter.status?.length) q = q.where('status', 'in', filter.status);
     if (filter.source) q = q.where('source', '=', filter.source);
-    if (filter.assignedTo === 'unassigned') q = q.where('assigned_to', 'is', null);
-    else if (filter.assignedTo) q = q.where('assigned_to', '=', filter.assignedTo);
-    if (filter.minScore !== undefined) q = q.where('score', '>=', filter.minScore);
-    if (filter.q) {
-      const p = likePattern(filter.q);
-      q = q.where((eb) =>
-        eb.or([eb('full_name', 'ilike', p), eb(sql`email::text`, 'ilike', p), eb('phone', 'ilike', p)]),
+    if (filter.q)
+      q = q.where(
+        sql<boolean>`(full_name || ' ' || coalesce(email::text, '') || ' ' || coalesce(phone, '') || ' ' || reference) ilike ${likePattern(filter.q)}`,
       );
-    }
     const [rows, count] = await Promise.all([
       q
         .selectAll()
         .orderBy(sql.ref(paging.sort), paging.dir)
-        .orderBy('id')
+        .orderBy('id', 'desc')
         .limit(paging.pageSize)
         .offset((paging.page - 1) * paging.pageSize)
         .execute(),
@@ -135,46 +122,58 @@ export class KyselyLeadRepository implements LeadRepository {
     return { items: rows.map(toLead), total: Number(count.n) };
   }
 
-  update(
-    id: string,
-    expectedVersion: number,
-    patch: Parameters<LeadRepository['update']>[2],
-  ): Promise<Versioned<Lead>> {
+  async lock(id: string, expectedVersion: number): Promise<Versioned<Lead>> {
+    const row = await this.database.db
+      .selectFrom('leads')
+      .selectAll()
+      .where('id', '=', id)
+      .where('deleted_at', 'is', null)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!row) return { kind: 'not_found' };
+    return row.version === expectedVersion
+      ? { kind: 'ok', value: toLead(row) }
+      : { kind: 'conflict', current: toLead(row) };
+  }
+
+  update(id: string, expectedVersion: number, patch: LeadPatch): Promise<Versioned<Lead>> {
     return versionedUpdate(
       this.database.db,
       'leads',
       id,
       expectedVersion,
       defined({
-        status: patch.status,
-        assigned_to: patch.assignedTo,
-        score: patch.score,
-        last_contacted_at: patch.lastContactedAt,
-        converted_quotation_id: patch.convertedQuotationId,
-        converted_appointment_id: patch.convertedAppointmentId,
         full_name: patch.fullName,
         email: patch.email,
+        email_normalized: patch.emailNormalized,
         phone: patch.phone,
+        phone_e164: patch.phoneE164,
         postcode: patch.postcode,
-        lost_reason: patch.lostReason,
+        service_id: patch.serviceId,
+        service_label: patch.serviceLabel,
+        status: patch.status,
+        not_interested_reason: patch.notInterestedReason,
+        last_contacted_at: patch.lastContactedAt,
+        deleted_at: patch.deletedAt,
       }),
       toLead,
     );
   }
 
-  async linkConversion(
-    id: string,
-    patch: { convertedQuotationId?: string; convertedAppointmentId?: string },
-  ): Promise<void> {
-    await this.database.db
-      .updateTable('leads')
-      .set(
-        defined({
-          converted_quotation_id: patch.convertedQuotationId,
-          converted_appointment_id: patch.convertedAppointmentId,
-        }) as Updateable<DB['leads']>,
-      )
-      .where('id', '=', id)
+  async touchContacted(id: string, at: Date): Promise<void> {
+    // No version check: a logged call never conflicts with someone else's edit (the row trigger still bumps version).
+    await this.database.db.updateTable('leads').set({ last_contacted_at: at }).where('id', '=', id).execute();
+  }
+
+  async statusCounts(): Promise<Record<LeadStatus, number>> {
+    const rows = await this.database.db
+      .selectFrom('leads')
+      .select(['status', (eb) => eb.fn.countAll<number>().as('n')])
+      .where('deleted_at', 'is', null)
+      .groupBy('status')
       .execute();
+    const out = Object.fromEntries(LEAD_STATUSES.map((s) => [s, 0])) as Record<LeadStatus, number>;
+    for (const r of rows) out[r.status] = Number(r.n);
+    return out;
   }
 }

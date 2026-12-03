@@ -28,7 +28,8 @@ export class AdminSystemController {
   ) {}
 
   @Get('me')
-  @ApiOperation({ summary: 'Current admin (role drives UI visibility)' })
+  @Roles('worker')
+  @ApiOperation({ summary: 'Current user (role drives UI visibility; workers only see their visits)' })
   me() {
     return currentActor();
   }
@@ -64,6 +65,27 @@ export class AdminSystemController {
   async updateUser(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdateAdminUserDto) {
     if (id === currentActor().id && (dto.role || dto.isActive === false)) {
       throw new AppError('FORBIDDEN', 'You cannot change your own role or deactivate yourself');
+    }
+    // Someone who can no longer take visits must not be left holding scheduled ones.
+    const losesVisits =
+      dto.isActive === false || (dto.role !== undefined && !['worker', 'admin', 'super_admin'].includes(dto.role));
+    if (losesVisits) {
+      const open = await this.database.db
+        .selectFrom('scheduled_visits')
+        .select(['id', 'reference', 'due_date'])
+        .where('assigned_to', '=', id)
+        .where('status', '=', 'scheduled')
+        .orderBy('due_date')
+        .execute();
+      if (open.length)
+        throw new AppError(
+          'INVALID_TRANSITION',
+          `They have ${open.length} scheduled visit(s) (${open
+            .slice(0, 5)
+            .map((v) => v.reference)
+            .join(', ')}). Reassign them in Visits first.`,
+          { visits: open.map((v) => ({ id: v.id, reference: v.reference, dueDate: v.due_date })) },
+        );
     }
     const r = await versionedUpdate(
       this.database.db,

@@ -7,7 +7,6 @@ import { CONTENT_PORTS } from '../application/ports/content-port.tokens';
 import { SPAM_GUARD } from '../application/ports/spam-guard.port';
 import { Database } from '../infrastructure/persistence/database/database';
 import { KyselyActivityRepository } from '../infrastructure/persistence/repositories/kysely-activity.repository';
-import { KyselyBookingRepository } from '../infrastructure/persistence/repositories/kysely-booking.repository';
 import { KyselyContentStore } from '../infrastructure/persistence/repositories/kysely-content.store';
 import { KyselyCoverageStore } from '../infrastructure/persistence/repositories/kysely-coverage.store';
 import { KyselyDashboardReader } from '../infrastructure/persistence/repositories/kysely-dashboard.reader';
@@ -18,11 +17,11 @@ import { KyselyPublicContentReader } from '../infrastructure/persistence/reposit
 import { KyselyQuotationRepository } from '../infrastructure/persistence/repositories/kysely-quotation.repository';
 import { KyselyReviewStore } from '../infrastructure/persistence/repositories/kysely-review.store';
 import { KyselyServiceRepository } from '../infrastructure/persistence/repositories/kysely-service.repository';
+import { KyselyVisitRepository } from '../infrastructure/persistence/repositories/kysely-visit.repository';
 import { SupabaseJwtVerifier } from '../infrastructure/auth/supabase-jwt.verifier';
 import { MemoryCache } from '../infrastructure/cache/memory.cache';
 import { RedisCache } from '../infrastructure/cache/redis.cache';
 import { createRedisClient, REDIS } from '../infrastructure/cache/redis.client';
-import { PdfKitRenderer } from '../infrastructure/documents/pdfkit-document.renderer';
 import { OutboxEventPublisher } from '../infrastructure/messaging/outbox-event.publisher';
 import { OutboxWorker } from '../infrastructure/messaging/outbox.worker';
 import { ConsoleNotifier } from '../infrastructure/notifications/console.notifier';
@@ -55,7 +54,7 @@ const providers: Provider[] = [
   { provide: REPOSITORIES.activity, useClass: KyselyActivityRepository },
   { provide: REPOSITORIES.forms, useClass: KyselyFormRepository },
   { provide: REPOSITORIES.leads, useClass: KyselyLeadRepository },
-  { provide: REPOSITORIES.bookings, useClass: KyselyBookingRepository },
+  { provide: REPOSITORIES.visits, useClass: KyselyVisitRepository },
   { provide: REPOSITORIES.pages, useClass: KyselyPageRepository },
   { provide: REPOSITORIES.posts, useClass: KyselyPostRepository },
   { provide: REPOSITORIES.site, useClass: KyselySiteRepository },
@@ -73,7 +72,6 @@ const providers: Provider[] = [
   { provide: PORTS.clock, useClass: SystemClock },
   { provide: PORTS.hasher, useClass: CryptoHasher },
   { provide: PORTS.events, useClass: OutboxEventPublisher },
-  { provide: PORTS.documents, useClass: PdfKitRenderer },
   { provide: PORTS.storage, useClass: SupabaseFileStorage },
   { provide: PORTS.uow, useExisting: Database },
   {

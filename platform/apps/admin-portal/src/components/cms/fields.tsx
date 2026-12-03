@@ -1,5 +1,5 @@
 /**
- * Controlled form fields for the CMS editors (pages, posts, settings, menus, estimator).
+ * Controlled form fields for the CMS editors (pages, posts, settings, menus).
  * Errors are looked up by schema path ("blocks.2.title"), produced from the shared Zod schemas
  * with `issuesToErrors`, so the admin shows exactly what the API would reject.
  */

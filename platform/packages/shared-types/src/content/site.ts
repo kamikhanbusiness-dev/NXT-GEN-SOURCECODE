@@ -27,9 +27,9 @@ export function phoneHref(phone: string): string {
  */
 export const DEFAULT_SITE_CONTENT = {
   quotePage: {
-    title: 'Your Instant *Air Con* Quote',
+    title: 'Get Your *Air Con* Quote',
     intro:
-      'Answer a few quick questions and watch your price update live. It takes about two minutes and there’s no obligation.',
+      'Tell us what you need and we’ll arrange a free, no-obligation visit, then send you a fixed quotation. It takes about two minutes.',
     highlights: [{ icon: 'shield', text: 'F-Gas certified engineers' }],
     ticker: ['Fast And Easy', 'Fixed Price Guarantee', 'Professional Installations', 'No Obligation Survey'],
   },

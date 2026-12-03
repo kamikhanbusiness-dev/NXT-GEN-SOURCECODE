@@ -1,42 +1,27 @@
 import * as React from 'react';
-import { Link, useParams } from 'react-router';
-import { FileDown, Mail, MessageSquare, Paperclip, Phone, RefreshCcw, Send } from 'lucide-react';
-import type { FormSchema, QuotationStatus } from '@nxtgen/shared-types';
+import { useNavigate, useParams } from 'react-router';
+import { CalendarPlus, Clock3, Mail, MapPin, Paperclip, Phone, Trash2, XCircle } from 'lucide-react';
+import type { FormSchema } from '@nxtgen/shared-types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
 import { ErrorState } from '@/components/common/ErrorState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { toastError } from '@/lib/toast-error';
 import { useConfirm } from '@/components/common/ConfirmDialog';
-import { call, client, download } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
-import { dateOnly, dateTime, money, titleCase } from '@/lib/utils';
-import { useQuotation, useQuotationMutations, useTeam } from './api';
-import { ChannelBadge } from './channel';
-import { WebsiteQuoteDetails } from './WebsiteQuoteDetails';
-import { JobStageBadge, QuotationJobCard } from '../pipeline/pipeline';
-
-const ACTION_LABEL: Partial<Record<QuotationStatus, string>> = {
-  in_review: 'Start review',
-  quoted: 'Mark as quoted',
-  accepted: 'Customer accepted',
-  rejected: 'Reject',
-  expired: 'Expire',
-  new: 'Back to new',
-};
+import { toastError } from '@/lib/toast-error';
+import { call, client } from '@/lib/api';
+import { dateTime, titleCase } from '@/lib/utils';
+import { ActivityCard, RemarksDialog, ScheduleVisitDialog } from '../sales/shared';
+import { VisitSummaryCard } from '../visits/VisitSummaryCard';
+import { useQuotation, useQuotationMutations } from './api';
 
 /** Renders stored answers with the labels of the form version the customer actually used. */
 function Answers({ answers, schema }: { answers: Record<string, unknown>; schema: FormSchema | null }) {
   const fields =
-    schema?.fields ?? Object.keys(answers).map((k) => ({ key: k, label: titleCase(k), options: undefined }));
+    schema?.fields ??
+    Object.keys(answers).map((k) => ({ key: k, label: titleCase(k), options: undefined, type: 'text' }));
   const fmt = (v: unknown, options?: { value: string; label: string }[]): string => {
     if (v === null || v === undefined || v === '') return '—';
     if (typeof v === 'boolean') return v ? 'Yes' : 'No';
@@ -47,11 +32,11 @@ function Answers({ answers, schema }: { answers: Record<string, unknown>; schema
   return (
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
       {fields
-        .filter((f) => f.key in answers)
+        .filter((f) => f.key in answers && f.type !== 'file')
         .map((f) => (
-          <div key={f.key}>
+          <div key={f.key} className="min-w-0">
             <dt className="text-xs text-muted-foreground">{f.label}</dt>
-            <dd className="text-sm">{fmt(answers[f.key], f.options)}</dd>
+            <dd className="text-sm break-words">{fmt(answers[f.key], f.options)}</dd>
           </div>
         ))}
     </dl>
@@ -60,13 +45,11 @@ function Answers({ answers, schema }: { answers: Record<string, unknown>; schema
 
 export function QuotationDetailPage() {
   const { id = '' } = useParams();
+  const navigate = useNavigate();
   const q = useQuotation(id);
-  const team = useTeam();
   const m = useQuotationMutations(id);
-  const { can } = useAuth();
   const confirm = useConfirm();
-  const [note, setNote] = React.useState('');
-  const [validUntil, setValidUntil] = React.useState('');
+  const [dialog, setDialog] = React.useState<'schedule' | 'reject' | null>(null);
 
   if (q.isPending)
     return (
@@ -82,243 +65,118 @@ export function QuotationDetailPage() {
       </Card>
     );
   const d = q.data!;
-  const editable = can('editor');
+  const reviewable = d.actions.length > 0;
 
-  async function move(status: QuotationStatus) {
+  async function expire() {
     if (
-      status === 'rejected' &&
-      !(await confirm({ title: 'Reject this quotation?', destructive: true, confirmLabel: 'Reject' }))
+      await confirm({
+        title: 'Expire this quotation?',
+        description: 'Use this when the customer stopped responding. It can’t be reopened.',
+        confirmLabel: 'Expire',
+      })
     )
-      return;
-    m.status.mutate(
-      { status, version: d.version, validUntil: status === 'quoted' && validUntil ? validUntil : undefined },
-      { onError: toastError },
-    );
+      m.expire.mutate(d.version, { onError: toastError });
   }
-
-  async function pdf() {
-    try {
-      window.open(URL.createObjectURL(await download(`/admin/v1/quotations/${id}/pdf`)), '_blank', 'noopener');
-    } catch (e) {
-      toastError(e, 'Could not create the PDF');
-    }
+  async function remove() {
+    if (
+      await confirm({
+        title: 'Delete this quotation?',
+        description: 'Only for spam or test submissions. Real requests should be rejected or expired instead.',
+        confirmLabel: 'Delete',
+        destructive: true,
+      })
+    )
+      m.remove.mutate(d.version, { onSuccess: () => navigate('/quotations'), onError: toastError });
   }
 
   return (
     <>
       <PageHeader
+        back={{ to: '/quotations', label: 'Quotations' }}
         title={d.customerName}
         description={`${d.reference} · received ${dateTime(d.submittedAt as unknown as string)}`}
+        meta={<StatusBadge status={d.status} />}
         actions={
-          <>
-            <ChannelBadge channel={d.channel} />
-            <StatusBadge status={d.status} className="self-center text-sm" />
-            <JobStageBadge stage={d.jobStage} />
-            <Button variant="outline" onClick={pdf}>
-              <FileDown />
-              PDF
-            </Button>
-          </>
+          reviewable && (
+            <>
+              <Button variant="ghost" size="sm" onClick={remove} aria-label="Delete (spam)">
+                <Trash2 />
+                Spam
+              </Button>
+              <Button variant="outline" onClick={expire} disabled={m.expire.isPending}>
+                <Clock3 />
+                Expire
+              </Button>
+              <Button variant="outline" onClick={() => setDialog('reject')}>
+                <XCircle />
+                Reject
+              </Button>
+              <Button onClick={() => setDialog('schedule')}>
+                <CalendarPlus />
+                Schedule visit
+              </Button>
+            </>
+          )
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="grid content-start gap-6 lg:col-span-2">
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Pricing</CardTitle>
-              {can('admin') &&
-                d.channel !== 'website_quote' &&
-                d.items.length > 0 &&
-                ['new', 'in_review'].includes(d.status) && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={async () => {
-                      if (
-                        await confirm({
-                          title: 'Re-price at today’s prices?',
-                          description: 'The customer’s original price snapshot is kept in the activity log.',
-                          confirmLabel: 'Re-price',
-                        })
-                      )
-                        m.reprice.mutate(d.version, { onError: toastError });
-                    }}
-                  >
-                    <RefreshCcw />
-                    Re-price
-                  </Button>
-                )}
-            </CardHeader>
-            <CardContent className="p-0">
-              {d.items.length === 0 ? (
-                <p className="px-5 pb-5 text-sm text-muted-foreground">
-                  No priced items. The customer did not pick a priced service.
-                </p>
-              ) : (
-                <Table>
-                  <THead>
-                    <TR>
-                      <TH>Item</TH>
-                      <TH>Qty</TH>
-                      <TH>Unit</TH>
-                      <TH>Discount</TH>
-                      <TH className="text-right">Total</TH>
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {d.items.map((it) => {
-                      const snap = it.snapshot as {
-                        calculatedAt?: string;
-                        range?: [number, number];
-                        source?: string;
-                        discount?: { applied: { name: string }[] };
-                      };
-                      return (
-                        <TR key={it.id}>
-                          <TD>
-                            <p className="font-medium">{it.description}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {snap.range
-                                ? `Online estimate ${money(snap.range[0] * 100, d.currency)} – ${money(snap.range[1] * 100, d.currency)}`
-                                : snap.source === 'quote_estimator'
-                                  ? 'From the online estimate'
-                                  : `Price as of ${dateTime(snap.calculatedAt)}`}
-                            </p>
-                          </TD>
-                          <TD className="tabular-nums">{it.quantity}</TD>
-                          <TD className="tabular-nums">{money(it.unitAmountMinor, d.currency)}</TD>
-                          <TD>
-                            {it.discountMinor ? (
-                              <span title={snap.discount?.applied.map((a) => a.name).join(', ')}>
-                                −{money(it.discountMinor, d.currency)}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </TD>
-                          <TD className="text-right font-medium tabular-nums">
-                            {money(it.lineTotalMinor, d.currency)}
-                          </TD>
-                        </TR>
-                      );
-                    })}
-                    <TR className="hover:bg-transparent">
-                      <TD colSpan={4} className="text-right font-semibold">
-                        Total
-                      </TD>
-                      <TD className="text-right font-display text-lg font-bold tabular-nums">
-                        {money(d.totalMinor, d.currency)}
-                      </TD>
-                    </TR>
-                  </TBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-
-          {d.channel === 'website_quote' && (
-            <WebsiteQuoteDetails answers={d.answers} currency={d.currency} notes={d.message} />
-          )}
-          {d.channel !== 'website_quote' && (
-            <Card>
-              <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Answers</CardTitle>
-                {d.formVersion && <Badge>Form v{d.formVersion.versionNo}</Badge>}
-              </CardHeader>
-              <CardContent>
-                <Answers answers={d.answers} schema={(d.formVersion?.schema as FormSchema | undefined) ?? null} />
-                {d.attachments.length > 0 && (
-                  <div className="mt-4">
-                    <p className="mb-1.5 text-xs text-muted-foreground">Uploads</p>
-                    <ul className="flex flex-wrap gap-2">
-                      {(d.attachments as { name: string; size: number }[]).map((a, i) => (
-                        <li key={i}>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={async () => {
-                              // Short-lived signed link, fetched on click so it never sits in the page.
-                              try {
-                                const r = await call(() =>
-                                  client.GET('/admin/v1/quotations/{id}/attachments/{index}', {
-                                    params: { path: { id, index: i } },
-                                  }),
-                                );
-                                window.open(r.url, '_blank', 'noopener');
-                              } catch (e) {
-                                toastError(e, 'Could not open the file');
-                              }
-                            }}
-                          >
-                            <Paperclip />
-                            {a.name} <span className="text-muted-foreground">({Math.ceil(a.size / 1024)} KB)</span>
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {d.message && (
-                  <blockquote className="mt-4 border-l-2 pl-3 text-sm italic text-muted-foreground">
-                    {d.message}
-                  </blockquote>
-                )}
+        <div className="grid min-w-0 content-start gap-6 lg:col-span-2">
+          {d.status === 'rejected' && (
+            <Card className="border-destructive/20">
+              <CardContent className="pt-5 text-sm">
+                <p className="font-medium">Rejected {dateTime(d.decidedAt as unknown as string)}</p>
+                <p className="mt-1 whitespace-pre-line text-muted-foreground">{d.rejectionRemarks}</p>
               </CardContent>
             </Card>
           )}
-
           <Card>
-            <CardHeader>
-              <CardTitle>Activity</CardTitle>
+            <CardHeader className="flex-row items-center justify-between">
+              <CardTitle>What they asked for</CardTitle>
+              {d.formVersion && <Badge>Form v{d.formVersion.versionNo}</Badge>}
             </CardHeader>
-            <CardContent className="grid gap-4">
-              {editable && (
-                <form
-                  className="grid gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (note.trim())
-                      m.note.mutate({ body: note.trim() }, { onSuccess: () => setNote(''), onError: toastError });
-                  }}
-                >
-                  <Label htmlFor="note" className="sr-only">
-                    Add a note
-                  </Label>
-                  <Textarea
-                    id="note"
-                    rows={2}
-                    placeholder="Add a note (call summary, survey findings…)"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                  />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    className="justify-self-end"
-                    disabled={!note.trim() || m.note.isPending}
-                  >
-                    <Send />
-                    Add note
-                  </Button>
-                </form>
+            <CardContent>
+              <Answers answers={d.answers} schema={(d.formVersion?.schema as FormSchema | undefined) ?? null} />
+              {d.attachments.length > 0 && (
+                <div className="mt-4">
+                  <p className="mb-1.5 text-xs text-muted-foreground">Photos and files</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {(d.attachments as { name: string; size: number }[]).map((a, i) => (
+                      <li key={i}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={async () => {
+                            // Short-lived signed link, fetched on click so it never sits in the page.
+                            try {
+                              const r = await call(() =>
+                                client.GET('/admin/v1/quotations/{id}/attachments/{index}', {
+                                  params: { path: { id, index: i } },
+                                }),
+                              );
+                              window.open(r.url, '_blank', 'noopener');
+                            } catch (e) {
+                              toastError(e, 'Could not open the file');
+                            }
+                          }}
+                        >
+                          <Paperclip />
+                          {a.name} <span className="text-muted-foreground">({Math.ceil(a.size / 1024)} KB)</span>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              <ol className="relative grid gap-4 border-l pl-5">
-                {d.activity.length === 0 && <li className="text-sm text-muted-foreground">No activity yet.</li>}
-                {d.activity.map((a) => (
-                  <li key={a.id} className="relative">
-                    <span
-                      className="absolute -left-[25px] top-1 grid size-3 place-items-center rounded-full border-2 border-card bg-ring"
-                      aria-hidden
-                    />
-                    <p className="text-sm">{a.body}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {titleCase(a.kind)} · {a.authorName ?? 'System'} · {dateTime(a.createdAt as unknown as string)}
-                    </p>
-                  </li>
-                ))}
-              </ol>
             </CardContent>
           </Card>
+
+          <ActivityCard
+            items={d.activity}
+            kinds={['note', 'call', 'email']}
+            placeholder="Add a note or log a call while you review…"
+            pending={m.activity.isPending}
+            onAdd={(body, kind, done) => m.activity.mutate({ body, kind }, { onSuccess: done, onError: toastError })}
+          />
         </div>
 
         <div className="grid content-start gap-6">
@@ -327,103 +185,88 @@ export function QuotationDetailPage() {
               <CardTitle>Customer</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2 text-sm">
-              {d.email && (
+              {d.phone && (
                 <a
                   className="flex items-center gap-2 text-primary hover:underline"
-                  href={`mailto:${d.email}?subject=Your quote ${d.reference}`}
+                  href={`tel:${d.phoneE164 ?? d.phone}`}
                 >
-                  <Mail className="size-4" />
-                  {d.email}
-                </a>
-              )}
-              {d.phone && (
-                <a className="flex items-center gap-2 text-primary hover:underline" href={`tel:${d.phone}`}>
                   <Phone className="size-4" />
                   {d.phone}
                 </a>
               )}
-              {d.postcode && <p>{d.postcode}</p>}
-              {d.lead && (
-                <Link
-                  to={`/leads/${d.lead.id}`}
-                  className="mt-2 flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+              {d.email && (
+                <a
+                  className="flex items-center gap-2 break-all text-primary hover:underline"
+                  href={`mailto:${d.email}?subject=Your quotation request ${d.reference}`}
                 >
-                  <MessageSquare className="size-3.5" />
-                  Open lead · {titleCase(d.lead.status)} · score {d.lead.score}
-                </Link>
+                  <Mail className="size-4 shrink-0" />
+                  {d.email}
+                </a>
               )}
+              {(d.addressLine || d.postcode) && (
+                <p className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  {[d.addressLine, d.postcode].filter(Boolean).join(', ')}
+                </p>
+              )}
+              {d.serviceName && <p className="text-muted-foreground">Service: {d.serviceName}</p>}
             </CardContent>
           </Card>
 
-          <QuotationJobCard quotation={d} editable={editable} />
-
-          {editable && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Workflow</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-3">
-                {d.nextStatuses.includes('quoted') && (
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="validUntil">Quote valid until</Label>
-                    <Input
-                      id="validUntil"
-                      type="date"
-                      value={validUntil}
-                      onChange={(e) => setValidUntil(e.target.value)}
-                    />
-                    <p className="text-xs text-muted-foreground">Empty = default validity period</p>
-                  </div>
-                )}
-                {d.nextStatuses.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    {d.status === 'accepted'
-                      ? 'The customer accepted. The job is managed in the Job card.'
-                      : 'This quotation is closed.'}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  {d.nextStatuses.map((s) => (
-                    <Button
-                      key={s}
-                      size="sm"
-                      variant={s === 'rejected' || s === 'expired' ? 'outline' : 'default'}
-                      disabled={m.status.isPending}
-                      onClick={() => move(s)}
-                    >
-                      {ACTION_LABEL[s] ?? titleCase(s)}
-                    </Button>
-                  ))}
-                </div>
-                {d.validUntil && <p className="text-xs text-muted-foreground">Valid until {dateOnly(d.validUntil)}</p>}
-                <div className="mt-2 grid gap-1.5">
-                  <Label htmlFor="assignee">Assigned to</Label>
-                  <NativeSelect
-                    id="assignee"
-                    value={d.assignedTo ?? ''}
-                    disabled={m.assign.isPending}
-                    onChange={(e) =>
-                      m.assign.mutate(
-                        { assignedTo: e.target.value || null, version: d.version },
-                        { onError: toastError },
-                      )
-                    }
-                  >
-                    <option value="">Unassigned</option>
-                    {team.data
-                      ?.filter((u) => u.isActive)
-                      .map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.fullName}
-                        </option>
-                      ))}
-                  </NativeSelect>
-                </div>
-              </CardContent>
-            </Card>
+          {d.visit ? (
+            <VisitSummaryCard visit={d.visit} />
+          ) : (
+            reviewable && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Next step</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2 text-sm text-muted-foreground">
+                  <p>Call the customer if you need more detail, then schedule a visit, reject or expire the request.</p>
+                  <Button className="mt-1" onClick={() => setDialog('schedule')}>
+                    <CalendarPlus />
+                    Schedule visit
+                  </Button>
+                </CardContent>
+              </Card>
+            )
           )}
         </div>
       </div>
+
+      <ScheduleVisitDialog
+        open={dialog === 'schedule'}
+        onOpenChange={(o) => setDialog(o ? 'schedule' : null)}
+        customerName={d.customerName}
+        defaultAddress={d.addressLine}
+        pending={m.schedule.isPending}
+        onSubmit={(v) =>
+          m.schedule.mutate(
+            {
+              version: d.version,
+              dueDate: v.dueDate,
+              dueTime: v.dueTime,
+              assigneeId: v.assigneeId,
+              brief: v.brief || undefined,
+              addressLine: v.addressLine,
+            },
+            { onSuccess: () => setDialog(null), onError: toastError },
+          )
+        }
+      />
+      <RemarksDialog
+        open={dialog === 'reject'}
+        onOpenChange={(o) => setDialog(o ? 'reject' : null)}
+        title="Reject this quotation?"
+        description="It can’t be reopened. The remarks stay on the quotation."
+        label="Remarks"
+        confirmLabel="Reject"
+        destructive
+        pending={m.reject.isPending}
+        onSubmit={(remarks) =>
+          m.reject.mutate({ version: d.version, remarks }, { onSuccess: () => setDialog(null), onError: toastError })
+        }
+      />
     </>
   );
 }
