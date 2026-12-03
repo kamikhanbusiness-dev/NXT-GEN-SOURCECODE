@@ -62,6 +62,9 @@ services:
         value: https://nxt-gen.onrender.com
       - key: NEXT_PUBLIC_MEDIA_URL
         value: https://kdcberzkriffizgkkhvb.supabase.co
+      # Lets the admin portal preview the quote wizard (frames /get-a-quote only)
+      - key: NEXT_PUBLIC_ADMIN_URL
+        value: https://nxtgen-aircon-admin.onrender.com
       # Keep search engines out until the client approves the site and it is on the real domain.
       - key: NXTGEN_ALLOW_INDEXING
         value: "false"

@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/primitives";
 import { Checkbox, Field, Spinner, TextInput, isEmail } from "@/components/forms/fields";
 import { emailEstimate } from "@/lib/leads";
+import { useEstimatorPreview } from "./PricingProvider";
 
 /**
  * "Email me my estimate": for visitors who aren't ready to request a survey yet.
@@ -29,6 +30,7 @@ export function EmailEstimateDialog({
   buildBody: () => Record<string, unknown>;
   onSent: (contact: { firstName: string; email: string }) => void;
 }) {
+  const preview = useEstimatorPreview();
   const ref = useRef<HTMLDialogElement>(null);
   const [firstName, setFirstName] = useState(initial.firstName);
   const [email, setEmail] = useState(initial.email);
@@ -57,6 +59,10 @@ export function EmailEstimateDialog({
     e.preventDefault();
     setAttempted(true);
     if (errors.firstName || errors.email || errors.consent) return;
+    if (preview) {
+      setFailure("This is the admin preview: emails aren't sent from here.");
+      return;
+    }
     setState("sending");
     setFailure(null);
     setServerErrors({});

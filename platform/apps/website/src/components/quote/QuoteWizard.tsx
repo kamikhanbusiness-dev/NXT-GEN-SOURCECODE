@@ -27,7 +27,7 @@ import { OptionCards, Segmented, type Option } from "./OptionCards";
 import { ROOM_SIZES, RoomCard, parseRoom, presetDims, type RoomErrors, type RoomSize, type RoomState } from "./RoomCard";
 import { MobilePriceBar, PriceSummary } from "./PriceSummary";
 import { EmailEstimateDialog } from "./EmailEstimateDialog";
-import { usePricing } from "./PricingProvider";
+import { useEstimatorPreview, usePricing } from "./PricingProvider";
 
 /* Step options, labels, contact fields and messages come from the admin portal (Quote estimator → Quote form). */
 const unitTypeIcons: Record<UnitType, IconName> = { wallSplit: "wind", multiSplit: "snowflake", ducted: "home", cassette: "building" };
@@ -121,15 +121,27 @@ const savedSnapshot = () => {
 
 export function QuoteWizard({ initialSize }: { initialSize?: string }) {
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // The admin preview starts blank and never saves progress.
+  const preview = useEstimatorPreview();
   // A quick-start link (?size=) starts fresh: the visitor chose a new starting point.
-  const saved = useSyncExternalStore(noSubscribe, () => (initialSize ? null : savedSnapshot()), () => null);
+  const saved = useSyncExternalStore(noSubscribe, () => (initialSize || preview ? null : savedSnapshot()), () => null);
   // The key changes once (server render → client), never again, so later saves don't remount the wizard.
-  return <Wizard key={isClient ? "client" : "server"} initialSize={initialSize} saved={isClient ? saved : null} persist={isClient} />;
+  return (
+    <>
+      {isClient && preview && (
+        <p role="status" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-900 ring-1 ring-amber-200">
+          Preview of your unsaved settings. Nothing is sent from here.
+        </p>
+      )}
+      <Wizard key={isClient ? "client" : "server"} initialSize={initialSize} saved={isClient ? saved : null} persist={isClient && !preview} />
+    </>
+  );
 }
 
 function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: Saved | null; persist: boolean }) {
   const site = useSite();
   const P = usePricing();
+  const preview = useEstimatorPreview();
   const F = P.form;
   const steps = [F.steps.property, F.steps.rooms, F.steps.options, F.steps.details];
   const buildingTypes: Record<PropertyType, Option<string>[]> = {
@@ -356,6 +368,10 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
 
   /** Structured request: the API re-validates it against the same settings and recalculates the price. */
   async function submit() {
+    if (preview) {
+      setFailure("This is the admin preview: requests aren't sent from here.");
+      return;
+    }
     setStatus("loading");
     setFailure(null);
     setServerErrors({});

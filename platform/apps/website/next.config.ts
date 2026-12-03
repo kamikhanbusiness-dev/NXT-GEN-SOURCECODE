@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 /** Uploaded CMS images are served from Supabase Storage (NEXT_PUBLIC_MEDIA_URL, e.g. https://<ref>.supabase.co). */
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_URL) : null;
 
+/** The admin portal may frame /get-a-quote (Quote estimator → Preview); every other page stays same-origin only. */
+const adminOrigin = process.env.NEXT_PUBLIC_ADMIN_URL ? new URL(process.env.NEXT_PUBLIC_ADMIN_URL).origin : null;
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: mediaUrl
@@ -27,8 +30,19 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+        ],
+      },
+      {
+        source: "/:path((?!get-a-quote$).*)",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
+      {
+        source: "/get-a-quote",
+        headers: [
+          adminOrigin
+            ? { key: "Content-Security-Policy", value: `frame-ancestors 'self' ${adminOrigin}` }
+            : { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
       {
