@@ -300,6 +300,15 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
   }
+  /* Scrollbar appears only while hovering the area (sidebar). */
+  .scrollbar-hover {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 200ms;
+  }
+  .scrollbar-hover:hover {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 16%, transparent) transparent;
+  }
   .scrollbar-none {
     scrollbar-width: none;
   }

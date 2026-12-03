@@ -610,7 +610,7 @@ export function SiteSettingsPage() {
             </TabsContent>
           </fieldset>
           <aside
-            className="min-w-0 pb-24 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pb-4 scrollbar-thin"
+            className="min-w-0 pb-24 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pb-4 scrollbar-thin"
             aria-label="Preview"
           >
             <SitePreview s={s} tab={tab} />

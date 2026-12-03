@@ -273,7 +273,7 @@ export function FormDesignerPage() {
         </div>
 
         <div className="xl:col-span-2">
-          <Tabs defaultValue="preview" className="sticky top-20">
+          <Tabs defaultValue="preview" className="sticky top-16">
             <TabsList>
               <TabsTrigger value="preview">
                 <Eye className="size-4" />
