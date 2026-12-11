@@ -1,0 +1,78 @@
+{
+  "intro": {
+    "file": "audio/intro.wav",
+    "seconds": 22.17
+  },
+  "build": {
+    "file": "audio/build.wav",
+    "seconds": 22.84
+  },
+  "website": {
+    "file": "audio/website.wav",
+    "seconds": 16.41
+  },
+  "journey": {
+    "file": "audio/journey.wav",
+    "seconds": 15.54
+  },
+  "notify": {
+    "file": "audio/notify.wav",
+    "seconds": 14.391666666666667
+  },
+  "dashboard": {
+    "file": "audio/dashboard.wav",
+    "seconds": 22.33
+  },
+  "quotations": {
+    "file": "audio/quotations.wav",
+    "seconds": 16.72
+  },
+  "review": {
+    "file": "audio/review.wav",
+    "seconds": 16.9
+  },
+  "schedule": {
+    "file": "audio/schedule.wav",
+    "seconds": 15.93
+  },
+  "visits": {
+    "file": "audio/visits.wav",
+    "seconds": 13.041666666666666
+  },
+  "leads": {
+    "file": "audio/leads.wav",
+    "seconds": 21.5
+  },
+  "estimator": {
+    "file": "audio/estimator.wav",
+    "seconds": 18.8
+  },
+  "formula": {
+    "file": "audio/formula.wav",
+    "seconds": 19.45
+  },
+  "cms": {
+    "file": "audio/cms.wav",
+    "seconds": 14.4
+  },
+  "team": {
+    "file": "audio/team.wav",
+    "seconds": 10.341666666666667
+  },
+  "domainmap": {
+    "file": "audio/domainmap.wav",
+    "seconds": 14.36
+  },
+  "domainwhy": {
+    "file": "audio/domainwhy.wav",
+    "seconds": 19.39
+  },
+  "outro": {
+    "file": "audio/outro.wav",
+    "seconds": 10.501666666666667
+  },
+  "domain": {
+    "file": "audio/domain.wav",
+    "seconds": 20.18166666666667
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "nxtgen-admin-showcase",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "tts": "node scripts/generate-voiceover.mjs",
+    "captions": "python3 scripts/align-captions.py",
+    "sfx": "python3 scripts/generate-sfx.py",
+    "capture": "node scripts/capture-screens.mjs",
+    "render": "remotion render NxtgenShowcase out/nxtgen-admin-showcase.mp4",
+    "build": "npm run tts && npm run captions && npm run render"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.530",
+    "@remotion/google-fonts": "^4.0.530",
+    "lucide-react": "^1.48.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "remotion": "^4.0.530"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}

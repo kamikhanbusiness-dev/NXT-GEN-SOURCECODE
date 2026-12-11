@@ -1,0 +1,125 @@
+[
+  {
+    "id": "splash",
+    "silent": true,
+    "text": "",
+    "fallbackSeconds": 4.2
+  },
+  {
+    "id": "intro",
+    "text": "Ian, this is your new NXTGEN platform. A fast, modern website that wins you quote requests, and a private admin portal that runs the business behind it. Let's walk through how it all works, and how it helps you day to day.",
+    "fallbackSeconds": 14,
+    "reel": "g1"
+  },
+  {
+    "id": "build",
+    "text": "Under the hood, there are three parts. The website your customers see. The admin portal, which only you and your team can sign in to. And a secure engine in the middle, holding your prices, services, reviews and every enquiry in one database. Change something in the portal, and the website updates within seconds. No developer needed.",
+    "fallbackSeconds": 20,
+    "reel": "g1"
+  },
+  {
+    "id": "website",
+    "text": "The website is built for sales, and for local searches. Every service and every town you cover has its own page, so Google can match you to people searching in Nottingham. There's an advice blog, your real installation photos, and a clear Get a quote button on every screen.",
+    "fallbackSeconds": 17,
+    "reel": "g1"
+  },
+  {
+    "id": "journey",
+    "text": "Here's what a customer does. They open the instant quote, tell us about their property, add each room and its size, then pick their system and options. The price range updates as they type, using your prices. Finally, they leave their details and ask for a free survey.",
+    "fallbackSeconds": 17,
+    "reel": "g1"
+  },
+  {
+    "id": "notify",
+    "text": "The moment they press send, you know about it. An email lands in your sales inbox with their name, phone number, postcode and online estimate. And inside the portal, the notification bell lights up. Nothing slips through the cracks.",
+    "fallbackSeconds": 14,
+    "reel": "g1"
+  },
+  {
+    "id": "dashboard",
+    "text": "Each morning, the dashboard shows what needs your attention. Quotations to review, new leads, today's visits, and reviews waiting for approval. Plus a thirty-day chart of enquiries, so you can see when the phone is busiest.",
+    "fallbackSeconds": 14,
+    "reel": "g2"
+  },
+  {
+    "id": "quotations",
+    "text": "Every quotation lives in one list, with tabs for new, visit scheduled, rejected and expired. Each row shows the customer, their postcode, and the price range they were shown online. Search by name, phone or reference, in seconds.",
+    "fallbackSeconds": 14,
+    "reel": "g2"
+  },
+  {
+    "id": "review",
+    "text": "Open a quotation, and you'll see exactly what they asked for. The property, every room, the system, the add-ons, and the estimate. Give them a ring, log the call, and add notes. Every step is saved on a timeline, so anyone on the team can pick it up.",
+    "fallbackSeconds": 16,
+    "reel": "g2"
+  },
+  {
+    "id": "schedule",
+    "text": "When you're ready, press Schedule visit. Choose the date and time, pick the engineer, confirm the address, and write a short brief. What to check, and what to bring. The engineer gets an email straight away, and the quotation moves to visit scheduled.",
+    "fallbackSeconds": 16,
+    "reel": "g2"
+  },
+  {
+    "id": "visits",
+    "text": "Your engineers sign in with a worker account. They only see the visits assigned to them, with the customer's details and your brief. Nothing else. After the survey, they mark it done with their remarks, and you're notified instantly.",
+    "fallbackSeconds": 15,
+    "reel": "g2"
+  },
+  {
+    "id": "leads",
+    "text": "Not everyone wants an instant quote. Contact form messages and callback requests arrive as leads. Call them, mark them contacted, schedule a visit, or close them as not interested. Repeat enquiries from the same person are merged automatically.",
+    "fallbackSeconds": 15,
+    "reel": "g3"
+  },
+  {
+    "id": "estimator",
+    "text": "You're in full control of pricing. In the quote estimator, you set the price of each unit type and size, the system cost, pipework, add-ons, and the factors for commercial jobs and replacements. The minimum installation price is sixteen hundred pounds. Change a number, press save, and every new quote on the website uses it.",
+    "fallbackSeconds": 20,
+    "reel": "g3"
+  },
+  {
+    "id": "formula",
+    "text": "Here's the formula, in plain English. For each room, we work out the cooling power it needs, and add the price of the right unit. Then add the system cost, pipework and options. Multiply by the property and installation factors, round it off, and never go below your minimum. The customer sees a range, and you confirm the fixed price at the survey.",
+    "fallbackSeconds": 21,
+    "reel": "g3"
+  },
+  {
+    "id": "cms",
+    "text": "The rest of the website is yours to edit, too. Your phone number, opening hours and announcements, in site settings. Services and prices. New job photos, in Our work. Service areas, FAQs, and customer reviews, which you approve before they go live.",
+    "fallbackSeconds": 16,
+    "reel": "g3"
+  },
+  {
+    "id": "team",
+    "text": "Team and roles keeps everything secure. Owners see the whole business. Workers see only their own visits. And the audit log records every change, who made it, and when.",
+    "fallbackSeconds": 11,
+    "reel": "g3"
+  },
+  {
+    "id": "domain",
+    "text": "One last step before launch: your domain. Right now, everything runs on temporary on-render addresses. With access to your domain's DNS settings, we move it all under your own name.",
+    "speak": "One last step before launch: your domain. Right now, everything runs on temporary on-render addresses. With access to your domain's D N S settings, we move it all under your own name.",
+    "fallbackSeconds": 13,
+    "reel": "g4"
+  },
+  {
+    "id": "domainmap",
+    "text": "The website goes live on nxtgenairconltd.com. The admin portal moves to hub.nxtgenairconltd.com, short, private, and easy to remember. And the engine sits on api.nxtgenairconltd.com.",
+    "speak": "The website goes live on next gen aircon L T D dot com. The admin portal moves to hub dot next gen aircon L T D dot com, short, private, and easy to remember. And the engine sits on A P I dot next gen aircon L T D dot com.",
+    "fallbackSeconds": 14,
+    "reel": "g4"
+  },
+  {
+    "id": "domainwhy",
+    "text": "Why it matters. Google ranks your domain, so all the SEO work builds up on your own name. Customers trust a link that matches your vans and your email. Quote emails are signed for your domain, so they land in the inbox, not in spam. And every address gets a free security certificate. We only add a few records. Your existing email isn't touched.",
+    "fallbackSeconds": 21,
+    "reel": "g4"
+  },
+  {
+    "id": "outro",
+    "text": "So that's your platform. Customers get an instant price, you get every enquiry in one place, and the website works for you around the clock. Send over the DNS access, and we'll take it live.",
+    "speak": "So that's your platform. Customers get an instant price, you get every enquiry in one place, and the website works for you around the clock. Send over the D N S access, and we'll take it live.",
+    "fallbackSeconds": 13,
+    "reel": "g4"
+  }
+]
