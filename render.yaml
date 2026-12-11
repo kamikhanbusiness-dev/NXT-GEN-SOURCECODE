@@ -7,6 +7,17 @@
 #    While the API sleeps the website renders its saved content snapshot (8 s timeout in src/lib/cms).
 #  - Free web services share 750 instance-hours / month per workspace.
 # To upgrade later: change `plan: free` to `plan: starter` on nxtgen-aircon-website (and the API in the dashboard).
+#
+# ── Manual env on API service `nxt-gen` (set in Render dashboard; not in this blueprint) ──
+# RESEND_API_KEY=<from Resend; never commit>
+# EMAIL_FROM=NXTGEN <no-reply@nxtgenairconltd.com>
+# BUSINESS_EMAIL=sales@nxtgenairconltd.com
+# OUTBOX_ENABLED=true
+# SITE_URL=https://nxtgenairconltd.com
+# ADMIN_PORTAL_URL=https://hub.nxtgenairconltd.com
+# CORS_PUBLIC_ORIGINS=https://nxtgenairconltd.com,https://www.nxtgenairconltd.com,https://nxtgen-aircon-website.onrender.com
+# CORS_ADMIN_ORIGINS=https://hub.nxtgenairconltd.com,https://nxtgen-aircon-admin.onrender.com
+# Custom domains on each service: nxtgenairconltd.com + www, hub., api.
 services:
   # Admin portal: Vite SPA. Static sites are free, never sleep and are served from a CDN.
   - type: web
@@ -34,13 +45,13 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_URL
-        value: https://nxt-gen.onrender.com
+        value: https://api.nxtgenairconltd.com
       - key: VITE_SUPABASE_URL
         value: https://kdcberzkriffizgkkhvb.supabase.co
       - key: VITE_SUPABASE_ANON_KEY # Supabase → Project Settings → API keys → anon / publishable
         sync: false
       - key: VITE_LANDING_URL
-        value: https://nxtgen-aircon-website.onrender.com
+        value: https://nxtgenairconltd.com
 
   # Public website: Next.js needs a server (/api/revalidate, /api/preview, image optimisation).
   - type: web
@@ -54,17 +65,17 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: NEXT_PUBLIC_SITE_URL # switch to the real domain once DNS points here
-        value: https://nxtgen-aircon-website.onrender.com
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://nxtgenairconltd.com
       - key: NXTGEN_API_URL
-        value: https://nxt-gen.onrender.com
+        value: https://api.nxtgenairconltd.com
       - key: NEXT_PUBLIC_NXTGEN_API_URL
-        value: https://nxt-gen.onrender.com
+        value: https://api.nxtgenairconltd.com
       - key: NEXT_PUBLIC_MEDIA_URL
         value: https://kdcberzkriffizgkkhvb.supabase.co
       # Lets the admin portal preview the quote wizard (frames /get-a-quote only)
       - key: NEXT_PUBLIC_ADMIN_URL
-        value: https://nxtgen-aircon-admin.onrender.com
+        value: https://hub.nxtgenairconltd.com
       # Keep search engines out until the client approves the site and it is on the real domain.
       - key: NXTGEN_ALLOW_INDEXING
         value: "false"

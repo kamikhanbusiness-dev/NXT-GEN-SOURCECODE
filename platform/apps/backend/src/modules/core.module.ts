@@ -1,4 +1,4 @@
-import { Global, Module, type Provider } from '@nestjs/common';
+import { Global, Logger, Module, type Provider } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import { ENV, loadEnv, type Env } from '../shared/config/env';
 import { REPOSITORIES } from '../domain/shared/repository';
@@ -81,8 +81,23 @@ const providers: Provider[] = [
   },
   {
     provide: PORTS.notifier,
-    useFactory: (env: Env) =>
-      env.RESEND_API_KEY ? new ResendNotifier(env.RESEND_API_KEY, env.EMAIL_FROM) : new ConsoleNotifier(),
+    useFactory: (env: Env) => {
+      const log = new Logger('Notifier');
+      if (env.NODE_ENV === 'production' && !env.OUTBOX_ENABLED) {
+        log.warn('OUTBOX_ENABLED is false — quotation/visit emails will not be sent');
+      }
+      if (env.NODE_ENV === 'production' && !env.BUSINESS_EMAIL) {
+        log.warn('BUSINESS_EMAIL is unset — office alerts for quotes/leads/visits are skipped');
+      }
+      if (env.RESEND_API_KEY) {
+        log.log(`Resend enabled (from ${env.EMAIL_FROM})`);
+        return new ResendNotifier(env.RESEND_API_KEY, env.EMAIL_FROM);
+      }
+      if (env.NODE_ENV === 'production') {
+        log.warn('RESEND_API_KEY is unset — emails are logged to the console only');
+      }
+      return new ConsoleNotifier();
+    },
     inject: [ENV],
   },
   { provide: SPAM_GUARD, useClass: TurnstileSpamGuard },
