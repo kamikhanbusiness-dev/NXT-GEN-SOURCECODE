@@ -1,8 +1,10 @@
 # Client profile: NXTGEN Air Conditioning
 
 - **Contact:** Ian (decision maker)
-- **Business:** NXTGEN Air Conditioning (Ltd). Air conditioning installation, servicing and repairs, Nottingham / Nottinghamshire.
+- **Business:** NXTGEN Air Conditioning (Ltd). Air conditioning installation, servicing and repairs, Nottingham / Nottinghamshire (whole county).
+- **Phone (public):** 07970 070021 (digits given 07970070021, WhatsApp 2026-12-17)
 - **Email:** Sales@nxtgenairconltd.com (given 2026-11-26)
+- **Service area (confirmed 2026-12-17):** Whole of Nottinghamshire, including Newark, Grantham, Southwell
 - **Referred by:** Ryan (the prototype was first shared with Ryan)
 - **Our name in chats:** the developer introduces themselves as "Kami Khan"
 - **Channels:** WhatsApp (started 2026-11-25). Slack workspace "NXTGEN" created 2026-11-26 for project comms; Ian said he'd join "tomorrow".

@@ -29,3 +29,6 @@ Client pays directly: domain (~£15/year), business email (~£7/person/month), i
 ## Not in scope (treat as change requests)
 - Live Instagram feed integration is not itemised (linking is fine; a live feed is arguable — see Q-03).
 - Online booking/payments, e-commerce, customer accounts, more than 1 hr/month of changes, content writing beyond what's listed.
+
+## Scope notes (2026-12-17)
+- Ian’s “whole of Nottinghamshire” + Newark / Grantham / Southwell is **in quote** (area pages / local SEO line). Not a change request. Extra towns beyond a sensible SEO set may still need prioritising for copy volume, but commercial scope covers “page per area”.

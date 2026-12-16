@@ -86,6 +86,33 @@ export const areas: Area[] = [
     highlights: ['Commercial maintenance contracts', 'Server-room cooling', 'Planned servicing'],
   },
   {
+    slug: 'newark',
+    name: 'Newark',
+    postcodes: ['NG24'],
+    driveTime: '35 minutes',
+    intro:
+      'We cover the whole of Nottinghamshire, including Newark-on-Trent — homes, high-street shops and light-commercial units get the same fixed-price installs as Nottingham.',
+    highlights: ['Whole-county coverage', 'Domestic & commercial', 'Fixed-price installs'],
+  },
+  {
+    slug: 'southwell',
+    name: 'Southwell',
+    postcodes: ['NG25'],
+    driveTime: '30 minutes',
+    intro:
+      'Southwell and the surrounding villages are firmly in our Nottinghamshire coverage area — quiet, efficient systems for period homes and newer builds alike.',
+    highlights: ['Village & town installs', 'Period-home friendly routes', 'Same-week surveys'],
+  },
+  {
+    slug: 'grantham',
+    name: 'Grantham',
+    postcodes: ['NG31'],
+    driveTime: '40 minutes',
+    intro:
+      'We regularly work out to Grantham as part of our wider Nottinghamshire coverage — the same engineers, the same fixed prices, no travel surcharge on installs.',
+    highlights: ['Wider Notts coverage', 'Fixed-price installs', 'Servicing & repairs'],
+  },
+  {
     slug: 'derby',
     name: 'Derby (East)',
     postcodes: ['DE1', 'DE21', 'DE72'],

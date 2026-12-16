@@ -1,10 +1,11 @@
 /**
- * NXTGEN Air Conditioning logo, the same SVG lockup the website draws (apps/website
- * src/components/ui/logo.tsx): red ribbon crossed by the blue double arrow. The mark sits on a
- * white tile so it reads the same in light and dark mode.
+ * NXTGEN brand marks for the admin portal.
+ * BrandMark matches the favicon / session loader: dark squircle, blue "N", red dot.
+ * LogoMark keeps the website ribbon lockup for any place that needs the full AC mark.
  */
 import { cn } from '@/lib/utils';
 
+/** Website ribbon lockup (red ribbon + blue double arrow). */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
@@ -19,17 +20,28 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** The mark on its tile: sidebar, sign-in screen, loaders. */
+/** Favicon / loader mark: dark tile, blue N, red accent dot. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-[9px] bg-white shadow-[0_1px_2px_rgb(15_23_42/0.12),0_0_0_1px_rgb(15_23_42/0.06)]',
+        'inline-grid size-8 shrink-0 overflow-hidden rounded-[9px] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
         className,
       )}
       aria-hidden
     >
-      <LogoMark className="size-[72%]" />
+      <svg viewBox="0 0 32 32" className="size-full" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#1c2033" />
+        <path
+          d="M8 22V10l9 12V10"
+          stroke="#4aa1d8"
+          strokeWidth="3.2"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="23.5" cy="11" r="2.5" fill="#c8363a" />
+      </svg>
     </span>
   );
 }
@@ -39,24 +51,33 @@ export function Logo({
   caption = 'Admin portal',
   size = 'md',
   className,
+  tone = 'light',
 }: {
   caption?: string;
   size?: 'md' | 'lg';
   className?: string;
+  /** Use on dark brand panels so the wordmark stays readable. */
+  tone?: 'light' | 'dark';
 }) {
+  const dark = tone === 'dark';
   return (
     <span className={cn('flex min-w-0 items-center gap-2.5', className)}>
       <BrandMark className={size === 'lg' ? 'size-11 rounded-xl' : undefined} />
       <span className="flex min-w-0 flex-col leading-none">
         <span
-          className={cn('font-brand tracking-[-0.01em] text-foreground', size === 'lg' ? 'text-[22px]' : 'text-[15px]')}
+          className={cn(
+            'font-brand tracking-[-0.01em]',
+            dark ? 'text-white' : 'text-foreground',
+            size === 'lg' ? 'text-[22px]' : 'text-[15px]',
+          )}
         >
           <span className="font-extrabold">NXT</span>
-          <span className="font-bold text-foreground/75">GEN</span>
+          <span className={cn('font-bold', dark ? 'text-white/75' : 'text-foreground/75')}>GEN</span>
         </span>
         <span
           className={cn(
-            'mt-[3px] truncate font-semibold tracking-[0.16em] text-muted-foreground uppercase',
+            'mt-[3px] truncate font-semibold tracking-[0.16em] uppercase',
+            dark ? 'text-white/55' : 'text-muted-foreground',
             size === 'lg' ? 'text-[10px]' : 'text-[8.5px]',
           )}
         >

@@ -15,11 +15,12 @@ export const site = {
   /** Canonical origin for metadata, sitemap and JSON-LD. Override per environment with NEXT_PUBLIC_SITE_URL. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://nxtgenairconltd.com',
 
-  // Contact — placeholders until confirmed by the client
-  phone: '0115 000 0000',
-  phoneHref: 'tel:+441150000000',
+  // Contact — phone confirmed by Ian (Dec 2026)
+  phone: '07970 070021',
+  phoneHref: 'tel:+447970070021',
   email: 'sales@nxtgenairconltd.com', // client's address (26 Nov 2026); confirm it is the public one (Q-04)
-  whatsapp: '', // e.g. "https://wa.me/447000000000" — leave empty to hide
+  whatsapp: 'https://wa.me/447970070021',
+
 
   address: {
     street: 'Unit 1, Example Business Park',

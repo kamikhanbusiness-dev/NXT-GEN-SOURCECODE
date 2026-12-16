@@ -9,3 +9,5 @@
 - **2026-11-26** — Project comms move to a Slack workspace (NXTGEN). Client email for Slack: Sales@nxtgenairconltd.com.
 - **2026-11-26** — Payment terms changed (per developer): no upfront payment. Build is paid on **design approval** and when the **site goes live**. Replaces the quote's £1,000 / £1,000 / £1,525 schedule. Exact split between the two stages not yet recorded (see Q-07).
 - **2026-11-26** — Work started today (Thu 26 Nov). Target moved to **launch before January 2027** (plan: preview Wed 2 Dec, review 2–9 Dec, build 9–23 Dec). Onboarding PDF: Client-docs/onboarding/NXTGEN-Website-Onboarding.pdf.
+- **2026-12-17** — Public phone number set to **07970 070021** (Ian: "07970070021"). (R-15; closes phone half of Q-04)
+- **2026-12-17** — Service area confirmed: **whole of Nottinghamshire**, including **Newark, Grantham, Southwell**. Client wording: "We will do the whole of Nottinghamshire mate / Inc Newark , Grantham , Southwell". Treated as confirmed scope for area pages / CMS, not a quote change. (R-14; closes Q-05)
