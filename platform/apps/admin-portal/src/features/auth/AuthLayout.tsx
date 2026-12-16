@@ -1,4 +1,4 @@
-import type * as React from 'react';
+import * as React from 'react';
 import { Logo } from '@/components/brand/Logo';
 
 /** Shared frame for the signed-out screens (sign in, set password, forgotten password). */
@@ -13,6 +13,16 @@ export function AuthLayout({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  // Auth is always a light form beside a dark brand panel — ignore the portal theme while here.
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const wasDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+    return () => {
+      if (wasDark) root.classList.add('dark');
+    };
+  }, []);
+
   return (
     <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
       {/* Left: brand panel (Aceternity-inspired atmosphere) */}
