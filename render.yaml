@@ -1,24 +1,57 @@
-# Render Blueprint: admin portal + public website on the FREE plan.
-# (Dashboard → New → Blueprint → pick this repo.) The API service `nxt-gen` was created by hand and is
-# not managed here; adding it would make Render create a second copy.
+# Render Blueprint: API (Starter, Frankfurt). The admin portal and website below are moving to Vercel.
+# (Dashboard → Blueprints → this repo; it re-syncs on every push to main.)
+# Hosting plan and the move off the free tier: platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
+#  - Website and admin hub: Vercel (apps/website/vercel.json, apps/admin-portal/vercel.json; CI job deploy-vercel).
+#  - Database, Auth, Storage: Supabase, London (eu-west-2).
+#  - Until the cutover the old hand-made API `nxt-gen` (free) and the Render admin + website below keep serving
+#    the real domains. Delete all three after runbook phase 6.
 #
-# Free-plan trade-offs (accepted for the first month, see README):
-#  - The website and API sleep after 15 min idle; the first visit after that waits ~30-60 s.
-#    While the API sleeps the website renders its saved content snapshot (8 s timeout in src/lib/cms).
-#  - Free web services share 750 instance-hours / month per workspace.
-# To upgrade later: change `plan: free` to `plan: starter` on nxtgen-aircon-website (and the API in the dashboard).
-#
-# ── Manual env on API service `nxt-gen` (set in Render dashboard; not in this blueprint) ──
-# RESEND_API_KEY=<from Resend; never commit>
-# EMAIL_FROM=NXTGEN <no-reply@nxtgenairconltd.com>
-# BUSINESS_EMAIL=sales@nxtgenairconltd.com
-# OUTBOX_ENABLED=true
-# SITE_URL=https://nxtgenairconltd.com
-# ADMIN_PORTAL_URL=https://hub.nxtgenairconltd.com
-# CORS_PUBLIC_ORIGINS=https://nxtgenairconltd.com,https://www.nxtgenairconltd.com,https://nxtgen-aircon-website.onrender.com
-# CORS_ADMIN_ORIGINS=https://hub.nxtgenairconltd.com,https://nxtgen-aircon-admin.onrender.com
-# Custom domains on each service: nxtgenairconltd.com + www, hub., api.
+# Custom domains after the cutover: api. → nxtgen-aircon-api; hub., apex and www → Vercel.
 services:
+  # API in Frankfurt (closest Render region to the UK and to the London Supabase project), always on.
+  # Replaces the hand-made `nxt-gen` service: see platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
+  # `sync: false` values are entered in the dashboard; copy IP_HASH_SALT and PREVIEW_TOKEN_SECRET from `nxt-gen`.
+  - type: web
+    name: nxtgen-aircon-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    rootDir: platform
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "@nxtgen/backend..." build
+    startCommand: pnpm --filter @nxtgen/backend start
+    healthCheckPath: /health
+    pullRequestPreviewsEnabled: false
+    buildFilter:
+      paths:
+        - platform/apps/backend/**
+        - platform/packages/shared-types/**
+        - platform/pnpm-lock.yaml
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: LOG_LEVEL, value: info }
+      # Session pooler, user nxtgen_api.<new-ref>, no sslmode params (runbook phase 1.4)
+      - { key: DATABASE_URL, sync: false }
+      - { key: DATABASE_SSL, value: "true" }
+      - { key: DATABASE_SSL_CA, sync: false } # PEM from Supabase → Database settings → SSL Configuration
+      - { key: SUPABASE_URL, sync: false } # https://<new-ref>.supabase.co
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: IP_HASH_SALT, sync: false }
+      - { key: PREVIEW_TOKEN_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: LANDING_REVALIDATE_WEBHOOK, sync: false } # https://<website>/api/revalidate
+      - { key: LANDING_REVALIDATE_SECRET, sync: false } # = NXTGEN_REVALIDATE_SECRET on Vercel
+      - { key: CORS_PUBLIC_ORIGINS, sync: false }
+      - { key: CORS_ADMIN_ORIGINS, sync: false }
+      - { key: EMAIL_FROM, value: "NXTGEN <no-reply@nxtgenairconltd.com>" }
+      - { key: BUSINESS_EMAIL, value: sales@nxtgenairconltd.com }
+      - { key: BUSINESS_TIMEZONE, value: Europe/London }
+      - { key: SITE_URL, value: https://nxtgenairconltd.com }
+      - { key: ADMIN_PORTAL_URL, value: https://hub.nxtgenairconltd.com }
+      - { key: OUTBOX_ENABLED, value: "true" }
+      - { key: SWAGGER_ENABLED, value: "false" }
+
+  # MOVING TO VERCEL (platform/apps/admin-portal/vercel.json). Delete this service after the cutover, runbook phase 6.
   # Admin portal: Vite SPA. Static sites are free, never sleep and are served from a CDN.
   - type: web
     name: nxtgen-aircon-admin
@@ -54,6 +87,7 @@ services:
         value: https://nxtgenairconltd.com
 
   # Public website: Next.js needs a server (/api/revalidate, /api/preview, image optimisation).
+  # MOVING TO VERCEL (platform/apps/website/vercel.json). Delete this service after the cutover, runbook phase 6.
   - type: web
     name: nxtgen-aircon-website
     runtime: node

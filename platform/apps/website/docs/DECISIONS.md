@@ -119,3 +119,11 @@ Client-side decisions (scope, content, payments) live in `Client-docs/client-bra
 - **What:** `nxt-gen/` → `platform/apps/website` (`@nxtgen/website`), a pnpm workspace app. It imports `@nxtgen/landing-page-contract` as a workspace package; the vendored client, `pnpm contract:sync` and the standalone contract build are gone. npm/package-lock replaced by the workspace's pnpm lockfile.
 - **Why:** one install, one lockfile, one CI pipeline; API contract changes fail the website's type-check immediately instead of needing a manual sync.
 - **Kept separate on purpose:** the website keeps its own ESLint config (eslint-config-next) and code style, so it is excluded from the platform Prettier/ESLint configs and linted with `pnpm --filter @nxtgen/website lint` (part of `pnpm lint`).
+
+## D-019 Website on Vercel, API in Frankfurt, database in London (supersedes D-017 for the website)
+- **Date:** 2026-12-21 · **Status:** accepted (developer decision) · runbook: `platform/docs/HOSTING-MIGRATION-RUNBOOK.md`
+- **Why:** on Render Free the website and API sleep after 15 min, so visitors and Googlebot get Render's "waking up" screen and a cold API took 59 s to answer; the Supabase database is in Sydney, far from the API and from customers in Nottingham.
+- **What:** website on Vercel (`vercel.json`, functions in London `lhr1`), deployed by CI with the Vercel CLI; admin hub also on Vercel as a static site (`apps/admin-portal/vercel.json`, same CI job); API on Render Starter in Frankfurt (`nxtgen-aircon-api` in `render.yaml`); new Supabase project in London. About $7/month.
+- **API stays off Vercel:** its outbox worker polls every 5 s and it keeps rate limits and cache in memory; Vercel functions only run per request (Hobby cron: once a day), so quote emails would be delayed and limits would not hold.
+- **Options considered:** both on Render Starter in Frankfurt (~$14/mo: no edge cache, single region); Vercel Pro + Supabase Pro (~$52/mo: above the £30/month hosting fee for now).
+- **Trade-off:** Vercel **Hobby** (Kami's team `kami-business-hub`) is meant for non-commercial use. Accepted for now; upgrade the team to Pro when the client pays. Supabase Free has no downloadable backups, covered by the nightly encrypted `db-backup` workflow.

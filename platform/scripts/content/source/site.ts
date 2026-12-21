@@ -21,7 +21,6 @@ export const site = {
   email: 'sales@nxtgenairconltd.com', // client's address (26 Nov 2026); confirm it is the public one (Q-04)
   whatsapp: 'https://wa.me/447970070021',
 
-
   address: {
     street: 'Unit 1, Example Business Park',
     locality: 'Nottingham',
