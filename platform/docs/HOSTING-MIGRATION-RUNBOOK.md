@@ -1,6 +1,11 @@
 # Hosting migration runbook: off the free tier, into the UK
 
-Status: **planned** · written 2026-12-21 · decision D-019 (`apps/website/docs/DECISIONS.md`)
+Status: **done** · cut over 2026-12-21 19:42 UTC (T0) · decision D-019 (`apps/website/docs/DECISIONS.md`)
+
+> Result: website and hub on Vercel (`kami-business-hub`), API `nxtgen-aircon-api` on Render (Frankfurt), Supabase
+> `tvapyczbjkovrgmdihgd` (London). Old Render services `NXT-GEN`, `nxtgen-aircon-website`, `nxtgen-aircon-admin` deleted.
+> Old Supabase project `kdcberzkriffizgkkhvb` (Sydney) paused as a fallback. The steps below are kept as a record and
+> for any future move.
 
 ## Why
 

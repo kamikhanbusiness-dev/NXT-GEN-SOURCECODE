@@ -1,12 +1,10 @@
-# Render Blueprint: API (Starter, Frankfurt). The admin portal and website below are moving to Vercel.
-# (Dashboard → Blueprints → this repo; it re-syncs on every push to main.)
-# Hosting plan and the move off the free tier: platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
-#  - Website and admin hub: Vercel (apps/website/vercel.json, apps/admin-portal/vercel.json; CI job deploy-vercel).
-#  - Database, Auth, Storage: Supabase, London (eu-west-2).
-#  - Until the cutover the old hand-made API `nxt-gen` (free) and the Render admin + website below keep serving
-#    the real domains. Delete all three after runbook phase 6.
+# Render Blueprint: the NXTGEN API (Starter, Frankfurt). Re-syncs on every push to main.
+# Hosting (since 2026-12-21, runbook platform/docs/HOSTING-MIGRATION-RUNBOOK.md):
+#  - Website and admin hub: Vercel team kami-business-hub (apps/website/vercel.json, apps/admin-portal/vercel.json),
+#    deployed by the CI job deploy-vercel.
+#  - API: this service. Database, Auth, Storage: Supabase project tvapyczbjkovrgmdihgd, London (eu-west-2).
 #
-# Custom domains after the cutover: api. → nxtgen-aircon-api; hub., apex and www → Vercel.
+# Custom domains: api. → nxtgen-aircon-api (Render); nxtgenairconltd.com, www. and hub. → Vercel.
 services:
   # API in Frankfurt (closest Render region to the UK and to the London Supabase project), always on.
   # Replaces the hand-made `nxt-gen` service: see platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
@@ -50,68 +48,3 @@ services:
       - { key: ADMIN_PORTAL_URL, value: https://hub.nxtgenairconltd.com }
       - { key: OUTBOX_ENABLED, value: "true" }
       - { key: SWAGGER_ENABLED, value: "false" }
-
-  # MOVING TO VERCEL (platform/apps/admin-portal/vercel.json). Delete this service after the cutover, runbook phase 6.
-  # Admin portal: Vite SPA. Static sites are free, never sleep and are served from a CDN.
-  - type: web
-    name: nxtgen-aircon-admin
-    runtime: static
-    rootDir: platform
-    # `<pkg>...` builds the package and the workspace packages it depends on.
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "@nxtgen/admin-portal..." build
-    staticPublishPath: apps/admin-portal/dist
-    pullRequestPreviewsEnabled: false
-    routes:
-      # SPA: every path that is not a real file serves index.html (React Router handles it).
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    headers:
-      - { path: /*, name: X-Frame-Options, value: DENY }
-      - { path: /*, name: X-Content-Type-Options, value: nosniff }
-      - { path: /*, name: Referrer-Policy, value: strict-origin-when-cross-origin }
-      - { path: /*, name: X-Robots-Tag, value: "noindex, nofollow" }
-      - { path: /*, name: Permissions-Policy, value: "camera=(), microphone=(), geolocation=()" }
-      - { path: /assets/*, name: Cache-Control, value: "public, max-age=31536000, immutable" }
-    envVars:
-      # VITE_* are baked in at build time: redeploy after changing them.
-      - key: NODE_VERSION
-        value: "22"
-      - key: VITE_API_URL
-        value: https://api.nxtgenairconltd.com
-      - key: VITE_SUPABASE_URL
-        value: https://kdcberzkriffizgkkhvb.supabase.co
-      - key: VITE_SUPABASE_ANON_KEY # Supabase → Project Settings → API keys → anon / publishable
-        sync: false
-      - key: VITE_LANDING_URL
-        value: https://nxtgenairconltd.com
-
-  # Public website: Next.js needs a server (/api/revalidate, /api/preview, image optimisation).
-  # MOVING TO VERCEL (platform/apps/website/vercel.json). Delete this service after the cutover, runbook phase 6.
-  - type: web
-    name: nxtgen-aircon-website
-    runtime: node
-    plan: free
-    rootDir: platform
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "@nxtgen/website..." build
-    startCommand: pnpm --filter @nxtgen/website start
-    pullRequestPreviewsEnabled: false
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NEXT_PUBLIC_SITE_URL
-        value: https://nxtgenairconltd.com
-      - key: NXTGEN_API_URL
-        value: https://api.nxtgenairconltd.com
-      - key: NEXT_PUBLIC_NXTGEN_API_URL
-        value: https://api.nxtgenairconltd.com
-      - key: NEXT_PUBLIC_MEDIA_URL
-        value: https://kdcberzkriffizgkkhvb.supabase.co
-      # Lets the admin portal preview the quote wizard (frames /get-a-quote only)
-      - key: NEXT_PUBLIC_ADMIN_URL
-        value: https://hub.nxtgenairconltd.com
-      # Keep search engines out until the client approves the site and it is on the real domain.
-      - key: NXTGEN_ALLOW_INDEXING
-        value: "false"
-      - key: NXTGEN_REVALIDATE_SECRET # must equal LANDING_REVALIDATE_SECRET on the API
-        sync: false
