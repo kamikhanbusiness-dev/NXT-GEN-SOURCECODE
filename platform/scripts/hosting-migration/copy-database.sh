@@ -39,7 +39,7 @@ pg pg_dump "$OLD_DB_URL" --role=postgres --data-only --no-owner --no-privileges 
 
 # Photo links are stored as full URLs (https://<ref>.supabase.co/storage/v1/object/public/…).
 # Point them at the new project. The files themselves are copied by copy-storage.mjs.
-echo "3/5 Rewriting stored media URLs $OLD_REF → $NEW_REF…"
+echo "3/5 Rewriting stored media URLs ${OLD_REF} → ${NEW_REF}…"
 sed -i.bak "s/${OLD_REF}/${NEW_REF}/g" "$WORK/app.sql" && rm "$WORK/app.sql.bak"
 echo "    occurrences left of the old ref: $(grep -c "$OLD_REF" "$WORK/app.sql" || true)"
 
