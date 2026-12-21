@@ -69,7 +69,7 @@ jobs:
 
   deploy:
     # Migrations run BEFORE Render rolls out the new API (expand → migrate → contract). Render then auto-deploys
-    # the API and admin portal (render.yaml) from main; the website deploys to Vercel (job deploy-website).
+    # the API (render.yaml) from main; the website and admin hub deploy to Vercel (job deploy-vercel).
     # SUPABASE_DB_URL must be the Session pooler URL (IPv4): GitHub runners cannot reach the IPv6-only direct host.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: verify
@@ -84,30 +84,46 @@ jobs:
         run: supabase db push --yes --db-url "${{ secrets.SUPABASE_DB_URL }}" # --yes: CI has no terminal to confirm
         working-directory: platform
 
-  deploy-website:
-    # Website on Vercel (Hobby), deployed from CI with the Vercel CLI instead of Vercel's Git integration:
+  deploy-vercel:
+    # Website and admin hub on Vercel (Hobby), deployed from CI with the Vercel CLI instead of Vercel's Git integration:
     # the repo is owned by another GitHub account, and a CLI deploy only ships commits that passed `verify`.
-    # Off until the repository variable VERCEL_PROJECT_ID is set (runbook: platform/docs/HOSTING-MIGRATION-RUNBOOK.md).
-    # Project settings (Root Directory platform/apps/website, London region) come from the Vercel project + vercel.json.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.VERCEL_PROJECT_ID != ''
+    # Each project is off until its repository variable is set (runbook: platform/docs/HOSTING-MIGRATION-RUNBOOK.md).
+    # Project settings (Root Directory, Node 22) live in the Vercel project; build settings in each app's vercel.json.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && (vars.VERCEL_WEBSITE_PROJECT_ID != '' || vars.VERCEL_ADMIN_PROJECT_ID != '')
     needs: verify
     runs-on: ubuntu-latest
     environment: production
+    strategy:
+      fail-fast: false # a failed admin deploy must not stop the website deploy, and vice versa
+      matrix:
+        include:
+          - { app: website, project: '${{ vars.VERCEL_WEBSITE_PROJECT_ID }}' }
+          - { app: admin, project: '${{ vars.VERCEL_ADMIN_PROJECT_ID }}' }
+    name: deploy-vercel (${{ matrix.app }})
     defaults:
       run:
-        working-directory: . # the Vercel project's Root Directory is relative to the repo root
+        working-directory: . # the Vercel projects' Root Directory is relative to the repo root
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_PROJECT_ID: ${{ matrix.project }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - if: matrix.project == ''
+        run: echo "Vercel project for ${{ matrix.app }} not configured yet; skipping."
+      - if: matrix.project != ''
+        uses: actions/checkout@v4
+      - if: matrix.project != ''
+        uses: pnpm/action-setup@v4
         with: { package_json_file: platform/package.json }
-      - uses: actions/setup-node@v4
+      - if: matrix.project != ''
+        uses: actions/setup-node@v4
         with: { node-version-file: platform/.nvmrc }
       - name: Pull Vercel project settings and production env
-        run: npx --yes vercel@latest pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+        if: matrix.project != ''
+        run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build
-        run: npx --yes vercel@latest build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+        if: matrix.project != ''
+        run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
       - name: Deploy to production
-        run: npx --yes vercel@latest deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
+        if: matrix.project != ''
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"

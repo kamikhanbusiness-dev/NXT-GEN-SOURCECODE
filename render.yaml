@@ -1,12 +1,12 @@
-# Render Blueprint: API (Starter, Frankfurt) + admin portal (static, free).
+# Render Blueprint: API (Starter, Frankfurt). The admin portal and website below are moving to Vercel.
 # (Dashboard → Blueprints → this repo; it re-syncs on every push to main.)
 # Hosting plan and the move off the free tier: platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
-#  - Public website: Vercel (platform/apps/website/vercel.json, deployed by CI job deploy-website).
+#  - Website and admin hub: Vercel (apps/website/vercel.json, apps/admin-portal/vercel.json; CI job deploy-vercel).
 #  - Database, Auth, Storage: Supabase, London (eu-west-2).
-#  - Until the cutover the old hand-made API `nxt-gen` (free) and the Render website below keep serving the
-#    real domain. Delete both after runbook phase 6.
+#  - Until the cutover the old hand-made API `nxt-gen` (free) and the Render admin + website below keep serving
+#    the real domains. Delete all three after runbook phase 6.
 #
-# Custom domains: api. → nxtgen-aircon-api, hub. → nxtgen-aircon-admin, apex + www → Vercel.
+# Custom domains after the cutover: api. → nxtgen-aircon-api; hub., apex and www → Vercel.
 services:
   # API in Frankfurt (closest Render region to the UK and to the London Supabase project), always on.
   # Replaces the hand-made `nxt-gen` service: see platform/docs/HOSTING-MIGRATION-RUNBOOK.md.
@@ -51,6 +51,7 @@ services:
       - { key: OUTBOX_ENABLED, value: "true" }
       - { key: SWAGGER_ENABLED, value: "false" }
 
+  # MOVING TO VERCEL (platform/apps/admin-portal/vercel.json). Delete this service after the cutover, runbook phase 6.
   # Admin portal: Vite SPA. Static sites are free, never sleep and are served from a CDN.
   - type: web
     name: nxtgen-aircon-admin

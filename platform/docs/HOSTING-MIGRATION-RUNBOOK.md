@@ -17,7 +17,7 @@ Status: **planned** · written 2026-12-21 · decision D-019 (`apps/website/docs/
 Visitors / Google ──▶ Vercel (website, Next.js, edge cache + London functions lhr1)
                           │ server-side reads + browser form posts
                           ▼
-Ian / workers ──▶ Render static (hub.)  ──▶ Render Starter, Frankfurt (api.)  ──▶ Supabase London (DB, Auth, Storage)
+Ian / workers ──▶ Vercel (hub., static) ──▶ Render Starter, Frankfurt (api.)  ──▶ Supabase London (DB, Auth, Storage)
                                                          └─▶ Resend (email)
 ```
 
@@ -25,7 +25,7 @@ Ian / workers ──▶ Render static (hub.)  ──▶ Render Starter, Frankfur
 | ------------------------------------- | -------------------------------------- | -------------------- | ------------ |
 | Website `nxtgenairconltd.com` + `www` | Vercel, region `lhr1`                  | Hobby (free)         | $0           |
 | API `api.nxtgenairconltd.com`         | Render `nxtgen-aircon-api`, Frankfurt  | Starter              | $7           |
-| Admin `hub.nxtgenairconltd.com`       | Render `nxtgen-aircon-admin` (static)  | Free                 | $0           |
+| Admin `hub.nxtgenairconltd.com`       | Vercel (static SPA)                    | Hobby (free)         | $0           |
 | Database, Auth, Storage               | Supabase, West EU (London) `eu-west-2` | Free (Pro $25 later) | $0           |
 
 > **Vercel Hobby is for personal, non-commercial use** under Vercel's terms. It is a stop-gap for this
@@ -37,14 +37,15 @@ Both are far above what a local trades site uses. Check Usage in the Vercel dash
 
 ## What is already in the repo (this branch)
 
-| File                                                       | Purpose                                                                                                                |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `platform/apps/website/vercel.json`                        | Next.js on Vercel, functions in London (`lhr1`), pnpm workspace install + build                                        |
-| `.github/workflows/platform-ci.yml` → job `deploy-website` | Deploys the website with the Vercel CLI after `verify` passes. Off until the repo variable `VERCEL_PROJECT_ID` exists  |
-| `render.yaml` → service `nxtgen-aircon-api`                | New API, Starter, Frankfurt. Created by Render's Blueprint sync when this merges                                       |
-| `platform/scripts/hosting-migration/copy-database.sh`      | Copies DB data + sign-in accounts, rewrites photo URLs to the new project. Wipes the target first, so it can be re-run |
-| `platform/scripts/hosting-migration/copy-storage.mjs`      | Copies photos and quote attachments between storage buckets. Re-runnable                                               |
-| `.github/workflows/db-backup.yml`                          | Nightly encrypted backup. Off until the repo variable `BACKUP_ENABLED=true`                                            |
+| File                                                      | Purpose                                                                                                                                                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform/apps/website/vercel.json`                       | Next.js on Vercel, functions in London (`lhr1`), pnpm workspace install + build                                                                                                     |
+| `platform/apps/admin-portal/vercel.json`                  | Admin hub as a static site on Vercel: SPA routing, the same security headers as on Render, `noindex`                                                                                |
+| `.github/workflows/platform-ci.yml` → job `deploy-vercel` | Deploys the website and the admin hub with the Vercel CLI after `verify` passes. Each is off until its repo variable exists: `VERCEL_WEBSITE_PROJECT_ID`, `VERCEL_ADMIN_PROJECT_ID` |
+| `render.yaml` → service `nxtgen-aircon-api`               | New API, Starter, Frankfurt. Created by Render's Blueprint sync when this merges                                                                                                    |
+| `platform/scripts/hosting-migration/copy-database.sh`     | Copies DB data + sign-in accounts, rewrites photo URLs to the new project. Wipes the target first, so it can be re-run                                                              |
+| `platform/scripts/hosting-migration/copy-storage.mjs`     | Copies photos and quote attachments between storage buckets. Re-runnable                                                                                                            |
+| `.github/workflows/db-backup.yml`                         | Nightly encrypted backup. Off until the repo variable `BACKUP_ENABLED=true`                                                                                                         |
 
 Why the CLI deploy and not Vercel's Git integration: the repo belongs to another GitHub account (`kamikhanbusiness-dev`),
 and the Vercel account is personal. The CLI deploy needs only a token, and it only ships commits that passed CI.
@@ -52,16 +53,16 @@ and the Vercel account is personal. The CLI deploy needs only a token, and it on
 
 ## Plan of the phases
 
-| Phase | What                                                      | Downtime                  | Who             |
-| ----- | --------------------------------------------------------- | ------------------------- | --------------- |
-| 0     | Prepare: accounts, values, merge this branch              | none                      | developer       |
-| 1     | Build the new stack (Supabase London, Render API, Vercel) | none                      | developer       |
-| 2     | Rehearsal: copy data, test everything on temporary URLs   | none                      | developer       |
-| 3     | Day before: lower DNS TTL, tell Ian                       | none                      | developer       |
-| 4     | **Cutover** (evening, ~45 min)                            | api. ~5 min; website none | developer       |
-| 5     | Watch for a week                                          | none                      | developer       |
-| 6     | Clean up: delete old services, CI secret, backups on      | none                      | developer       |
-| 7     | SEO go-live: indexing on, Search Console                  | none                      | developer + Ian |
+| Phase | What                                                                    | Downtime                  | Who             |
+| ----- | ----------------------------------------------------------------------- | ------------------------- | --------------- |
+| 0     | Prepare: accounts, values, merge this branch                            | none                      | developer       |
+| 1     | Build the new stack (Supabase London, Render API, Vercel website + hub) | none                      | developer       |
+| 2     | Rehearsal: copy data, test everything on temporary URLs                 | none                      | developer       |
+| 3     | Day before: lower DNS TTL, tell Ian                                     | none                      | developer       |
+| 4     | **Cutover** (evening, ~45 min)                                          | api. ~5 min; website none | developer       |
+| 5     | Watch for a week                                                        | none                      | developer       |
+| 6     | Clean up: delete old services, CI secret, backups on                    | none                      | developer       |
+| 7     | SEO go-live: indexing on, Search Console                                | none                      | developer + Ian |
 
 ---
 
@@ -93,7 +94,7 @@ and the Vercel account is personal. The CLI deploy needs only a token, and it on
    - Sign In / Providers: **Allow new users to sign up: off**. Email provider on.
    - URL Configuration: Site URL `https://hub.nxtgenairconltd.com`. Redirect URLs:
      `https://hub.nxtgenairconltd.com/auth/accept`, `https://hub.nxtgenairconltd.com/auth/reset`,
-     `http://localhost:5173/**` (rehearsal only, remove in phase 6).
+     `https://<hub-project>.vercel.app/auth/accept`, `https://<hub-project>.vercel.app/auth/reset` (rehearsal).
    - SMTP and email templates: copy from the old project (invites and password resets use them).
 4. Connect → **Session pooler**: copy the host (e.g. `aws-0-eu-west-2.pooler.supabase.com`, the prefix may be `aws-1`).
    Build two URLs (port 5432):
@@ -122,18 +123,18 @@ Check: `select count(*) from supabase_migrations.schema_migrations;` equals the 
 
 Render → `nxtgen-aircon-api` → Environment. Fill every `sync: false` value:
 
-| Key                                    | Value during rehearsal                                                                            | At cutover (phase 4)                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `DATABASE_URL`                         | API DATABASE_URL from 1.1.4                                                                       | same                                         |
-| `DATABASE_SSL_CA`                      | PEM from 1.1.5 (paste the whole file)                                                             | same                                         |
-| `SUPABASE_URL`                         | `https://NEW_REF.supabase.co`                                                                     | same                                         |
-| `SUPABASE_SERVICE_ROLE_KEY`            | new project's service-role / secret key (same kind as on `nxt-gen`)                               | same                                         |
-| `IP_HASH_SALT`, `PREVIEW_TOKEN_SECRET` | copied from `nxt-gen`                                                                             | same                                         |
-| `RESEND_API_KEY`                       | **leave empty**: emails are only logged, so test submissions never reach Ian                      | the real key                                 |
-| `LANDING_REVALIDATE_SECRET`            | copied from `nxt-gen`                                                                             | same                                         |
-| `LANDING_REVALIDATE_WEBHOOK`           | `https://<vercel-project>.vercel.app/api/revalidate`                                              | `https://nxtgenairconltd.com/api/revalidate` |
-| `CORS_PUBLIC_ORIGINS`                  | `https://<vercel-project>.vercel.app,https://nxtgenairconltd.com,https://www.nxtgenairconltd.com` | same                                         |
-| `CORS_ADMIN_ORIGINS`                   | `https://hub.nxtgenairconltd.com,https://nxtgen-aircon-admin.onrender.com,http://localhost:5173`  | drop localhost in phase 6                    |
+| Key                                    | Value during rehearsal                                                                             | At cutover (phase 4)                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `DATABASE_URL`                         | API DATABASE_URL from 1.1.4                                                                        | same                                         |
+| `DATABASE_SSL_CA`                      | PEM from 1.1.5 (paste the whole file)                                                              | same                                         |
+| `SUPABASE_URL`                         | `https://NEW_REF.supabase.co`                                                                      | same                                         |
+| `SUPABASE_SERVICE_ROLE_KEY`            | new project's service-role / secret key (same kind as on `nxt-gen`)                                | same                                         |
+| `IP_HASH_SALT`, `PREVIEW_TOKEN_SECRET` | copied from `nxt-gen`                                                                              | same                                         |
+| `RESEND_API_KEY`                       | **leave empty**: emails are only logged, so test submissions never reach Ian                       | the real key                                 |
+| `LANDING_REVALIDATE_SECRET`            | copied from `nxt-gen`                                                                              | same                                         |
+| `LANDING_REVALIDATE_WEBHOOK`           | `https://<website-project>.vercel.app/api/revalidate`                                              | `https://nxtgenairconltd.com/api/revalidate` |
+| `CORS_PUBLIC_ORIGINS`                  | `https://<website-project>.vercel.app,https://nxtgenairconltd.com,https://www.nxtgenairconltd.com` | same                                         |
+| `CORS_ADMIN_ORIGINS`                   | `https://hub.nxtgenairconltd.com,https://<hub-project>.vercel.app`                                 | same                                         |
 
 Manual Deploy → Deploy latest commit. Check:
 
@@ -144,17 +145,20 @@ curl -s -o /dev/null -w '%{time_starttransfer}\n' https://nxtgen-aircon-api.onre
 
 The logs must show no `OUTBOX`/database errors. The services list is empty until phase 2 copies the data.
 
-### 1.4 Vercel project (website)
+### 1.4 Vercel projects (website and admin hub)
 
-From the **repo root** on your machine:
+Create both projects without connecting Git (CI deploys them):
 
 ```bash
 npx vercel@latest login
-npx vercel@latest link          # "Link to existing project?" No → name it nxtgen-website, scope = your account
-cat .vercel/project.json        # orgId + projectId: needed for GitHub below (.vercel is git-ignored)
+npx vercel@latest project add nxtgen-website
+npx vercel@latest project add nxtgen-hub
 ```
 
-Vercel dashboard → `nxtgen-website` → Settings:
+IDs for GitHub (below): each project → Settings → General → **Project ID**; your account → Settings → General → **Vercel ID** (the org ID).
+For a manual deploy from your machine, `npx vercel@latest link` at the repo root writes `.vercel/` (git-ignored).
+
+#### Website: `nxtgen-website` → Settings
 
 - **General → Root Directory**: `platform/apps/website`. "Include files outside the root directory": on.
 - **General → Node.js Version**: 22.x.
@@ -173,14 +177,32 @@ Vercel dashboard → `nxtgen-website` → Settings:
 | `NXTGEN_ALLOW_INDEXING`        | `false` (phase 7 turns it on)                                                                    |
 | `NXTGEN_REVALIDATE_SECRET`     | = `LANDING_REVALIDATE_SECRET` on the API                                                         |
 
-GitHub → repo → Settings:
+#### Admin hub: `nxtgen-hub` → Settings
+
+- **General → Root Directory**: `platform/apps/admin-portal`. "Include files outside the root directory": on.
+- **General → Node.js Version**: 22.x.
+- **Git**: no repository connected.
+- **Environment Variables → Production** (`VITE_*` are baked in at build time: redeploy after changing them):
+
+| Key                            | Value                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`                                                                                              |
+| `VITE_API_URL`                 | rehearsal: `https://nxtgen-aircon-api.onrender.com` · cutover: `https://api.nxtgenairconltd.com` |
+| `VITE_SUPABASE_URL`            | `https://NEW_REF.supabase.co`                                                                    |
+| `VITE_SUPABASE_ANON_KEY`       | new project's anon / publishable key (public by design)                                          |
+| `VITE_LANDING_URL`             | `https://nxtgenairconltd.com`                                                                    |
+
+#### GitHub → repo → Settings
 
 - Environments → `production` → secret **`VERCEL_TOKEN`** (Vercel → Account Settings → Tokens, scope your account, no expiry or 1 year).
-- Secrets and variables → Actions → **Variables**: `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (from `.vercel/project.json`).
+- Secrets and variables → Actions → **Variables**: `VERCEL_ORG_ID`, `VERCEL_WEBSITE_PROJECT_ID`, `VERCEL_ADMIN_PROJECT_ID`.
 
-First deploy: Actions → `platform-ci` → re-run on `main` (or `npx vercel@latest --prod` from the repo root).
-Check `https://<vercel-project>.vercel.app`: the response has an `x-vercel-id` header containing `lhr1` for dynamic routes,
-`robots.txt` says `Disallow: /`.
+First deploy: Actions → `platform-ci` → re-run the latest run on `main`. Job `deploy-vercel` deploys both projects.
+Check:
+
+- `https://<website-project>.vercel.app`: an `x-vercel-id` header containing `lhr1` on dynamic routes; `robots.txt` says `Disallow: /`.
+- `https://<hub-project>.vercel.app`: the login page loads; reload on a deep link (e.g. `/leads`) still loads (SPA rewrite);
+  `curl -sI` shows `x-frame-options: DENY` and `x-robots-tag: noindex, nofollow`.
 
 ## Phase 2: rehearsal (repeat until everything passes)
 
@@ -206,14 +228,12 @@ Must end with `failed 0`. Unset the variables afterwards (`unset OLD_DB_URL NEW_
 
 ### 2.2 Test on the temporary URLs
 
-Admin against the new stack, locally (`apps/admin-portal/.env.local`):
-`VITE_API_URL=https://nxtgen-aircon-api.onrender.com`, `VITE_SUPABASE_URL=https://NEW_REF.supabase.co`,
-`VITE_SUPABASE_ANON_KEY=<new anon/publishable key>`, then `pnpm dev:admin`.
+Admin against the new stack: `https://<hub-project>.vercel.app` (it already points at the new API and Supabase).
 
 - [ ] Log in with your own owner account (copied password works; sessions do not carry over).
 - [ ] Dashboard, Quotations, Leads, Visits show the same records as the live hub.
 - [ ] Our work: photos load (URLs contain the new ref). Upload one photo, then delete it.
-- [ ] Edit a service's text → `https://<vercel-project>.vercel.app/services/...` shows it within a minute (revalidate webhook).
+- [ ] Edit a service's text → `https://<website-project>.vercel.app/services/...` shows it within a minute (revalidate webhook).
 - [ ] Website on `*.vercel.app`: home, a service page, an area page, Our work, blog: no errors, images load.
 - [ ] Quote wizard: submit a test request with your own email → it appears as **New** in Quotations; the API log shows
       the email it would have sent. Reject it afterwards (or delete as spam).
@@ -226,7 +246,7 @@ Re-running 2.1 resets the new project to a fresh copy, so test data never reache
 
 ## Phase 3: the day before
 
-- [ ] DNS provider: set TTL of `@`, `www` and `api` records to **300 s** (so the switch and any rollback are quick).
+- [ ] DNS provider: set TTL of `@`, `www`, `api` and `hub` records to **300 s** (so the switch and any rollback are quick).
 - [ ] Tell Ian (WhatsApp): short maintenance in the evening; don't edit the hub during that hour; he will be asked to
       log in again afterwards with the same password.
 - [ ] Rehearsal passed on the latest `main`.
@@ -241,9 +261,9 @@ Write down the start time in UTC as **T0**. Anything submitted on the old stack 
 3. **Move `api.`**: Render → `nxt-gen` → Settings → Custom Domains → remove `api.nxtgenairconltd.com`.
    `nxtgen-aircon-api` → add `api.nxtgenairconltd.com`. DNS: `api` CNAME → the target Render shows.
    Wait for "Certificate issued". Check: `curl https://api.nxtgenairconltd.com/health`.
-4. **Admin hub**: commit `render.yaml` → `nxtgen-aircon-admin` → `VITE_SUPABASE_URL: https://NEW_REF.supabase.co`;
-   in the dashboard set `VITE_SUPABASE_ANON_KEY` to the new project's anon/publishable key. Push to `main`
-   (Render rebuilds the static site; `VITE_*` are baked in at build time).
+4. **Admin hub**: Vercel `nxtgen-hub` env `VITE_API_URL=https://api.nxtgenairconltd.com`, redeploy (re-run CI).
+   Render `nxtgen-aircon-admin` → remove the custom domain `hub.nxtgenairconltd.com`. Vercel `nxtgen-hub` → Domains → add it.
+   DNS: `hub` record → the value Vercel shows. Wait until Vercel shows it as valid.
 5. **Website**: Vercel env `NXTGEN_API_URL` and `NEXT_PUBLIC_NXTGEN_API_URL` = `https://api.nxtgenairconltd.com`,
    redeploy (CI re-run or `npx vercel@latest --prod`). Vercel → Domains: add `nxtgenairconltd.com` and `www.nxtgenairconltd.com`
    (www **redirects 308 to the apex**, as today). Render website service → remove both custom domains.
@@ -254,6 +274,7 @@ Write down the start time in UTC as **T0**. Anything submitted on the old stack 
    curl -sI https://www.nxtgenairconltd.com | grep -i location               # → https://nxtgenairconltd.com/
    curl -s https://nxtgenairconltd.com/robots.txt                            # still Disallow until phase 7
    curl -s https://api.nxtgenairconltd.com/health
+   curl -sI https://hub.nxtgenairconltd.com | grep -i x-vercel-id             # hub served by Vercel
    ```
    Then in a browser: hub login, one real-looking quote with your own email (arrives in **sales@** and your inbox),
    reject it, edit and revert one service sentence (shows on the site within a minute).
@@ -267,8 +288,9 @@ Write down the start time in UTC as **T0**. Anything submitted on the old stack 
 
 ### Rollback (if step 6 fails and can't be fixed in ~15 min)
 
-1. DNS: apex/`www` back to Render (values from your notes), `api` back to `nxt-gen` (re-add the domain there).
-2. Revert the `render.yaml` admin commit and restore the old anon key; Render rebuilds the hub.
+1. DNS: apex/`www` back to Render (values from your notes), `api` back to `nxt-gen`, `hub` back to `nxtgen-aircon-admin`
+   (re-add each custom domain on its Render service). The Render hub still points at the old stack: no rebuild needed.
+2. Ian logs in again on the old hub with the same password.
 3. Data written to the new project after T0: copy it back with the same script, roles swapped
    (`OLD_*` = London, `NEW_*` = Sydney). **It wipes the target**: only do this if the old project had no new rows
    (run the step 7 query on the old project first).
@@ -276,7 +298,7 @@ Write down the start time in UTC as **T0**. Anything submitted on the old stack 
 ## Phase 5: watch for a week
 
 - Render `nxtgen-aircon-api` → Metrics/Logs: no restarts, no DB errors; outbox emails sent.
-- Vercel → Usage / Logs: no 5xx; function region `lhr1`.
+- Vercel → Usage / Logs (both projects): no 5xx; website function region `lhr1`.
 - Hub works for Ian and any workers.
 - `curl -w '%{time_starttransfer}'` on the home page from a UK location stays fast (no cold start).
 
@@ -286,8 +308,9 @@ Write down the start time in UTC as **T0**. Anything submitted on the old stack 
       The CI `deploy` job (migrations) works again. Re-run it once to confirm.
 - [ ] Backups: secret **`BACKUP_PASSPHRASE`** (`openssl rand -base64 32`, also in the password manager: without it the
       backups can't be opened), variable **`BACKUP_ENABLED=true`**. Run `db-backup` once by hand; an artifact appears.
-- [ ] Render: suspend, then delete, `nxt-gen` and `nxtgen-aircon-website`. Remove the website service from `render.yaml`.
-- [ ] Remove `http://localhost:5173` from `CORS_ADMIN_ORIGINS` and from Supabase redirect URLs.
+- [ ] Render: suspend, then delete, `nxt-gen`, `nxtgen-aircon-website` and `nxtgen-aircon-admin`. Remove the website and
+      admin services from `render.yaml` (only `nxtgen-aircon-api` stays).
+- [ ] Supabase redirect URLs: remove the `<hub-project>.vercel.app` entries if you don't use that address.
 - [ ] Old Supabase project: pause it now, delete it after 30 days (keep it as a fallback until then).
 - [ ] DNS TTLs back to normal (3600 s).
 - [ ] Docs: root `README.md` hosting line, `platform/docs/ARCHITECTURE.md`, mark this runbook **done**.
@@ -316,6 +339,6 @@ Photos are not in the backup. They stay in Supabase Storage.
 
 ## Later: when the client pays
 
-- Vercel project → transfer to a Pro team ($20/mo): removes the non-commercial restriction, adds team access.
+- Vercel projects (website and hub) → transfer to a Pro team ($20/mo): removes the non-commercial restriction, adds team access.
 - Supabase Pro ($25/mo): daily backups with point-in-time restore, no pausing.
 - Both are dashboard changes. Nothing in this repo changes.
