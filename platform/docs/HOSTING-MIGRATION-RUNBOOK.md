@@ -48,7 +48,7 @@ Both are far above what a local trades site uses. Check Usage in the Vercel dash
 | `.github/workflows/db-backup.yml`                         | Nightly encrypted backup. Off until the repo variable `BACKUP_ENABLED=true`                                                                                                         |
 
 Why the CLI deploy and not Vercel's Git integration: the repo belongs to another GitHub account (`kamikhanbusiness-dev`),
-and the Vercel account is personal. The CLI deploy needs only a token, and it only ships commits that passed CI.
+and the Vercel team (`kami-business-hub`) is separate from GitHub. The CLI deploy needs only a token, and it only ships commits that passed CI.
 **Do not connect the Git repository in Vercel**, or every push deploys twice.
 
 ## Plan of the phases
@@ -70,7 +70,7 @@ and the Vercel account is personal. The CLI deploy needs only a token, and it on
 
 - [ ] Docker running locally (the DB script runs `pg_dump`/`psql` 17 in a container).
 - [ ] Supabase CLI (`npx supabase --version`), Node 22, pnpm 10.
-- [ ] Access: Supabase org (old project `kdcberzkriffizgkkhvb`), Render workspace, your Vercel account,
+- [ ] Access: Supabase org (old project `kdcberzkriffizgkkhvb`), Render workspace, Vercel team `kami-business-hub` (all on Kami's `kamikhanbusiness-dev` accounts),
       GitHub repo admin (for secrets/variables), the DNS provider for `nxtgenairconltd.com`.
 - [ ] From the old Render service `nxt-gen` → Environment, write down (password manager, never in git):
       `IP_HASH_SALT`, `PREVIEW_TOKEN_SECRET`, `RESEND_API_KEY`, `LANDING_REVALIDATE_SECRET`.
@@ -155,7 +155,7 @@ npx vercel@latest project add nxtgen-website
 npx vercel@latest project add nxtgen-hub
 ```
 
-IDs for GitHub (below): each project → Settings → General → **Project ID**; your account → Settings → General → **Vercel ID** (the org ID).
+IDs for GitHub (below): each project → Settings → General → **Project ID**; team `kami-business-hub` → Settings → General → **Team ID** (the org ID).
 For a manual deploy from your machine, `npx vercel@latest link` at the repo root writes `.vercel/` (git-ignored).
 
 #### Website: `nxtgen-website` → Settings
@@ -194,7 +194,7 @@ For a manual deploy from your machine, `npx vercel@latest link` at the repo root
 
 #### GitHub → repo → Settings
 
-- Environments → `production` → secret **`VERCEL_TOKEN`** (Vercel → Account Settings → Tokens, scope your account, no expiry or 1 year).
+- Environments → `production` → secret **`VERCEL_TOKEN`** (Vercel, signed in as Kami → Account Settings → Tokens, scope **KAMI BUSINESS HUB**, 90 days).
 - Secrets and variables → Actions → **Variables**: `VERCEL_ORG_ID`, `VERCEL_WEBSITE_PROJECT_ID`, `VERCEL_ADMIN_PROJECT_ID`.
 
 First deploy: Actions → `platform-ci` → re-run the latest run on `main`. Job `deploy-vercel` deploys both projects.
@@ -211,7 +211,12 @@ Check:
 ```bash
 cd platform
 export OLD_REF=kdcberzkriffizgkkhvb NEW_REF=<new-ref>
-export OLD_DB_URL='postgresql://postgres.kdcberzkriffizgkkhvb:<old-pw>@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require'
+# No postgres password needed: a temporary login from the Management API works (5 min TTL, needs a Supabase access token).
+# The script runs SET ROLE postgres on every connection, which this login is allowed to do.
+login=$(curl -s -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"read_only":false}' https://api.supabase.com/v1/projects/$OLD_REF/cli/login-role)
+OLD_USER=$(echo "$login" | jq -r .role).$OLD_REF OLD_PW=$(echo "$login" | jq -r .password)
+export OLD_DB_URL="postgresql://$OLD_USER:$OLD_PW@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
 export NEW_DB_URL='postgresql://postgres.<new-ref>:<new-pw>@<london-pooler-host>:5432/postgres?sslmode=require'
 bash scripts/hosting-migration/copy-database.sh
 ```
