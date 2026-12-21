@@ -18,3 +18,6 @@ coverage/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Vercel CLI link (project/org ids, pulled env)
+.vercel

@@ -1,0 +1,50 @@
+# Nightly backup of the production database (Supabase Free has no downloadable backups).
+# Encrypted with BACKUP_PASSPHRASE before upload: on a public repository any signed-in GitHub user can download
+# workflow artifacts. Restore steps: platform/docs/HOSTING-MIGRATION-RUNBOOK.md → "Backups".
+# Storage files (photos, quote attachments) are not included: they live in Supabase Storage.
+name: db-backup
+
+on:
+  schedule:
+    - cron: '30 2 * * *' # 02:30 UTC, quiet hours in the UK
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: vars.BACKUP_ENABLED == 'true' # switched on in runbook phase 6, once SUPABASE_DB_URL points at the London pooler
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }} # owner connection through the Session pooler (IPv4)
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        run: |
+          [ -n "$DB_URL" ] || { echo "::error::SUPABASE_DB_URL is not set"; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::BACKUP_PASSPHRASE is not set"; exit 1; }
+      - name: Dump (pg_dump 17, same major version as the server)
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p backup
+          dump() { docker run --rm -e PGSSLMODE=require public.ecr.aws/docker/library/postgres:17-alpine pg_dump "$DB_URL" --no-owner --no-privileges "$@"; }
+          # App schemas, structure + data: enough to rebuild after `supabase db push` on a fresh project.
+          dump --schema=public --schema=app --schema=sales_archive --format=custom > backup/app.dump
+          # Sign-in accounts (data only; Supabase owns the auth schema structure).
+          dump --data-only --table=auth.users --table=auth.identities > backup/auth.sql
+          tar -czf - -C backup . | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 3<<<"$BACKUP_PASSPHRASE" -o "nxtgen-db-$stamp.tar.gz.gpg"
+          rm -rf backup
+          ls -lh "nxtgen-db-$stamp.tar.gz.gpg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nxtgen-db-${{ env.STAMP }}
+          path: nxtgen-db-*.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
