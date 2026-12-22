@@ -31,3 +31,27 @@ To get more people finding you on Google (this is called SEO), I need a few quic
 13. *Reviews*: once you're on Google Maps, can you ask some happy customers to leave you a Google review?
 
 Thanks!
+
+---
+
+## Follow-up: what happens next (sent after the questions)
+
+Also, just so you know what happens next:
+
+The website part is done ✅ Now we move to SEO, which means getting you to show up on Google when people nearby search for air con.
+
+This takes time for every business. Google needs to find your site, check it, and build trust in it before putting it near the top.
+
+What we'll do:
+• Get you on Google Maps
+• Get reviews from your customers
+• Add your certificates and job photos
+• List you on sites like Yell and Checkatrade
+• Keep improving the pages every month
+
+Rough timeline:
+• 1–2 weeks: showing up when people search your business name
+• 1–3 months: showing up for some local searches
+• 3–6 months: climbing higher for searches like "air conditioning Nottingham"
+
+The answers to those questions help us move faster 👍
