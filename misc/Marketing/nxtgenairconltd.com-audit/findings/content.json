@@ -1,0 +1,230 @@
+{
+ "category": [
+  "Content Quality",
+  "On-Page SEO"
+ ],
+ "audit_date": "2026-12-22",
+ "scores": {
+  "content_quality": 30,
+  "on_page_seo": 55,
+  "eeat_weighted": 21,
+  "ai_citation_readiness": 30,
+  "eeat": {
+   "experience": 25,
+   "expertise": 35,
+   "authoritativeness": 15,
+   "trustworthiness": 10
+  }
+ },
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "Critical",
+   "category": "Content Quality",
+   "title": "Review rating claim with no reviews behind it",
+   "evidence": "Home, About and Services show \"Google reviews: Rated 4.9 out of 5 by hundreds of happy homeowners and businesses\". SEO-STRATEGY.md records 0 reviews on site and Google count unknown. The text comes from developer placeholder data (scripts/content/source/content.ts:162; site.ts:48 rating 4.9/214 under the comment \"replace with real figures\"). The \"Reviews\" nav link points to /#reviews and no element with id=\"reviews\" exists. No AggregateRating JSON-LD is emitted.",
+   "fix": "Delete the \"Google reviews\" feature card in the Hub (home, about, services blocks) and hide the Reviews nav link until real reviews exist. Publishing invented reviews or ratings is a UK consumer-law risk (DMCC Act 2024) as well as a QRG deception signal."
+  },
+  {
+   "id": "C2",
+   "severity": "Critical",
+   "category": "Content Quality",
+   "title": "Dummy phone number in the Contact meta description",
+   "evidence": "/contact description ends \"Call 0115 000 0000\". Every other page uses 07970 070021.",
+   "fix": "Hub -> Website -> Pages -> Contact -> SEO description. Use the CSV row. Fix before indexing is turned on."
+  },
+  {
+   "id": "C3",
+   "severity": "Critical",
+   "category": "Content Quality",
+   "title": "Unconfirmed accreditations and experience figures published as fact",
+   "evidence": "\"F-Gas Certified, REFCOM Registered, NICEIC Approved, Fully Insured\" (About), \"F-Gas, REFCOM and NICEIC accredited\" (home, about, services), footer on every page \"fully insured and F-Gas certified\", home meta, 13 area descriptions, JSON-LD description, FAQ \"All of our engineers hold F-Gas certification\". \"12+ years\", \"1,500+ systems\", \"7 yrs warranty\" match placeholder seed data (supabase/seed.sql:73; site.ts:44-49). No certificate numbers anywhere.",
+   "fix": "Get proof from Ian (Q-13). Publish only what he holds, with registration numbers and register links; remove the rest, including figures. Also change the hard-coded fallback at apps/website/src/app/areas/[slug]/page.tsx:32."
+  },
+  {
+   "id": "C4",
+   "severity": "Critical",
+   "category": "Content Quality",
+   "title": "No privacy policy, terms or cookie policy; footer and form link to /contact",
+   "evidence": "Footer \"Terms & Conditions\", \"Privacy Policy\", \"Cookie Policy\" all link to /contact; the contact form consent \"privacy policy\" also links to /contact. /privacy-policy and /terms return HTTP 200 with NEXT_HTTP_ERROR_FALLBACK;404 and noindex (soft 404, fetched 2026-12-22). \"Price Promise\" links to /get-a-quote. No company number or registered office is shown.",
+   "fix": "Hub -> Website -> Pages: publish privacy, cookie and terms pages and link them. Remove \"Price Promise\" unless one exists. Add company number and registered office (UK trading disclosure rules; TO CONFIRM, mindful that Ian works from home)."
+  },
+  {
+   "id": "C5",
+   "severity": "High",
+   "category": "Content Quality",
+   "title": "Placeholder team cards; no named owner or engineer",
+   "evidence": "About \"Meet The Team\" shows four avatar icons each labelled \"Team member\" (generate-content-seed.ts:370-373). Ian is never named. No author or bio anywhere.",
+   "fix": "Replace with Ian: name, photo, qualifications, how long he has fitted air conditioning. Delete the other cards unless those people exist. Check \"our team\" and \"our own certified engineers\" wording against the real headcount."
+  },
+  {
+   "id": "C6",
+   "severity": "High",
+   "category": "Content Quality",
+   "title": "Almost no first-hand evidence",
+   "evidence": "One photo (IMG_3492.webp) reused on home, /our-work and the one case study. 0 images on service, area and About pages (area heroes use a map illustration). Case study is 87 words: \"Another tidy installation by the NXTGEN Air Conditioning team\". No testimonials. Blog has 0 posts.",
+   "fix": "Hub -> Our Work: 5-10 real jobs with 3+ photos, town, problem, system model, kW, duration, customer quote with permission. 200-400 words each. Add real photos to service and area pages with descriptive alt text."
+  },
+  {
+   "id": "C7",
+   "severity": "High",
+   "category": "Content Quality",
+   "title": "Service pages are very thin",
+   "evidence": "Main-content words: installation 195, repairs 161, servicing 160, domestic 152, commercial 150 (floor 800; word count is a coverage proxy, not a ranking factor). Missing process, what is included, timescales, brands, warranty terms, FAQs and photos.",
+   "fix": "Hub -> Content -> Services: add process, inclusions and exclusions, price factors, brands, warranty, 4-6 service-specific FAQs, one real job. Aim for complete coverage, roughly 700-900 words."
+  },
+  {
+   "id": "C8",
+   "severity": "High",
+   "category": "Content Quality",
+   "title": "13 area pages are largely the same page",
+   "evidence": "Main content 231-254 words (floor 500-600). Only 12-20% of each page is unique (one intro sentence, three bullets, postcodes, drive time). Pairwise 5-word-shingle Jaccard 0.51-0.62 (mean 0.56). Same service cards, same three FAQs, same CTA. No local job, photo or quote. Risk of being treated as doorway pages.",
+   "fix": "Keep and deepen Nottingham, Mansfield, West Bridgford, Beeston, Arnold first (real job, town FAQ, villages, housing and premises detail, 500-800 words). Consider unpublishing or noindexing areas with no local proof. The \"Local Questions\" list is shared (getFaqs(\"areas\")), so town FAQs need a code change in areas/[slug]/page.tsx."
+  },
+  {
+   "id": "C9",
+   "severity": "High",
+   "category": "Content Quality",
+   "title": "Cross-page facts contradict each other",
+   "evidence": "See fact_contradictions.",
+   "fix": "Settle each with Ian, then set once in Hub -> Site settings."
+  },
+  {
+   "id": "C10",
+   "severity": "Medium",
+   "category": "Content Quality",
+   "title": "FAQ answers mostly absent from the HTML",
+   "evidence": "Home has 6 questions and area pages 3, but only the first answer is in the DOM; the others appear in FAQPage JSON-LD and the script payload only (closed accordion unmounted). Home answers on install time, planning, heating, noise and certification are not readable text for non-JS crawlers.",
+   "fix": "Keep accordion content mounted and hidden with CSS (forceMount) or use <details>."
+  },
+  {
+   "id": "C11",
+   "severity": "Medium",
+   "category": "Content Quality",
+   "title": "Unsourced or absolute claims",
+   "evidence": "\"A dirty system can use up to 30% more energy\" (no source), \"Every system we install is ... A+++ energy efficient\", indoor units \"as low as 19dB\", \"most faults are fixed first time\", \"Fixed price guarantee\", finance options and PayPal badge (FCA permission needed for credit broking: TO CONFIRM).",
+   "fix": "Cite a source or soften; \"every system A+++\" should name the models it applies to; remove finance and payment badges unless offered."
+  },
+  {
+   "id": "C12",
+   "severity": "Medium",
+   "category": "Content Quality",
+   "title": "Page bodies streamed outside <main>",
+   "evidence": "Service, area and case-study pages ship a skeleton inside <main>; content arrives in <div hidden id=\"S:1\"> and is swapped by script. page_checks.py reads 8 words. Googlebot renders JS so impact there is low; non-JS AI crawlers may treat it as hidden or secondary. The content is present in the HTML.",
+   "fix": "Lower priority: prerender params so content is emitted in place (remove the Suspense fallback for known slugs)."
+  },
+  {
+   "id": "M1",
+   "severity": "High",
+   "category": "On-Page SEO",
+   "title": "\"West BridgeFord\" typo",
+   "evidence": "Case study title, meta description, location field, home and our-work cards, and ImageGallery contentLocation.",
+   "fix": "Hub -> Our Work -> project location: \"West Bridgford\"."
+  },
+  {
+   "id": "M2",
+   "severity": "Medium",
+   "category": "On-Page SEO",
+   "title": "Seven titles exceed 60 characters",
+   "evidence": "our-work 80, areas 74, case study 74, installation 66, commercial 64, get-a-quote 63, services 62 (Arnold 61 is marginal).",
+   "fix": "Use fixes/04-titles-and-descriptions.csv. fullTitle() (lib/cms/metadata.ts) appends \" | NXTGEN Air Conditioning\" unless the title contains \"NXTGEN Air Conditioning\"; every proposed title contains it, so paste as written."
+  },
+  {
+   "id": "M3",
+   "severity": "Medium",
+   "category": "On-Page SEO",
+   "title": "Service descriptions are short, and two titles omit \"air conditioning\"",
+   "evidence": "Service descriptions 68-85 chars (the page summary reused). Titles \"Repairs & Breakdowns Nottingham\" and \"Servicing & Maintenance Nottingham\" do not say air conditioning.",
+   "fix": "Set SEO title and description per service in Hub (CSV rows)."
+  },
+  {
+   "id": "M4",
+   "severity": "Medium",
+   "category": "On-Page SEO",
+   "title": "Blog and Our Work descriptions over-promise",
+   "evidence": "/blog promises buying guides and running costs; 0 posts. /our-work describes photos of homes and businesses; one domestic job.",
+   "fix": "Use CSV rows; noindex /blog until the first post."
+  },
+  {
+   "id": "M5",
+   "severity": "Low",
+   "category": "On-Page SEO",
+   "title": "Brand repeated in three descriptions; area descriptions share one code template",
+   "evidence": "metadata_template.py: site_risk low, templated_ratio 0.0, no shared CTA phrase; brand-suffix flag on /about, /contact, case study; description-echoes-title on case study. The script does not flag the 13 area descriptions, but they come from one string at areas/[slug]/page.tsx:31-32.",
+   "fix": "CSV rows give each town its own description."
+  }
+ ],
+ "fact_contradictions": [
+  {
+   "topic": "Experience and founding year",
+   "detail": "JSON-LD foundingDate 2012 and About meta \"since 2012\" (14 years at audit date) vs \"12+ Years' experience\" on home and about. 2012 itself is placeholder data."
+  },
+  {
+   "topic": "Phone number",
+   "detail": "/contact meta 0115 000 0000 vs 07970 070021 everywhere else."
+  },
+  {
+   "topic": "County coverage",
+   "detail": "Grantham is in Lincolnshire but described as \"part of our wider Nottinghamshire coverage\"; /areas intro says \"Nottinghamshire plus parts of Derbyshire\" and omits Lincolnshire."
+  },
+  {
+   "topic": "Coverage list",
+   "detail": "/areas meta lists 9 places and omits Newark, Southwell, Grantham, which have pages."
+  },
+  {
+   "topic": "Address",
+   "detail": "Visible address \"Unit 1, Example Business Park, NG1 1AA\" (footer, contact, JSON-LD) is a placeholder; the business is a service-area business with no premises."
+  },
+  {
+   "topic": "Opening hours",
+   "detail": "Visible hours include Sunday emergency call-outs; JSON-LD has no Sunday entry. All hours are placeholders."
+  },
+  {
+   "topic": "Reviews",
+   "detail": "\"Hundreds\" of reviewers vs 0 reviews on site; seed data says 214."
+  },
+  {
+   "topic": "Social links",
+   "detail": "JSON-LD sameAs and footer use bare https://g.page/ and https://facebook.com/."
+  }
+ ],
+ "metrics": {
+  "content_quality_py": {
+   "filler_score": 0,
+   "ai_pattern_score": 0,
+   "overall_quality_range": [
+    81,
+    90
+   ],
+   "repetition_get_a_quote": 75,
+   "thin_content_pages": 22
+  },
+  "metadata_template": {
+   "pages": 26,
+   "site_risk": "low",
+   "templated_ratio": 0.0
+  },
+  "area_uniqueness": {
+   "unique_share_pct": [
+    12,
+    20
+   ],
+   "jaccard_min": 0.51,
+   "jaccard_mean": 0.56,
+   "jaccard_max": 0.62
+  }
+ },
+ "to_confirm": [
+  "F-Gas, REFCOM, NICEIC registration numbers and insurance",
+  "Founding year, years of experience, systems installed, warranty terms",
+  "Any real Google reviews and Business Profile",
+  "Owner surname/photo/qualifications and real headcount",
+  "Opening hours and emergency call-outs",
+  "Coverage of Derby, Long Eaton, Grantham",
+  "Finance, PayPal, price promise, \"family business\"",
+  "Company number and registered office"
+ ],
+ "fix_files": [
+  "fixes/04-titles-and-descriptions.csv"
+ ]
+}

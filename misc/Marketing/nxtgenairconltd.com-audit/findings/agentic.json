@@ -1,0 +1,65 @@
+{
+ "category": "AI Search Readiness",
+ "subsection": "Agent readiness",
+ "checked": "2026-12-22",
+ "lighthouse_agentic": {
+  "mobile": "2/3",
+  "desktop": "2/3",
+  "version": "13.8.0",
+  "source": "local (PSI HTTP 429)",
+  "pages": [
+   "/",
+   "/get-a-quote",
+   "/contact"
+  ]
+ },
+ "agent_ux": {
+  "home": 100,
+  "get_a_quote": 100,
+  "status": "complete"
+ },
+ "findings": [
+  {
+   "title": "robots.txt blocks all crawlers and agents (deliberate pre-launch)",
+   "severity": "Critical",
+   "description": "Disallow: / while NXTGEN_ALLOW_INDEXING=false.",
+   "recommendation": "At launch set it to true, redeploy and check robots.txt shows Allow / and Disallow /api/."
+  },
+  {
+   "title": "Placeholder phone number in /contact meta description",
+   "severity": "High",
+   "description": "Description says 'Call 0115 000 0000'; verified number is 07970 070021.",
+   "recommendation": "Edit Hub > Website > Pages > Contact description and the fallback in cms-snapshot.json:67,837."
+  },
+  {
+   "title": "Unverified claims in descriptions",
+   "severity": "Medium",
+   "description": "'F-Gas certified' (home) and 'since 2012' (about) are unconfirmed.",
+   "recommendation": "Confirm with the owner or remove."
+  },
+  {
+   "title": "/llms.txt returns an HTML page with 200",
+   "severity": "Low",
+   "description": "Only failing Lighthouse agentic audit (2/3).",
+   "recommendation": "Optional: add public/llms.txt from fixes/03-robots-or-llms.txt."
+  },
+  {
+   "title": "Unknown top-level URLs return 200 (soft 404 with noindex)",
+   "severity": "Low",
+   "description": "notFound() fires after streaming starts in app/[slug]/page.tsx.",
+   "recommendation": "Run the slug check before streaming (proxy or outside Suspense); verify with Cache Components."
+  },
+  {
+   "title": "Forms and phone number are usable by agents",
+   "severity": "Info",
+   "description": "Accessibility tree audit passes; phone, quote step 1 and contact form are named. Quote steps 2-4 checked in source only.",
+   "recommendation": "Keep native labelled controls."
+  },
+  {
+   "title": "No Markdown, Content-Signal, WebMCP or /.well-known discovery",
+   "severity": "Info",
+   "description": "Absent; optional for a small trade business.",
+   "recommendation": "No action recommended."
+  }
+ ]
+}

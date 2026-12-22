@@ -1,0 +1,58 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://nxtgenairconltd.com/services/installation#service",
+  "name": "Air Conditioning Installation",
+  "serviceType": "Air conditioning installation",
+  "description": "Wall-mounted, multi-split, ducted and cassette systems, sized properly for each room.",
+  "url": "https://nxtgenairconltd.com/services/installation",
+  "provider": {
+    "@id": "https://nxtgenairconltd.com/#business"
+  },
+  "areaServed": [
+    {
+      "@type": "City",
+      "name": "Nottingham"
+    },
+    {
+      "@type": "Place",
+      "name": "West Bridgford"
+    },
+    {
+      "@type": "Place",
+      "name": "Beeston"
+    },
+    {
+      "@type": "Place",
+      "name": "Arnold"
+    },
+    {
+      "@type": "Place",
+      "name": "Mapperley"
+    },
+    {
+      "@type": "Place",
+      "name": "Carlton"
+    },
+    {
+      "@type": "Place",
+      "name": "Gedling"
+    },
+    {
+      "@type": "Place",
+      "name": "Hucknall"
+    },
+    {
+      "@type": "City",
+      "name": "Mansfield"
+    },
+    {
+      "@type": "Place",
+      "name": "Newark-on-Trent"
+    },
+    {
+      "@type": "Place",
+      "name": "Southwell"
+    }
+  ]
+}

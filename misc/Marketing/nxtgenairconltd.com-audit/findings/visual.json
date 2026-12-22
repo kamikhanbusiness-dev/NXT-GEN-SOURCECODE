@@ -1,0 +1,135 @@
+{
+ "category": "visual_mobile",
+ "images_score": 55,
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "Critical",
+   "title": "Trust claims on the site look like placeholder or unverified copy",
+   "evidence": "Home, /about and /services raw HTML say 'Rated 4.9 out of 5 by hundreds of happy homeowners and businesses' although the audit context records 0 reviews. Home also shows '12+' years' experience, '1,500+' systems installed (/about too), and 'F-Gas, REFCOM and NICEIC accredited, and fully insured'. F-Gas is open question Q-13.",
+   "fix": "Before indexing is switched on, remove or replace each claim in Hub with only what the owner can evidence. Publishing invented review ratings is a legal risk in the UK (DMCC Act 2024). TO CONFIRM: review count and rating, years, install count, F-Gas, REFCOM, NICEIC, insurance.",
+   "screenshot": "screenshots/home_mobile.png"
+  },
+  {
+   "id": "V2",
+   "severity": "High",
+   "title": "Mobile menu: 'AIR CON' and 'SERVICE AREAS' are almost invisible",
+   "evidence": "Computed text colour rgb(28,32,51) on the navy-950 menu, about 1.2:1 contrast (WCAG 1.4.3 needs 4.5:1). These are the routes to the service and area pages on phones.",
+   "fix": "platform/apps/website/src/components/layout/Header.tsx:388: add text-white to the AccordionTrigger className.",
+   "screenshot": "screenshots/verify_menu_375.png"
+  },
+  {
+   "id": "V3",
+   "severity": "High",
+   "title": "Header phone number is clipped at 1280px and 1366px wide",
+   "evidence": "The 'Call Us Today' block spans x=1199 to 1386 at both widths: 106px off-screen at 1280, 20px at 1366. Fits at 1440 and above.",
+   "fix": "platform/apps/website/src/components/layout/Header.tsx:182: change xl:block to min-[1440px]:block (icon-only call link below that), or tighten the nav spacing at xl.",
+   "screenshot": "screenshots/verify_header_1280.png"
+  },
+  {
+   "id": "V4",
+   "severity": "High",
+   "title": "Placeholder address is visible in the footer",
+   "evidence": "'Unit 1, Example Business Park, NG1 1AA' renders on the live site. The business is a service-area business with no premises.",
+   "fix": "Hub -> business settings: remove street and postcode; show Nottingham / Nottinghamshire only. TO CONFIRM opening hours, which also look like placeholders.",
+   "screenshot": "screenshots/home_mobile.png"
+  },
+  {
+   "id": "V5",
+   "severity": "High",
+   "title": "Almost no real photography",
+   "evidence": "One content photo in the 26 saved pages (loft bedroom case study, repeated on home and /our-work). Service pages, area pages and the quote page use drawn SVGs or no imagery. Nothing shows the engineer, van or real installs above the fold.",
+   "fix": "Add genuine job photos through Hub (media and projects), with descriptive alt text naming the system and town. Start with the installation, servicing and top area pages.",
+   "screenshot": "screenshots/services-installation_desktop-atf.png"
+  },
+  {
+   "id": "V6",
+   "severity": "Medium",
+   "title": "Home hero buttons are cut off at tablet width",
+   "evidence": "At 768px 'GET MY PRICE' starts at x=-17 and 'SERVICING & REPAIRS' ends at x=785. Three size-lg buttons sit in one non-wrapping row. There is no scroll bar because the overflow is clipped.",
+   "fix": "platform/apps/website/src/components/blocks/HeroBlocks.tsx:41: add sm:flex-wrap.",
+   "screenshot": "screenshots/verify_home_768.png"
+  },
+  {
+   "id": "V7",
+   "severity": "Medium",
+   "title": "Chat button covers 'Details' on the quote estimate bar (640-1023px)",
+   "evidence": "At 768px the floating chat button sits on the live-estimate bar's Details control. The widget is hidden on /get-a-quote only below 640px, while the bar stays until 1024px.",
+   "fix": "platform/apps/website/src/components/interactive/ChatWidget.tsx:55: use 'hidden lg:flex' for /get-a-quote.",
+   "screenshot": "screenshots/verify_quote_768.png"
+  },
+  {
+   "id": "V8",
+   "severity": "Medium",
+   "title": "Text is clipped at 320px wide (reflow, WCAG 1.4.10)",
+   "evidence": "Home H1 needs 326px in a 288px box and 'Nottinghamshire' is cut off. On /services/installation and /areas/mansfield the hero column is forced to 306px in a 288px container (the 'Speak to our experts' button is 304px wide).",
+   "fix": "platform/apps/website/src/components/blocks/HeroBlocks.tsx h1: smaller size below 360px, e.g. text-[clamp(2rem,11vw,2.6rem)]. platform/apps/website/src/components/blocks/DetailHero.tsx:22 and :47-51: add min-w-0 to the text column and let button labels wrap.",
+   "screenshot": "screenshots/verify_home_320.png"
+  },
+  {
+   "id": "V9",
+   "severity": "Medium",
+   "title": "Area-page map leaves a blank strip in its card on desktop",
+   "evidence": "On /areas/mansfield at 1920px the map is 256px tall inside a taller 4:3 card, leaving an empty band below it.",
+   "fix": "platform/apps/website/src/components/illustrations/CoverageMap.tsx:34: add h-full to the root div. The map also labels Derby, Long Eaton and Grantham: TO CONFIRM coverage (Q-14).",
+   "screenshot": "screenshots/verify_mansfield_1920.png"
+  },
+  {
+   "id": "V10",
+   "severity": "Low",
+   "title": "Quote form's first choice is below the mobile fold",
+   "evidence": "At 375x812 the intro, F-Gas line and rotating banner fill the screen; only the step 1 heading shows above the estimate bar.",
+   "fix": "Shorten the intro and reduce top padding on /get-a-quote at mobile widths.",
+   "screenshot": "screenshots/get-a-quote_mobile-atf.png"
+  },
+  {
+   "id": "V11",
+   "severity": "Low",
+   "title": "Floating chat button overlaps page content on phones",
+   "evidence": "It sits over the 'F-Gas certified engineers' line at the home fold and over body text while scrolling.",
+   "fix": "Shrink it on small screens or move chat into the bottom call/quote bar.",
+   "screenshot": "screenshots/home_mobile-atf.png"
+  },
+  {
+   "id": "V12",
+   "severity": "Low",
+   "title": "Very small logo tagline",
+   "evidence": "'AIR CONDITIONING' in the logo renders at 9.6px on mobile.",
+   "fix": "Raise to about 11px in components/ui/logo.tsx.",
+   "screenshot": "screenshots/home_mobile-atf.png"
+  }
+ ],
+ "supplementary": {
+  "visual_mobile": {
+   "h1_above_fold": true,
+   "mobile_cta_above_fold": true,
+   "horizontal_scrollbar": false,
+   "cls_lab": 0,
+   "wcag_258": "pass (initial state)",
+   "passes": [
+    "H1 is visible above the fold on all four pages at 375x812 and 1920x1080.",
+    "Mobile CTA: header call icon (44x44) on all four pages. Home, installation and Mansfield also show a hero quote button (240-343 x 56) and a fixed 'Call us / Get my price' bar (48px high). /get-a-quote replaces the bar with the live estimate bar.",
+    "WCAG 2.2 SC 2.5.8: footer links are 21px high but pass the spacing exception (40px pitch). No other sub-24px target in the initial state apart from the visually hidden skip link. Many targets are under the 48px guideline, mostly text links. Accordion-expanded and later quote-wizard states were not measured.",
+    "No horizontal scroll bar at 320, 375, 768 or 1920 (see V6 and V8: some overflow is clipped instead).",
+    "Lab CLS 0 on all eight loads. Form controls found were not under 16px (step 1 of the quote wizard only).",
+    "Sticky header (68px) plus bottom bar (65px) take about 16% of a 375x812 screen; acceptable."
+   ],
+   "method": "Playwright/Chromium with sandbox, 2026-12-22, live site, 4 pages at 375x812, 320x568, 768x1024, 1366x768, 1920x1080; extra header checks at 1280/1366/1440. Lab only. Widths 1024-1279 not checked. Pages were loaded a few seconds apart; each load fetched its own assets normally. No forms submitted."
+  }
+ },
+ "images": {
+  "score": 55,
+  "good": [
+   "The content photo has alt text ('Loft Bedroom air conditioning'), is served as WebP with srcset and sizes, and is lazy-loaded on listing pages",
+   "SVG illustrations: decorative ones are aria-hidden; meaningful ones have role=img and aria-label",
+   "OG/Twitter image 1200x630 with alt"
+  ],
+  "content_alt_gaps": [
+   "No content image is missing alt",
+   "The photo alt omits the town; suggest a fuller description once the location is confirmed (the card reads 'West BridgeFord', likely a typo for West Bridgford)",
+   "The map aria-label is announced twice on area pages (hero and footer)"
+  ],
+  "decorative": "No raster decorative images; decorative SVGs are correctly hidden.",
+  "limits": "Only 1 real photo, so alt coverage says little. AVIF not tested as an offered format beyond one request that returned WebP."
+ }
+}

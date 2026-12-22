@@ -1,0 +1,120 @@
+{
+ "category": "Performance",
+ "date": "2026-12-22",
+ "score": 74,
+ "data_source": "lab only (Lighthouse 13.8.0 local, Playwright, curl); PSI keyless rate limited; no CrUX",
+ "core_web_vitals": {
+  "LCP": {
+   "status": "lab pass, at risk on slow connections",
+   "lighthouse_mobile_s": {
+    "home": [
+     2.0,
+     1.1,
+     1.6
+    ],
+    "installation": 3.0,
+    "mansfield": 2.1,
+    "quote": 1.9
+   },
+   "lighthouse_desktop_s": {
+    "home": 0.7,
+    "installation": 1.1,
+    "mansfield": 1.4,
+    "quote": 0.8
+   },
+   "applied_throttling_mobile_s": {
+    "home": 3.96,
+    "installation": 3.52,
+    "mansfield": 2.9,
+    "quote": 3.97
+   }
+  },
+  "INP": {
+   "status": "not measurable in lab",
+   "typical_click_ms": "24-136",
+   "outliers_ms": [
+    272,
+    392,
+    536
+   ]
+  },
+  "CLS": {
+   "status": "fail on service and area templates",
+   "home": 0,
+   "installation": 0.3,
+   "mansfield": 0.3,
+   "quote": 0.017
+  },
+  "TTFB": {
+   "status": "variable",
+   "curl_s": "0.37-0.72",
+   "lighthouse_s": "0.27-4.23",
+   "note": "edge bom1, origin lhr1"
+  }
+ },
+ "findings": [
+  {
+   "id": "PERF-1",
+   "severity": "High",
+   "title": "Footer layout shift 0.30 on service and area pages",
+   "evidence": "Skeleton min-h-70vh is replaced by streamed content; footer moves",
+   "fix": "Use min-h-screen in the fallback, then re-measure",
+   "files": [
+    "components/blocks/PageFallback.tsx:4",
+    "app/services/[slug]/page.tsx:51",
+    "app/areas/[slug]/page.tsx:41"
+   ]
+  },
+  {
+   "id": "PERF-2",
+   "severity": "Medium",
+   "title": "Hero content animates in from opacity 0",
+   "evidence": "Element render delay in LCP; LCP often attributed to footer or header text",
+   "fix": "Do not fade above-the-fold content",
+   "files": [
+    "app/globals.css:41-48",
+    "components/blocks/HeroBlocks.tsx:52-54",
+    "components/blocks/DetailHero.tsx:27"
+   ]
+  },
+  {
+   "id": "PERF-3",
+   "severity": "Medium",
+   "title": "Slow HTML on some loads",
+   "evidence": "Root document up to 4.2 s; STALE/HIT alternation; cacheLife minutes",
+   "fix": "Longer cacheLife with on-publish revalidation; verify from UK",
+   "files": [
+    "lib/cms/queries.ts:14"
+   ]
+  },
+  {
+   "id": "PERF-4",
+   "severity": "Low",
+   "title": "Large HTML from inline flight data and SVG",
+   "evidence": "Home 375 KB raw, 51 KB compressed",
+   "fix": "Externalise static SVG, trim client props",
+   "files": [
+    "components/site/SiteProvider.tsx"
+   ]
+  },
+  {
+   "id": "PERF-5",
+   "severity": "Low",
+   "title": "Continuous decorative animations",
+   "evidence": "Idle main thread about 1.2 s per 5 s on home at 4x CPU",
+   "fix": "Pause off-screen animations",
+   "files": [
+    "components/illustrations/Scenes.tsx:70",
+    "components/interactive/ChatWidget.tsx"
+   ]
+  },
+  {
+   "id": "PERF-6",
+   "severity": "Low",
+   "title": "Unused JavaScript",
+   "evidence": "105-136 KiB estimated; TBT low",
+   "fix": "Bundle analysis",
+   "files": []
+  }
+ ]
+}
