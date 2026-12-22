@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getArea, getAreas, getFaqs, getSite } from "@/lib/cms/queries";
 import { buildMetadata } from "@/lib/cms/metadata";
@@ -12,7 +11,6 @@ import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { PageFallback } from "@/components/blocks/PageFallback";
 
 /** Local landing page per service area (Content → Service areas): the core of local SEO. */
 export async function generateStaticParams() {
@@ -28,20 +26,17 @@ export async function generateMetadata({ params }: PageProps<"/areas/[slug]">) {
     title: area.seo.title || `Air Conditioning ${area.name}`,
     description:
       area.seo.description ||
-      `Air conditioning installation, servicing and repairs in ${area.name}${area.postcodePrefixes.length ? ` (${area.postcodePrefixes.join(", ")})` : ""}. Fixed prices, local F-Gas certified engineers.`,
+      `Air conditioning installation, servicing and repairs in ${area.name}${area.postcodePrefixes.length ? ` (${area.postcodePrefixes.join(", ")})` : ""}. Get an instant online estimate, then a free survey.`,
     canonical: area.seo.canonical,
     noindex: area.seo.noindex,
   });
 }
 
-// Route params are request data: read inside <Suspense> so every slug shares one prerendered shell,
-// while known slugs (generateStaticParams) are still fully prerendered.
+// No <Suspense> around the content: known slugs (generateStaticParams) prerender with their H1 and copy
+// inside <main>, instead of a skeleton that is swapped for hidden streamed HTML (which also shifted the
+// footer, CLS 0.30). Unknown slugs never get here: proxy.ts answers them with a 404.
 export default function AreaPage({ params }: PageProps<"/areas/[slug]">) {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <AreaPageContent params={params} />
-    </Suspense>
-  );
+  return <AreaPageContent params={params} />;
 }
 
 async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">["params"] }) {

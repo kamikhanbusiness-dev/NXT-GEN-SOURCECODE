@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/primitives";
 import { Checkbox, Field, Spinner, TextInput, isEmail } from "@/components/forms/fields";
 import { emailEstimate } from "@/lib/leads";
 import { useEstimatorPreview } from "./PricingProvider";
+import { withLegalLinks } from "@/components/forms/legal-links";
 
 /**
  * "Email me my estimate": for visitors who aren't ready to request a survey yet.
@@ -125,7 +126,7 @@ export function EmailEstimateDialog({
               {(a) => <TextInput {...a} type="email" autoComplete="email" value={email} invalid={!!show(errors.email)} onChange={(e) => setEmail(e.target.value)} />}
             </Field>
           </div>
-          <Checkbox checked={consent} onCheckedChange={setConsent} error={show(errors.consent)} label={consentText} />
+          <Checkbox checked={consent} onCheckedChange={setConsent} error={show(errors.consent)} label={withLegalLinks(consentText)} />
           {failure && (
             <p role="alert" className="flex items-center gap-2 rounded-xl bg-accent-600/10 px-4 py-3 text-sm font-medium text-accent-700">
               <Icon name="info" className="size-5 shrink-0" /> {failure}

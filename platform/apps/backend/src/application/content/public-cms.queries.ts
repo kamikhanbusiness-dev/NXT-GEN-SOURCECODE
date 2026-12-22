@@ -101,14 +101,13 @@ export class PublicCmsQueries {
 
   /** Every indexable URL with its last change, for sitemap.xml. */
   async sitemap() {
-    const [pages, posts, services, areas, projects] = await Promise.all([
+    const [pages, posts, { services, areas }, projects] = await Promise.all([
       this.pages.listPublishedForSitemap(),
       this.postRepo.listLiveForSitemap(),
-      this.reader.services(),
-      this.reader.areas(),
+      this.reader.sitemapRows(),
       this.reader.projects(false),
     ]);
-    const now = new Date().toISOString();
+    // lastModified is each row's own edit time: Google ignores lastmod values that change on every fetch.
     return [
       ...pages
         .filter((p) => !p.noindex)
@@ -117,10 +116,12 @@ export class PublicCmsQueries {
           lastModified: p.updatedAt.toISOString(),
           priority: p.slug === 'home' ? 1 : 0.8,
         })),
-      ...services.map((s) => ({ path: `/services/${s.slug}`, lastModified: now, priority: 0.9 })),
+      ...services
+        .filter((s) => !s.noindex)
+        .map((s) => ({ path: `/services/${s.slug}`, lastModified: s.updatedAt, priority: 0.9 })),
       ...areas
-        .filter((a) => a.kind !== 'region')
-        .map((a) => ({ path: `/areas/${a.slug}`, lastModified: now, priority: 0.7 })),
+        .filter((a) => a.kind !== 'region' && !a.noindex)
+        .map((a) => ({ path: `/areas/${a.slug}`, lastModified: a.updatedAt, priority: 0.7 })),
       ...posts
         .filter((p) => !p.noindex)
         .map((p) => ({ path: `/blog/${p.slug}`, lastModified: p.updatedAt.toISOString(), priority: 0.6 })),

@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies, draftMode } from "next/headers";
+import { PREVIEW_COOKIE } from "./preview-cookie";
 
-export const PREVIEW_COOKIE = "nxtgen_preview";
+export { PREVIEW_COOKIE };
 export type PreviewTarget = { kind: "page" | "post"; slug: string; token: string };
 
 /**

@@ -52,7 +52,7 @@ function ChatWidgetView({ pathname }: { pathname: string }) {
 
   return (
     // On the quote page the mobile price bar owns the bottom of the screen.
-    <div className={`fixed right-4 bottom-20 z-40 flex-col items-end gap-3 sm:right-6 sm:bottom-6 ${pathname === "/get-a-quote" ? "hidden sm:flex" : "flex"}`}>
+    <div className={`fixed right-4 bottom-20 z-40 flex-col items-end gap-3 sm:right-6 sm:bottom-6 ${pathname === "/get-a-quote" ? "hidden lg:flex" : "flex"}`}>
       {open && (
         <div
           id="chat-panel"
@@ -134,6 +134,13 @@ function ChatWidgetView({ pathname }: { pathname: string }) {
                     {error}
                   </p>
                 )}
+                <p className="text-xs text-ink/60">
+                  We only use your details to call you back. See our{" "}
+                  <Link href="/privacy-policy" className="underline">
+                    privacy policy
+                  </Link>
+                  .
+                </p>
               </form>
             )}
           </div>

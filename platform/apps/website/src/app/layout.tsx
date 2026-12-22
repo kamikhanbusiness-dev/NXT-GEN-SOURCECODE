@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { getAreas, getSite } from "@/lib/cms/queries";
+import { getAreas, getSite, getSitemap } from "@/lib/cms/queries";
 import { SiteProvider } from "@/components/site/SiteProvider";
 import { Header, MobileCtaBar } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -35,42 +35,77 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#0b1d36" };
 
-/** LocalBusiness structured data for local SEO, built from Site settings and the service areas. */
+/** A real profile URL, not a bare domain left over from a template (e.g. "https://facebook.com/"). */
+const isProfileUrl = (href: string) => {
+  try {
+    return new URL(href).pathname.replace(/\/+$/, "").length > 0;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * LocalBusiness structured data for local SEO, built from Site settings and the service areas.
+ * Every optional property is emitted only when Site settings holds a real value, so the markup never
+ * shows more than the page does (street hidden for a service-area business, no hours until they're set).
+ */
 async function businessJsonLd() {
-  const [site, areas] = await Promise.all([getSite(), getAreas()]);
+  const [site, areas, sitemap] = await Promise.all([getSite(), getAreas(), getSitemap()]);
+  const { address } = site;
+  // Only towns whose page is indexable (in the sitemap): a noindex town isn't confirmed coverage yet.
+  const listed = new Set(sitemap.map((e) => e.path));
+  const logo = site.logoUrl || `${site.url}/brand/logo-stacked.jpg`;
+  const sameAs = Object.values(site.social ?? {}).filter((v): v is string => !!v && isProfileUrl(v));
   return {
     "@context": "https://schema.org",
-    "@type": "HVACBusiness",
-    "@id": `${site.url}/#business`,
-    name: site.name,
-    legalName: site.legalName,
-    description: site.description,
-    url: site.url,
-    telephone: site.phone,
-    email: site.email,
-    ...(site.logoUrl ? { logo: site.logoUrl, image: site.logoUrl } : {}),
-    ...(site.foundedYear ? { foundingDate: String(site.foundedYear) } : {}),
-    address: {
-      "@type": "PostalAddress",
-      ...(site.hideStreet ? {} : { streetAddress: site.address.street }),
-      addressLocality: site.address.locality,
-      addressRegion: site.address.region,
-      postalCode: site.address.postcode,
-      addressCountry: site.address.country,
-    },
-    ...(site.geo ? { geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude } } : {}),
-    areaServed: areas.map((a) => ({ "@type": "City", name: a.name })),
-    openingHoursSpecification: site.openingHoursSpec.map((o) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: o.days,
-      opens: o.opens,
-      closes: o.closes,
-    })),
-    sameAs: Object.values(site.social ?? {}).filter(Boolean),
-    // Only when the business chooses to show its rating (Settings → Trust), so the markup always matches the page.
-    ...(site.rating
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: site.rating.value, reviewCount: site.rating.count, bestRating: 5 } }
-      : {}),
+    "@graph": [
+      {
+        "@type": "HVACBusiness",
+        "@id": `${site.url}/#business`,
+        name: site.name,
+        ...(site.legalName && site.legalName !== site.name ? { legalName: site.legalName } : {}),
+        description: site.description,
+        url: site.url,
+        telephone: site.phoneHref.replace(/^tel:/, ""),
+        email: site.email,
+        logo,
+        image: logo,
+        ...(site.foundedYear ? { foundingDate: String(site.foundedYear) } : {}),
+        address: {
+          "@type": "PostalAddress",
+          ...(!site.hideStreet && address.street ? { streetAddress: address.street } : {}),
+          ...(address.locality ? { addressLocality: address.locality } : {}),
+          ...(address.region ? { addressRegion: address.region } : {}),
+          ...(address.postcode ? { postalCode: address.postcode } : {}),
+          addressCountry: address.country || "GB",
+        },
+        ...(site.geo ? { geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude } } : {}),
+        areaServed: areas.filter((a) => listed.has(`/areas/${a.slug}`)).map((a) => ({ "@type": "Place", name: a.name })),
+        ...(site.openingHoursSpec.length
+          ? {
+              openingHoursSpecification: site.openingHoursSpec.map((o) => ({
+                "@type": "OpeningHoursSpecification",
+                dayOfWeek: o.days,
+                opens: o.opens,
+                closes: o.closes,
+              })),
+            }
+          : {}),
+        ...(sameAs.length ? { sameAs } : {}),
+        // Only when the business chooses to show its rating (Settings → Trust), so the markup always matches the page.
+        ...(site.rating
+          ? { aggregateRating: { "@type": "AggregateRating", ratingValue: site.rating.value, reviewCount: site.rating.count, bestRating: 5 } }
+          : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${site.url}/#website`,
+        url: `${site.url}/`,
+        name: site.name,
+        inLanguage: "en-GB",
+        publisher: { "@id": `${site.url}/#business` },
+      },
+    ],
   };
 }
 
