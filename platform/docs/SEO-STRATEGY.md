@@ -21,10 +21,10 @@ Status: **draft** · written 2026-12-22 · owner: dev team (us) · client: Ian
 | Reviews                               | 0 on site; Google count unknown                                                    | 🔴 the biggest map-pack factor we control              |
 | GA4 / Search Console                  | Not set up (`ga4MeasurementId` empty)                                              | 🟠 we can't measure anything                           |
 | Service pages                         | 5: installation, domestic, commercial, servicing, repairs                          | 🟢 good base                                           |
-| Area pages                            | 13 towns (Mansfield page ≈ 480 words)                                              | 🟢 good base; needs local proof                        |
+| Area pages                            | 12 towns plus the /areas hub (Mansfield page ≈ 480 words)                          | 🟢 good base; needs local proof                        |
 | Blog                                  | 0 posts                                                                            | 🟠                                                     |
-| Trust claims                          | "F-Gas certified", accreditations: unconfirmed (Q-13)                              | 🟠 can't publish until Ian confirms                    |
-| Out-of-county areas                   | Derby, Long Eaton (Derbyshire) and Grantham (Lincolnshire) are listed (Q-14)       | 🟡 confirm or remove                                   |
+| Trust claims                          | Unconfirmed claims removed 2026-12-22 (rating, years, accreditations; Q-13)        | 🟠 add back with evidence once Ian confirms            |
+| Out-of-county areas                   | Grantham confirmed (R-14, 2026-12-17); Derby and Long Eaton unconfirmed (Q-14)     | 🟡 Derby, Long Eaton: noindex until confirmed          |
 
 The code is already SEO-ready: `HVACBusiness` / `Service` / `FAQPage` / `BreadcrumbList` / `BlogPosting` structured data, a sitemap, metadata per page, `hideStreet` support for service-area businesses, a GA4 slot, and fast rendering through cached server components. **The work left is mostly content, Google accounts and reviews, not code.**
 
@@ -44,7 +44,7 @@ Do these before anything else. Every other phase depends on them.
    - Real opening hours from Ian.
    - Remove the empty Google and Facebook links. Add the Google Business Profile link once it exists.
    - Remove or reword any trust claim Ian hasn't confirmed (Q-13), e.g. "F-Gas certified" in the Newark description.
-   - Decide on Derby, Long Eaton and Grantham (Q-14). If he doesn't go there, delete those pages; a page for an area he doesn't cover is a bad lead and a weak signal.
+   - Decide on Derby and Long Eaton (Q-14); Grantham, Newark and Southwell are confirmed (R-14). Until he answers, both pages are noindex and out of the sitemap. If he doesn't go there, delete them: a page for an area he doesn't cover is a bad lead and a weak signal.
 2. **Turn indexing on**: set `NXTGEN_ALLOW_INDEXING=true` on the Vercel website project (production), redeploy, then check that `/robots.txt` allows `/` and points to the sitemap.
 3. **Google Search Console**: verify the domain (DNS TXT record at Squarespace) and submit `https://nxtgenairconltd.com/sitemap.xml`. Use URL Inspection to request indexing for the home page, the 5 service pages and the top 4 area pages.
 4. **Bing Webmaster Tools**: import from Search Console. This also covers ChatGPT and Copilot search, which use Bing's index.
@@ -65,7 +65,7 @@ For "aircon near me" searches, the map pack shows above the normal results and t
   - hide the address
   - service areas: Nottingham, Mansfield, Newark, Arnold, Beeston, Carlton, Hucknall, Southwell, West Bridgford… (up to 20; the same list as the site)
   - verification is usually a video of the van, tools and signage. Ian has to do this part himself.
-- **Primary category**: _Air conditioning contractor_. Secondary: _Air conditioning repair service_, _HVAC contractor_, _Air conditioning system supplier_, and _Heat pump supplier_ if he fits heat pumps.
+- **Primary category**: _Air conditioning contractor_. Secondary: _Air conditioning repair service_, _HVAC contractor_, _Air conditioning system supplier_. Not _Heat pump supplier_: he doesn't do heat pumps (R-01).
 - **Fill in everything**:
   - services, each with a short description and a "from" price if he is happy with that
   - the description (750 characters, written by us, natural wording)
@@ -205,7 +205,7 @@ Report format: one page. What we did, what moved, leads this month vs last month
 1. Google Business Profile: does he have one? Manager access for us, and he does the verification video.
 2. OK to hide the street address and show "Nottinghamshire" (service-area business).
 3. Real opening hours, and whether he takes emergency call-outs.
-4. Areas he really covers. Derby, Long Eaton, Grantham: yes or no? (Q-14)
+4. Areas he really covers. Derby and Long Eaton: yes or no? (Q-14; Grantham, Newark and Southwell confirmed in R-14)
 5. Accreditations he actually holds (F-Gas / REFCOM number, brand approvals, insurance, guarantees) (Q-13), and brands fitted (Q-09).
 6. Photos of past and ongoing jobs, plus permission to name the town.
 7. Ask every happy customer for a Google review (we give him the link and message).
