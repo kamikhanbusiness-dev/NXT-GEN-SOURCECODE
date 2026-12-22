@@ -30,7 +30,7 @@ export const DEFAULT_SITE_CONTENT = {
     title: 'Your Instant *Air Con* Quote',
     intro:
       'Answer a few quick questions and watch your price update live. It takes about two minutes and there’s no obligation.',
-    highlights: [{ icon: 'shield', text: 'F-Gas certified engineers' }],
+    highlights: [{ icon: 'shield', text: 'Fixed price confirmed after a free survey' }],
     ticker: ['Fast And Easy', 'Fixed Price Guarantee', 'Professional Installations', 'No Obligation Survey'],
   },
   servicesMenu: {
@@ -49,10 +49,10 @@ export const DEFAULT_SITE_CONTENT = {
   },
   footer: {
     callTitle: 'Schedule a call',
-    payments: ['visa', 'mastercard', 'paypal', 'finance'],
-    paymentLink: { enabled: true, label: 'Make a payment', href: '/contact' },
-    legalNote:
-      '{legalName} is fully insured and F-Gas certified. Finance options, where offered, are subject to status and credit checks.',
+    // Payment badges and the payment button stay off until the owner confirms how customers can pay.
+    payments: [] as PaymentMethod[],
+    paymentLink: { enabled: false, label: 'Make a payment', href: '/contact' },
+    legalNote: 'Online prices are estimates. Your fixed price is confirmed in writing after a free survey.',
   },
   chat: {
     enabled: true,
@@ -166,6 +166,14 @@ export const siteSettingsSchema = z.object({
     name: required(80, 'Business name'),
     shortName: required(30, 'Short name'),
     legalName: trimmed(120, 'Legal name'),
+    /** Companies House number; shown in the footer with the registered office (required on a limited company's website). */
+    companyNumber: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^$|^(?:[A-Z]{2}\d{6}|\d{8})$/, 'Eight characters, e.g. 01234567 or SC123456')
+      .default(''),
+    registeredOffice: trimmed(200, 'Registered office').default(''),
     tagline: trimmed(160, 'Tagline'),
     logoUrl: optionalUrl('Logo'),
   }),

@@ -28,6 +28,7 @@ import { ROOM_SIZES, RoomCard, parseRoom, presetDims, type RoomErrors, type Room
 import { MobilePriceBar, PriceSummary } from "./PriceSummary";
 import { EmailEstimateDialog } from "./EmailEstimateDialog";
 import { useEstimatorPreview, usePricing } from "./PricingProvider";
+import { withLegalLinks } from "@/components/forms/legal-links";
 
 /* Step options, labels, contact fields and messages come from the admin portal (Quote estimator → Quote form). */
 const unitTypeIcons: Record<UnitType, IconName> = { wallSplit: "wind", multiSplit: "snowflake", ducted: "home", cassette: "building" };
@@ -834,7 +835,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                   checked={contact.consent}
                   onCheckedChange={(v) => setC("consent", v)}
                   error={shown(3, errors.s4.consent)}
-                  label={F.consentText}
+                  label={withLegalLinks(F.consentText)}
                 />
               </div>
             )}

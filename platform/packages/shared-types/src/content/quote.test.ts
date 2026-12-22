@@ -29,12 +29,10 @@ describe('site content defaults', () => {
   it('fills the content group for settings saved before it existed', () => {
     expect(withContentDefaults(undefined)).toEqual(DEFAULT_SITE_CONTENT);
     expect(withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer.callTitle).toBe('Talk to us');
-    expect(withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer.payments).toEqual([
-      'visa',
-      'mastercard',
-      'paypal',
-      'finance',
-    ]);
+    // Sibling keys the stored group doesn't have come from the defaults.
+    const footer = withContentDefaults({ footer: { callTitle: 'Talk to us' } }).footer;
+    expect(footer.payments).toEqual(DEFAULT_SITE_CONTENT.footer.payments);
+    expect(footer.legalNote).toBe(DEFAULT_SITE_CONTENT.footer.legalNote);
     expect(withContentDefaults({ footer: { callTitle: '' } })).toEqual(DEFAULT_SITE_CONTENT); // invalid → defaults
   });
   it('defaults content when parsing old settings', () => {

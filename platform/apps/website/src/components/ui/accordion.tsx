@@ -62,7 +62,11 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className={cn(
+        "overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up",
+        // forceMount keeps closed panels in the HTML (FAQ answers for crawlers): hide them with CSS instead.
+        props.forceMount && "data-closed:hidden"
+      )}
       {...props}
     >
       <div

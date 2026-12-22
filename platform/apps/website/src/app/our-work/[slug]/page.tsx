@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, getProjects, getSite } from "@/lib/cms/queries";
@@ -8,7 +7,6 @@ import { Container } from "@/components/ui/primitives";
 import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { PageFallback } from "@/components/blocks/PageFallback";
 import { CmsImage } from "@/components/ui/cms-image";
 import { ProjectPhotos } from "@/components/projects/ProjectPhotos";
 
@@ -37,13 +35,11 @@ export async function generateMetadata({ params }: PageProps<"/our-work/[slug]">
   });
 }
 
-// Route params are request data: read inside <Suspense> so every slug shares one prerendered shell.
+// No <Suspense> around the content: known slugs (generateStaticParams) prerender with their H1 and copy
+// inside <main>, instead of a skeleton that is swapped for hidden streamed HTML (which also shifted the
+// footer, CLS 0.30). Unknown slugs never get here: proxy.ts answers them with a 404.
 export default function ProjectPage({ params }: PageProps<"/our-work/[slug]">) {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <ProjectPageContent params={params} />
-    </Suspense>
-  );
+  return <ProjectPageContent params={params} />;
 }
 
 async function ProjectPageContent({ params }: { params: PageProps<"/our-work/[slug]">["params"] }) {

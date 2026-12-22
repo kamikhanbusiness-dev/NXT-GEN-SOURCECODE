@@ -20,7 +20,7 @@ export function DetailHero({
   return (
     <section className={`pt-header overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-[#f7f8fa]"}`}>
       <Container className={art ? "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : "max-w-3xl"}>
-        <div className="animate-slide-left">
+        <div className="min-w-0 animate-slide-left">
           <nav aria-label="Breadcrumb" className="mb-6 text-base text-ink/70">
             <ol className="flex flex-wrap items-center gap-2">
               {crumbs.map((c, i) => (
@@ -39,7 +39,7 @@ export function DetailHero({
               ))}
             </ol>
           </nav>
-          <h1 className="font-display text-[2.5rem] leading-[1.1] font-extrabold tracking-tight sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
+          <h1 className="font-display text-[clamp(2rem,10.5vw,2.5rem)] leading-[1.1] font-extrabold tracking-tight sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
             {title}
           </h1>
           {children && <div className="mt-7 space-y-5 text-lg leading-relaxed text-ink/85 sm:text-xl">{children}</div>}

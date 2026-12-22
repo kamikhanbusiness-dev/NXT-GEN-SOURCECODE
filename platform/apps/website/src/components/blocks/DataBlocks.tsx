@@ -225,7 +225,9 @@ export function FaqSection({
               <AccordionTrigger className="items-center gap-4 py-5 font-display text-lg font-bold text-navy-900 hover:no-underline **:data-[slot=accordion-trigger-icon]:size-6 **:data-[slot=accordion-trigger-icon]:text-primary">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent className="pb-6 text-lg leading-relaxed text-foreground/85">{f.a}</AccordionContent>
+              <AccordionContent forceMount className="pb-6 text-lg leading-relaxed text-foreground/85">
+                {f.a}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
@@ -299,7 +301,7 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
   const cards: { icon: IconName; label: string; value: string; href?: string }[] = [
     { icon: "phone", label: "Call us today", value: site.phone, href: site.phoneHref },
     { icon: "mail", label: "Email us", value: site.email, href: `mailto:${site.email}` },
-    ...(site.addressLine ? [{ icon: "mapPin" as const, label: "Visit us", value: site.addressLine }] : []),
+    ...(site.addressLine ? [{ icon: "mapPin" as const, label: site.hideStreet ? "Based in" : "Visit us", value: site.addressLine }] : []),
     ...(block.showHours && site.openingHours.length
       ? [{ icon: "clock" as const, label: "Opening hours", value: site.openingHours.map((h) => `${h.days}: ${h.hours}`).join(" · ") }]
       : []),

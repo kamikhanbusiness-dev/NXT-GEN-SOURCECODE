@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getService, getServices, getSite } from "@/lib/cms/queries";
 import { buildMetadata } from "@/lib/cms/metadata";
@@ -12,7 +11,6 @@ import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { PageFallback } from "@/components/blocks/PageFallback";
 import { CmsImage } from "@/components/ui/cms-image";
 
 /** One landing page per active service (Content → Services), prerendered and refreshed on publish. */
@@ -44,14 +42,11 @@ const unitLabel: Record<string, string> = {
   per_room: "per room",
 };
 
-// Route params are request data: read inside <Suspense> so every slug shares one prerendered shell,
-// while known slugs (generateStaticParams) are still fully prerendered.
+// No <Suspense> around the content: known slugs (generateStaticParams) prerender with their H1 and copy
+// inside <main>, instead of a skeleton that is swapped for hidden streamed HTML (which also shifted the
+// footer, CLS 0.30). Unknown slugs never get here: proxy.ts answers them with a 404.
 export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <ServicePageContent params={params} />
-    </Suspense>
-  );
+  return <ServicePageContent params={params} />;
 }
 
 async function ServicePageContent({ params }: { params: PageProps<"/services/[slug]">["params"] }) {

@@ -33,12 +33,12 @@ export function HeroBlock({ block, site }: { block: HeroBlock; site: SiteView })
         {block.eyebrow && (
           <p className="animate-fade-up font-display text-base font-semibold text-navy-900 sm:text-2xl">{block.eyebrow}</p>
         )}
-        <h1 className="mt-5 animate-fade-up font-display text-[2.6rem] leading-[1.08] font-extrabold tracking-tight [animation-delay:100ms] sm:text-6xl lg:text-[5.25rem] [&_em]:text-accent-600 [&_em]:not-italic">
+        <h1 className="mt-5 animate-fade-up font-display text-[clamp(2rem,11vw,2.6rem)] leading-[1.08] font-extrabold tracking-tight [animation-delay:100ms] sm:text-6xl lg:text-[5.25rem] [&_em]:text-accent-600 [&_em]:not-italic">
           <Emphasis text={block.title} />
         </h1>
 
         {block.ctas.length > 0 && (
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
             {block.ctas.map((raw, i) => {
               const cta = resolveCta(raw, site);
               return (

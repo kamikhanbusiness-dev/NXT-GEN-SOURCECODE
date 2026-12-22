@@ -18,12 +18,13 @@ import {
 } from '../../packages/shared-types/src/index';
 import { site } from './source/site';
 import { areas } from './source/areas';
-import { brands, faqs, features, posts, processSteps, services, testimonials } from './source/content';
+import { brands, faqs, features, posts, processSteps, services } from './source/content';
+import { areaSeo, legalPages, pageSeo, serviceSeo } from './source/launch-pages';
 
 const ROOT = join(__dirname, '../..');
 /** Original site.description was ~187 chars (Google truncates ~160): same message, SEO-length. */
 const DEFAULT_DESCRIPTION =
-  'F-Gas certified air conditioning installers in Nottingham. Fixed-price installation, servicing and repairs for homes and businesses. Get an instant quote.';
+  'Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire. Get an instant online estimate.';
 const q = (v: unknown) => `$q$${typeof v === 'string' ? v : JSON.stringify(v)}$q$`;
 const p = (...paras: string[]) => paras.map((t) => `<p>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('');
 let n = 0;
@@ -35,6 +36,8 @@ const settings: SiteSettings = siteSettingsSchema.parse({
     name: site.name,
     shortName: site.shortName,
     legalName: site.legalName,
+    companyNumber: site.companyNumber,
+    registeredOffice: site.registeredOffice,
     tagline: site.tagline,
     logoUrl: '',
   },
@@ -43,30 +46,12 @@ const settings: SiteSettings = siteSettingsSchema.parse({
     email: site.email,
     whatsapp: site.whatsapp,
     address: { ...site.address },
-    hideStreet: false,
-    geo: { ...site.geo },
+    hideStreet: site.hideStreet,
   },
-  hours: [
-    {
-      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      label: 'Mon – Fri',
-      opens: '08:00',
-      closes: '18:00',
-      note: '',
-    },
-    { days: ['Saturday'], label: 'Saturday', opens: '09:00', closes: '14:00', note: '' },
-    { days: ['Sunday'], label: 'Sunday', opens: '', closes: '', note: 'Emergency call-outs only' },
-  ],
-  trust: {
-    foundedYear: site.foundedYear,
-    // The prototype shows a placeholder rating; it stays visible until the client confirms real figures.
-    showRating: true,
-    ratingValue: site.rating.value,
-    ratingCount: site.rating.count,
-    ratingSource: site.rating.source,
-    accreditations: [...site.accreditations],
-  },
-  social: { facebook: site.social.facebook, instagram: site.social.instagram, google: site.social.google },
+  // Hours, years trading, rating and accreditations are added in the Hub once Ian confirms them.
+  hours: [],
+  trust: { showRating: false, ratingSource: site.ratingSource, accreditations: [] },
+  social: { instagram: site.social.instagram },
   seo: {
     titleTemplate: `%s | ${site.name}`,
     defaultDescription: DEFAULT_DESCRIPTION,
@@ -86,17 +71,17 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
     { label: 'Commercial', href: '/services#commercial', hideOnNarrow: true },
     { label: 'Service Areas', href: '/areas', auto: 'areas' },
     { label: 'Our Work', href: '/our-work' },
-    { label: 'Advice', href: '/blog' },
+    // "Advice" (/blog) returns with the first published article.
   ],
   topbar: [
-    { label: 'Reviews', href: '/#reviews', icon: 'star' },
+    // "Reviews" (/#reviews) returns once there are real reviews.
     { label: 'Get my price', href: '/get-a-quote' },
     { label: 'Contact us', href: '/contact' },
   ],
   footer: [
-    { label: 'Terms & Conditions', href: '/contact' },
-    { label: 'Privacy Policy', href: '/contact' },
-    { label: 'Cookie Policy', href: '/contact' },
+    { label: 'Terms & Conditions', href: '/terms' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Cookie Policy', href: '/cookie-policy' },
     { label: 'Price Promise', href: '/get-a-quote' },
     { label: 'Areas Covered', href: '/areas' },
   ],
@@ -149,7 +134,7 @@ const pages: Record<string, PageDocument> = {
           { label: 'Servicing & repairs', href: '/services#servicing', variant: 'dark' },
         ],
         showRating: true,
-        trustLine: 'F-Gas certified engineers',
+        trustLine: 'Fixed price confirmed after a free survey',
       },
       {
         id: id('split'),
@@ -213,13 +198,13 @@ const pages: Record<string, PageDocument> = {
         showAccreditations: false,
       },
       featuresBlock(),
-      { id: id('stats'), type: 'stats', hidden: false },
+      { id: id('stats'), type: 'stats', hidden: true },
       {
         id: id('services'),
         type: 'services',
         hidden: false,
         title: 'Our Air Conditioning *Services*',
-        intro: 'Design, installation, servicing and repairs — all delivered by our own certified engineers.',
+        intro: 'Design, installation, servicing and repairs — all from one local team.',
         featuredOnly: false,
       },
       processBlock(),
@@ -268,7 +253,7 @@ const pages: Record<string, PageDocument> = {
         hidden: false,
         title: 'Air Conditioning *Services* In Nottingham',
         body: p(
-          'From design and installation to servicing and emergency repairs, our own F-Gas certified engineers look after homes and businesses right across Nottinghamshire.',
+          'From design and installation to servicing and repairs, we look after homes and businesses right across Nottinghamshire.',
         ),
         media: { kind: 'scene', name: 'remote' },
         tone: 'light',
@@ -326,7 +311,7 @@ const pages: Record<string, PageDocument> = {
     title: 'About Us',
     seo: {
       title: 'About Us',
-      description: `Meet ${site.name} — a Nottingham family business installing and servicing air conditioning since ${site.foundedYear}.`,
+      description: `Meet ${site.name}: air conditioning installation, servicing and repairs in Nottingham.`,
       noindex: false,
     },
     blocks: [
@@ -344,7 +329,7 @@ const pages: Record<string, PageDocument> = {
         showActions: true,
         showServiceChips: false,
       },
-      { id: id('stats'), type: 'stats', hidden: false },
+      { id: id('stats'), type: 'stats', hidden: true },
       {
         id: id('split'),
         type: 'split',
@@ -364,7 +349,7 @@ const pages: Record<string, PageDocument> = {
       {
         id: id('team'),
         type: 'team',
-        hidden: false,
+        hidden: true, // shown once the team's real names (and photos) are in
         title: 'Meet The *Team*',
         members: [
           { name: 'Team member', role: 'Founder & Lead Engineer' },
@@ -456,7 +441,7 @@ const pages: Record<string, PageDocument> = {
         hidden: false,
         title: 'Our *Work*',
         body: p(
-          'A look at recent air conditioning installations by our F-Gas certified engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.',
+          'A look at recent air conditioning installations by our engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.',
         ),
         media: { kind: 'scene', name: 'angled' },
         tone: 'light',
@@ -497,6 +482,13 @@ const pages: Record<string, PageDocument> = {
     blocks: [],
   },
 };
+// Launch SEO (titles/descriptions) and the legal pages.
+for (const [slug, patch] of Object.entries(pageSeo)) {
+  const doc = pages[slug];
+  if (!doc) throw new Error(`pageSeo: no page ${slug}`);
+  doc.seo = { ...doc.seo, ...patch };
+}
+Object.assign(pages, legalPages);
 for (const [slug, doc] of Object.entries(pages)) {
   const r = pageDocumentSchema.safeParse(doc);
   if (!r.success)
@@ -530,15 +522,11 @@ const sql: string[] = [
   '-- services: original copy, icons and illustrations',
   ...services.map(
     (s, i) =>
-      `update public.services set name = ${q(s.title)}, summary = ${q(s.summary)}, description = ${q(s.body)}, benefits = ${q(`{${s.benefits.map((b) => `"${b.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], icon = ${q(s.icon)}, scene = ${q(sceneFor[s.slug] ?? 'remote')}, sort_order = ${(i + 1) * 10}, is_featured = true where slug = ${q(s.slug)};`,
+      `update public.services set name = ${q(s.title)}, summary = ${q(s.summary)}, description = ${q(s.body)}, benefits = ${q(`{${s.benefits.map((b) => `"${b.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], icon = ${q(s.icon)}, scene = ${q(sceneFor[s.slug] ?? 'remote')}, seo = ${q(serviceSeo[s.slug] ?? {})}::jsonb, sort_order = ${(i + 1) * 10}, is_featured = true where slug = ${q(s.slug)};`,
   ),
   '',
-  '-- testimonials',
+  '-- testimonials: none until real customer reviews exist (the prototype ones were placeholders)',
   'delete from public.testimonials;',
-  ...testimonials.map(
-    (t, i) =>
-      `insert into public.testimonials (author_name, location, author_title, quote, rating, is_featured, is_published, sort_order) values (${q(t.name)}, ${q(t.location)}, ${q(t.job)}, ${q(t.text)}, 5, true, true, ${(i + 1) * 10});`,
-  ),
   '',
   '-- FAQs (home = general, areas page = areas)',
   'delete from public.faqs;',
@@ -568,18 +556,13 @@ const sql: string[] = [
   '-- service areas (all original areas, with drive time + highlights)',
   ...areas.map(
     (a, i) =>
-      `insert into public.service_areas (parent_id, kind, name, slug, postcode_prefixes, intro, drive_time, highlights, sort_order) values ('00000000-0000-4000-8000-000000000300', 'zone', ${q(a.name)}, ${q(a.slug)}, ${q(`{${a.postcodes.join(',')}}`)}::text[], ${q(a.intro)}, ${q(a.driveTime)}, ${q(`{${a.highlights.map((h) => `"${h.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], ${(i + 1) * 10})
-  on conflict (slug) where deleted_at is null do update set name = excluded.name, postcode_prefixes = excluded.postcode_prefixes, intro = excluded.intro, drive_time = excluded.drive_time, highlights = excluded.highlights, sort_order = excluded.sort_order, kind = 'zone';`,
+      `insert into public.service_areas (parent_id, kind, name, slug, postcode_prefixes, intro, drive_time, highlights, seo, sort_order) values ('00000000-0000-4000-8000-000000000300', 'zone', ${q(a.name)}, ${q(a.slug)}, ${q(`{${a.postcodes.join(',')}}`)}::text[], ${q(a.intro)}, ${q(a.driveTime)}, ${q(`{${a.highlights.map((h) => `"${h.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], ${q(areaSeo[a.slug] ?? {})}::jsonb, ${(i + 1) * 10})
+  on conflict (slug) where deleted_at is null do update set name = excluded.name, postcode_prefixes = excluded.postcode_prefixes, intro = excluded.intro, drive_time = excluded.drive_time, highlights = excluded.highlights, seo = excluded.seo, sort_order = excluded.sort_order, kind = 'zone';`,
   ),
   "insert into public.service_area_coverage (service_id, area_id) select s.id, a.id from public.services s cross join public.service_areas a where a.kind <> 'region' on conflict do nothing;",
   '',
-  '-- statistics (the four figures in the stats band)',
+  '-- statistics: none until there are real figures (the stats band is hidden; add them in the Hub)',
   'delete from public.statistics;',
-  `insert into public.statistics (key, label, value, prefix, suffix, decimals, source, sort_order) values
-  ('years', ${q("Years' experience")}, ${site.yearsExperience}, '', '+', 0, 'manual', 10),
-  ('installs', 'Systems installed', 1500, '', '+', 0, 'manual', 20),
-  ('rating', ${q(`${site.rating.count} Google reviews`)}, ${site.rating.value}, '', '★', 1, 'manual', 30),
-  ('warranty', 'Warranty available', 7, '', ' yrs', 0, 'manual', 40);`,
   '',
   '-- blog: the original article ideas, as drafts to be written (not published: thin pages hurt SEO)',
   ...posts.map((post) => {
@@ -601,5 +584,5 @@ sql.push(
 );
 writeFileSync(join(ROOT, 'supabase/seed-content.sql'), `${sql.join('\n')}\n`);
 console.log(
-  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${testimonials.length} testimonials, ${faqs.length + 3} FAQs, ${areas.length} areas, ${posts.length} draft posts`,
+  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${faqs.length + 3} FAQs, ${areas.length} areas, ${posts.length} draft posts`,
 );

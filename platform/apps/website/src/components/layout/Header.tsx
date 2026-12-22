@@ -177,9 +177,9 @@ function HeaderView({ pathname }: { pathname: string }) {
               </ul>
             </nav>
 
-            <a href={site.phoneHref} className="group hidden items-center gap-3 text-white lg:flex" onMouseEnter={scheduleClose}>
+            <a href={site.phoneHref} aria-label={`Call us today on ${site.phone}`} className="group hidden items-center gap-3 text-white lg:flex" onMouseEnter={scheduleClose}>
               <Icon name="phone" className="size-8 text-brand-400 transition-transform group-hover:rotate-12" strokeWidth={1.5} />
-              <span className="hidden leading-tight whitespace-nowrap xl:block">
+              <span className="hidden leading-tight whitespace-nowrap min-[1440px]:block">
                 <span className="block text-sm font-medium">Call Us Today</span>
                 <span className="block text-xl font-bold tracking-wide">{site.phone}</span>
               </span>
@@ -385,7 +385,7 @@ function MobileGroup({ title, children }: { title: string; children: ReactNode }
     <li>
       <Accordion type="single" collapsible>
         <AccordionItem value={title} className="border-0">
-          <AccordionTrigger className="min-h-14 items-center py-0 text-lg font-medium uppercase hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-white/60">
+          <AccordionTrigger className="min-h-14 items-center py-0 text-lg font-medium text-white uppercase hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-white/60">
             {title}
           </AccordionTrigger>
           <AccordionContent className="pb-3">

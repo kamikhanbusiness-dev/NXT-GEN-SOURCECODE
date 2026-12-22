@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">) {
   return pageMetadata((await params).slug);
 }
 
-// Route params are request data: read inside <Suspense> (see services/[slug]).
+// Kept inside <Suspense>: CmsPage reads the draft-preview cookie, which is request data.
 export default function CustomPage({ params }: PageProps<"/[slug]">) {
   return (
     <Suspense fallback={<PageFallback />}>

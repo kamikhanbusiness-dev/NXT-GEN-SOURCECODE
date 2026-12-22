@@ -137,7 +137,7 @@ export function ContactForm() {
           label={
             <>
               I agree to be contacted about my enquiry and accept the{" "}
-              <Link href="/contact" className="font-semibold text-accent-700 underline">
+              <Link href="/privacy-policy" className="font-semibold text-accent-700 underline">
                 privacy policy
               </Link>
               .

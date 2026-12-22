@@ -71,4 +71,12 @@ export interface PublicContentReader {
   metric(kind: 'approved_reviews_count' | 'average_rating' | 'completed_visits'): Promise<number | null>;
   /** Active redirect rules (old URL → new URL). */
   redirects(): Promise<{ from: string; to: string; status: number }[]>;
+  /** Services and town pages for sitemap.xml: real last-edit time and the SEO noindex flag. */
+  sitemapRows(): Promise<{ services: SitemapRow[]; areas: (SitemapRow & { kind: string })[] }>;
+}
+
+export interface SitemapRow {
+  slug: string;
+  updatedAt: string;
+  noindex: boolean;
 }

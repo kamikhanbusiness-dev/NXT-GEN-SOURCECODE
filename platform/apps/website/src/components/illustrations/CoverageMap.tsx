@@ -13,7 +13,7 @@ const towns = [
   { name: "Long Eaton", x: 250, y: 275 },
   { name: "Derby", x: 150, y: 225 },
   { name: "Newark", x: 690, y: 110 },
-  { name: "Loughborough", x: 360, y: 340 },
+  { name: "Southwell", x: 585, y: 85 },
   { name: "Grantham", x: 720, y: 290 },
 ];
 

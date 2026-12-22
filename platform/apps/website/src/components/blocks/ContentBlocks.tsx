@@ -245,13 +245,16 @@ export function CtaBlock({ block, site }: { block: B<"cta">; site: SiteView }) {
 export function RichTextBlock({ block }: { block: B<"rich_text"> }) {
   return (
     <section id={block.anchor} className="bg-white py-16 sm:py-24">
-      <Container className="max-w-3xl">
-        {block.title && (
-          <h2 className="mb-8 font-display text-3xl font-extrabold sm:text-4xl [&_em]:text-accent-600 [&_em]:not-italic">
-            <Emphasis text={block.title} />
-          </h2>
-        )}
-        <RichText html={block.body} className="cms-prose text-lg leading-relaxed text-ink/85" />
+      <Container>
+        {/* Inner wrapper: Container's own max-width wins over a max-w class passed to it. */}
+        <div className="mx-auto max-w-3xl">
+          {block.title && (
+            <h2 className="mb-8 font-display text-3xl font-extrabold sm:text-4xl [&_em]:text-accent-600 [&_em]:not-italic">
+              <Emphasis text={block.title} />
+            </h2>
+          )}
+          <RichText html={block.body} className="cms-prose text-lg leading-relaxed text-ink/85 [&>:first-child]:mt-0" />
+        </div>
       </Container>
     </section>
   );

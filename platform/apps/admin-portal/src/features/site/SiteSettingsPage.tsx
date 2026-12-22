@@ -235,8 +235,26 @@ export function SiteSettingsPage() {
                   value={s.identity.legalName}
                   onChange={(v) => set(['identity', 'legalName'], v)}
                   error={e('identity.legalName')}
-                  hint="As registered, e.g. “NXTGEN Air Conditioning Ltd”. Shown in the footer."
+                  hint="As registered at Companies House, e.g. “NXTGEN Air Conditioning Limited”. Shown in the footer."
                 />
+                <Grid2>
+                  <TextField
+                    label="Company number"
+                    max={8}
+                    value={s.identity.companyNumber ?? ''}
+                    onChange={(v) => set(['identity', 'companyNumber'], v)}
+                    error={e('identity.companyNumber')}
+                    hint="Companies House number. Shown in the footer."
+                  />
+                  <TextField
+                    label="Registered office"
+                    max={200}
+                    value={s.identity.registeredOffice ?? ''}
+                    onChange={(v) => set(['identity', 'registeredOffice'], v)}
+                    error={e('identity.registeredOffice')}
+                    hint="One line, as on Companies House. Shown in the footer."
+                  />
+                </Grid2>
                 <TextField
                   label="Tagline"
                   max={160}

@@ -19,6 +19,9 @@ const PAYMENT_BADGES: Record<PaymentMethod, { label: string; cls: string }> = {
   banktransfer: { label: "Bank transfer", cls: "bg-white/10 text-white ring-1 ring-white/30" },
 };
 
+/** Jurisdiction from the Companies House number prefix (SC = Scotland, NI = Northern Ireland). */
+const registeredIn = (n: string) => (n.startsWith("SC") ? "Scotland" : n.startsWith("NI") ? "Northern Ireland" : "England and Wales");
+
 const socialLabels: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", google: "Google", linkedin: "LinkedIn", x: "X", youtube: "YouTube", tiktok: "TikTok" };
 
 /** Footer from Site settings (contact, address, hours, social) and the footer menu. */
@@ -56,18 +59,20 @@ export async function Footer() {
                   {site.email}
                 </a>
               </li>
-              <li className="flex items-center gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-accent-600">
-                  <Icon name="clock" className="size-5" />
-                </span>
-                <span>
-                  {site.openingHours.map((h) => (
-                    <span key={h.days} className="block">
-                      {h.days}: {h.hours}
-                    </span>
-                  ))}
-                </span>
-              </li>
+              {site.openingHours.length > 0 && (
+                <li className="flex items-center gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-accent-600">
+                    <Icon name="clock" className="size-5" />
+                  </span>
+                  <span>
+                    {site.openingHours.map((h) => (
+                      <span key={h.days} className="block">
+                        {h.days}: {h.hours}
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              )}
             </ul>
           </div>
           <CoverageMap />
@@ -76,9 +81,10 @@ export async function Footer() {
 
       <Container className="relative grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">Address</h2>
+          {/* A service-area business (street hidden) shows where it is based, without street or postcode. */}
+          <h2 className="font-display text-2xl font-bold text-white">{site.hideStreet ? "Based in" : "Address"}</h2>
           <address className="mt-5 text-lg leading-relaxed not-italic text-white/90">
-            {[site.hideStreet ? "" : address.street, address.locality, address.region, address.postcode]
+            {(site.hideStreet ? [address.locality, address.region] : [address.street, address.locality, address.region, address.postcode])
               .filter(Boolean)
               .map((line, i, all) => (
                 <span key={line} className="block">
@@ -175,6 +181,12 @@ export async function Footer() {
         {/* Bottom padding clears the mobile call/quote bar and the floating chat button. */}
         <Container className="space-y-4 pt-7 pb-40 text-[0.95rem] leading-relaxed sm:pb-24 lg:pb-7">
           {copy.legalNote && <p>{copy.legalNote.replaceAll("{legalName}", site.legalName)}</p>}
+          {site.company && (
+            <p>
+              {site.legalName} is registered in {registeredIn(site.company.number)}, company number {site.company.number}. Registered office:{" "}
+              {site.company.registeredOffice}.
+            </p>
+          )}
           <p className="font-medium">
             © {site.legalName}. All rights reserved.
           </p>

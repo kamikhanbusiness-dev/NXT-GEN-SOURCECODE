@@ -90,7 +90,8 @@ jobs:
     # Each project is off until its repository variable is set (runbook: platform/docs/HOSTING-MIGRATION-RUNBOOK.md).
     # Project settings (Root Directory, Node 22) live in the Vercel project; build settings in each app's vercel.json.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && (vars.VERCEL_WEBSITE_PROJECT_ID != '' || vars.VERCEL_ADMIN_PROJECT_ID != '')
-    needs: verify
+    # After the migrations: the website build prerenders CMS content, so content migrations must land first.
+    needs: [verify, deploy]
     runs-on: ubuntu-latest
     environment: production
     strategy:

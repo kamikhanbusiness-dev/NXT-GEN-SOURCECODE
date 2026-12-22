@@ -382,4 +382,19 @@ export class KyselyPublicContentReader implements PublicContentReader {
       .execute();
     return rows.map((r) => ({ from: r.from_path, to: r.to_path, status: r.status_code }));
   }
+
+  async sitemapRows() {
+    const db = this.database.db;
+    const noindex = sql<boolean>`coalesce((seo->>'noindex')::boolean, false)`.as('noindex');
+    const [services, areas] = await Promise.all([
+      db.selectFrom('services').select(['slug', 'updated_at', noindex]).orderBy('sort_order').execute(),
+      db.selectFrom('service_areas').select(['slug', 'kind', 'updated_at', noindex]).orderBy('sort_order').execute(),
+    ]);
+    const row = (r: { slug: string; updated_at: Date | string; noindex: boolean }) => ({
+      slug: r.slug,
+      updatedAt: new Date(r.updated_at).toISOString(),
+      noindex: r.noindex,
+    });
+    return { services: services.map(row), areas: areas.map((r) => ({ ...row(r), kind: r.kind })) };
+  }
 }

@@ -1,84 +1,131 @@
 {
-  "savedAt": "2026-11-29T09:30:32.007Z",
-  "source": "http://localhost:4000",
+  "savedAt": "2026-12-22T06:38:31.561Z",
+  "source": "https://api.nxtgenairconltd.com",
   "layout": {
     "settings": {
       "seo": {
         "titleTemplate": "%s | NXTGEN Air Conditioning",
         "ga4MeasurementId": "",
-        "defaultDescription": "F-Gas certified air conditioning installers in Nottingham. Fixed-price installation, servicing and repairs for homes and businesses. Get an instant quote.",
+        "defaultDescription": "Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire. Get an instant online estimate.",
         "googleSiteVerification": ""
       },
-      "hours": [
-        {
-          "days": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday"
-          ],
-          "note": "",
-          "label": "Mon – Fri",
-          "opens": "08:00",
-          "closes": "18:00"
-        },
-        {
-          "days": [
-            "Saturday"
-          ],
-          "note": "",
-          "label": "Saturday",
-          "opens": "09:00",
-          "closes": "14:00"
-        },
-        {
-          "days": [
-            "Sunday"
-          ],
-          "note": "Emergency call-outs only",
-          "label": "Sunday"
-        }
-      ],
+      "hours": [],
       "trust": {
-        "showRating": true,
-        "foundedYear": 2012,
-        "ratingCount": 214,
-        "ratingValue": 4.9,
+        "showRating": false,
         "ratingSource": "Google",
-        "accreditations": [
-          "F-Gas Certified",
-          "REFCOM Registered",
-          "NICEIC Approved",
-          "Fully Insured"
-        ]
+        "accreditations": []
       },
       "social": {
-        "google": "https://g.page/",
-        "facebook": "https://facebook.com/",
         "instagram": "https://www.instagram.com/nxtgenairconltd/"
       },
       "contact": {
-        "geo": {
-          "latitude": 52.9548,
-          "longitude": -1.1581
-        },
         "email": "sales@nxtgenairconltd.com",
-        "phone": "0115 000 0000",
+        "phone": "07970 070021",
         "address": {
           "region": "Nottinghamshire",
-          "street": "Unit 1, Example Business Park",
+          "street": "",
           "country": "GB",
           "locality": "Nottingham",
-          "postcode": "NG1 1AA"
+          "postcode": ""
         },
-        "hideStreet": false
+        "hideStreet": true
+      },
+      "content": {
+        "quotePage": {
+          "title": "Your Instant *Air Con* Quote",
+          "intro": "Answer a few quick questions and watch your price update live. It takes about two minutes and there’s no obligation.",
+          "highlights": [
+            {
+              "icon": "shield",
+              "text": "Fixed price confirmed after a free survey"
+            }
+          ],
+          "ticker": [
+            "Fast And Easy",
+            "Fixed Price Guarantee",
+            "Professional Installations",
+            "No Obligation Survey"
+          ]
+        },
+        "servicesMenu": {
+          "promos": [
+            {
+              "title": "Need a new air con system?",
+              "cta": "Get an instant quote",
+              "href": "/get-a-quote"
+            },
+            {
+              "title": "Annual service due?",
+              "cta": "Book a service",
+              "href": "/contact"
+            },
+            {
+              "title": "System not cooling?",
+              "cta": "Book a repair",
+              "href": "/contact"
+            }
+          ]
+        },
+        "areasMenu": {
+          "facts": [
+            {
+              "icon": "mapPin",
+              "big": "25",
+              "small": "mile radius",
+              "text": "Covering Nottingham & Nottinghamshire"
+            },
+            {
+              "icon": "clock",
+              "big": "48",
+              "small": "hour surveys",
+              "text": "Fast surveys across our service area"
+            },
+            {
+              "icon": "shield",
+              "big": "£0",
+              "small": "call-out fees",
+              "text": "Same fixed prices wherever you are"
+            }
+          ]
+        },
+        "footer": {
+          "callTitle": "Schedule a call",
+          "payments": [],
+          "paymentLink": {
+            "enabled": false,
+            "label": "Make a payment",
+            "href": "/contact"
+          },
+          "legalNote": "Online prices are estimates. Your fixed price is confirmed in writing after a free survey."
+        },
+        "chat": {
+          "enabled": true,
+          "teamName": "NXTGEN team",
+          "replyTime": "Typically replies in minutes",
+          "greeting": "Hi there 👋 How can we help you stay comfortable today?",
+          "quickLinks": [
+            {
+              "label": "Get an instant quote",
+              "href": "/get-a-quote"
+            }
+          ],
+          "showCall": true,
+          "showWhatsApp": false,
+          "showCallback": true,
+          "callbackTitle": "Or request a callback",
+          "thanksMessage": "We’ll call you back shortly."
+        },
+        "serviceCta": {
+          "text": "Get an instant price online, then book your free, no-obligation survey."
+        }
       },
       "identity": {
         "name": "NXTGEN Air Conditioning",
         "tagline": "Air conditioning installation, servicing & repair in Nottingham",
-        "legalName": "NXTGEN Air Conditioning Ltd",
-        "shortName": "NXTGEN"
+        "legalName": "",
+        "shortName": "NXTGEN",
+        "companyNumber": "",
+        "registeredOffice": ""
       },
       "announcement": {
         "text": "",
@@ -113,21 +160,12 @@
         {
           "href": "/our-work",
           "label": "Our Work"
-        },
-        {
-          "href": "/blog",
-          "label": "Advice"
         }
       ],
       "topbar": [
         {
-          "href": "/#reviews",
-          "icon": "star",
-          "label": "Reviews"
-        },
-        {
           "href": "/get-a-quote",
-          "label": "Get a quote"
+          "label": "Get my price"
         },
         {
           "href": "/contact",
@@ -136,15 +174,15 @@
       ],
       "footer": [
         {
-          "href": "/contact",
+          "href": "/terms",
           "label": "Terms & Conditions"
         },
         {
-          "href": "/contact",
+          "href": "/privacy-policy",
           "label": "Privacy Policy"
         },
         {
-          "href": "/contact",
+          "href": "/cookie-policy",
           "label": "Cookie Policy"
         },
         {
@@ -224,6 +262,18 @@
           "name": "Mansfield"
         },
         {
+          "slug": "newark",
+          "name": "Newark"
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell"
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham"
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)"
         }
@@ -231,6 +281,518 @@
     }
   },
   "pages": {
+    "services": {
+      "slug": "services",
+      "path": "/services",
+      "title": "Services",
+      "seo": {
+        "title": "NXTGEN Air Conditioning Services Nottingham",
+        "noindex": false,
+        "description": "Installation, servicing and repairs for home and commercial air conditioning in Nottingham and Nottinghamshire. Compare services and get an estimate."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-13",
+          "body": "<p>From design and installation to servicing and repairs, we look after homes and businesses right across Nottinghamshire.</p>",
+          "tone": "light",
+          "type": "page_hero",
+          "media": {
+            "kind": "scene",
+            "name": "remote"
+          },
+          "title": "Air Conditioning *Services* In Nottingham",
+          "hidden": false,
+          "showActions": true,
+          "showServiceChips": true
+        },
+        {
+          "id": "service-details-14",
+          "type": "service_details",
+          "hidden": false
+        },
+        {
+          "id": "features-15",
+          "type": "features",
+          "items": [
+            {
+              "icon": "engineer",
+              "text": "Every room is surveyed and measured, so your system is the right size: not too weak, not oversized.",
+              "title": "Sized properly"
+            },
+            {
+              "icon": "trophy",
+              "text": "Neat pipe routes, colour-matched trunking and meticulous attention to detail.",
+              "title": "Quality of workmanship"
+            },
+            {
+              "icon": "globe",
+              "text": "Based in Nottingham with fast surveys and call-outs across the county.",
+              "title": "Local coverage"
+            },
+            {
+              "icon": "star",
+              "text": "See an estimated price online in a couple of minutes, before you give us any details.",
+              "title": "Instant online price"
+            },
+            {
+              "icon": "card",
+              "text": "Your price is confirmed in writing after a free survey, so you know the cost before any work starts.",
+              "title": "Clear, fixed pricing"
+            },
+            {
+              "icon": "briefcase",
+              "text": "Every new system comes with the manufacturer's warranty, and we explain what it covers before you buy.",
+              "title": "Manufacturer warranty"
+            },
+            {
+              "icon": "shield",
+              "text": "From a single bedroom unit to multi-room systems for offices, shops and restaurants.",
+              "title": "Homes and businesses"
+            },
+            {
+              "icon": "leaf",
+              "text": "A+++ energy-efficient systems and responsible refrigerant recovery and recycling.",
+              "title": "Sustainable practices"
+            }
+          ],
+          "title": "Why Nottingham Chooses *NXTGEN*",
+          "hidden": false
+        },
+        {
+          "id": "process-16",
+          "type": "process",
+          "intro": "",
+          "items": [
+            {
+              "icon": "pound",
+              "text": "Answer a few quick questions online and see a price range straight away.",
+              "title": "Get an instant estimate"
+            },
+            {
+              "icon": "calendar",
+              "text": "An engineer visits, measures up and confirms a fixed price — no obligation.",
+              "title": "Free home survey"
+            },
+            {
+              "icon": "snowflake",
+              "text": "Most single-room installs are finished in a day, with neat trunking and no mess left behind.",
+              "title": "Professional install"
+            },
+            {
+              "icon": "shield",
+              "text": "Manufacturer warranty, annual servicing and a local number to call if anything goes wrong.",
+              "title": "Aftercare"
+            }
+          ],
+          "title": "From Quote To Cool In *Four Simple Steps*",
+          "hidden": false
+        },
+        {
+          "id": "cta-17",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get my price",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ],
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "type": "cta",
+          "title": "Ready To Beat The Heat?",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "areas": {
+      "slug": "areas",
+      "path": "/areas",
+      "title": "Areas Covered",
+      "seo": {
+        "title": "NXTGEN Air Conditioning Areas in Nottinghamshire",
+        "noindex": false,
+        "description": "Air conditioning installation, servicing and repairs in Nottingham, Mansfield, Newark, Southwell, Hucknall and nearby Nottinghamshire towns."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-18",
+          "body": "<p>We're based in Nottingham and cover the whole of Nottinghamshire plus parts of Derbyshire — the same friendly team and the same fixed prices, wherever you are.</p>",
+          "tone": "ice",
+          "type": "page_hero",
+          "media": {
+            "kind": "map"
+          },
+          "title": "Areas We *Cover*",
+          "hidden": false,
+          "showActions": true,
+          "showServiceChips": false
+        },
+        {
+          "id": "areas-19",
+          "type": "areas",
+          "intro": "Don't see your area? We travel further for commercial projects — just ask.",
+          "title": "Towns & Postcodes *We Cover*",
+          "hidden": false,
+          "showMap": false
+        },
+        {
+          "id": "faq-20",
+          "type": "faq",
+          "intro": "Can't find what you're looking for? Our friendly team is happy to help.",
+          "title": "Local *Questions*",
+          "hidden": false,
+          "category": "areas"
+        },
+        {
+          "id": "cta-21",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get my price",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ],
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "type": "cta",
+          "title": "Ready To Beat The Heat?",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "about": {
+      "slug": "about",
+      "path": "/about",
+      "title": "About Us",
+      "seo": {
+        "title": "About Us",
+        "noindex": false,
+        "description": "Who we are: a Nottingham air conditioning company installing, servicing and repairing systems for homes and businesses. Call 07970 070021."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-22",
+          "body": "<p>At NXTGEN we bring expert knowledge and a trusted local reputation to every home and business we work with across Nottinghamshire.</p><p>We take pride in outstanding service and workmanship. From your first call to the final commissioning check, we guide you through every step of the process.</p>",
+          "tone": "light",
+          "type": "page_hero",
+          "media": {
+            "kind": "scene",
+            "name": "van"
+          },
+          "title": "NXTGEN: Nottingham's *Air Conditioning* Experts",
+          "hidden": false,
+          "showActions": true,
+          "showServiceChips": false
+        },
+        {
+          "id": "stats-23",
+          "type": "stats",
+          "hidden": true
+        },
+        {
+          "id": "split-24",
+          "body": "<p>NXTGEN started with a simple idea: air conditioning should be easy to buy, properly installed and backed by people who answer the phone.</p><p>Today our team fits everything from single bedroom units to multi-room systems for offices, shops and restaurants — and most of our work still comes from customer recommendations.</p>",
+          "type": "split",
+          "media": {
+            "kind": "scene",
+            "name": "angled"
+          },
+          "title": "Built On Recommendations",
+          "hidden": false,
+          "reverse": true,
+          "background": "ice",
+          "showActions": false,
+          "showAccreditations": true
+        },
+        {
+          "id": "features-25",
+          "type": "features",
+          "items": [
+            {
+              "icon": "engineer",
+              "text": "Every room is surveyed and measured, so your system is the right size: not too weak, not oversized.",
+              "title": "Sized properly"
+            },
+            {
+              "icon": "trophy",
+              "text": "Neat pipe routes, colour-matched trunking and meticulous attention to detail.",
+              "title": "Quality of workmanship"
+            },
+            {
+              "icon": "globe",
+              "text": "Based in Nottingham with fast surveys and call-outs across the county.",
+              "title": "Local coverage"
+            },
+            {
+              "icon": "star",
+              "text": "See an estimated price online in a couple of minutes, before you give us any details.",
+              "title": "Instant online price"
+            },
+            {
+              "icon": "card",
+              "text": "Your price is confirmed in writing after a free survey, so you know the cost before any work starts.",
+              "title": "Clear, fixed pricing"
+            },
+            {
+              "icon": "briefcase",
+              "text": "Every new system comes with the manufacturer's warranty, and we explain what it covers before you buy.",
+              "title": "Manufacturer warranty"
+            },
+            {
+              "icon": "shield",
+              "text": "From a single bedroom unit to multi-room systems for offices, shops and restaurants.",
+              "title": "Homes and businesses"
+            },
+            {
+              "icon": "leaf",
+              "text": "A+++ energy-efficient systems and responsible refrigerant recovery and recycling.",
+              "title": "Sustainable practices"
+            }
+          ],
+          "title": "Why Nottingham Chooses *NXTGEN*",
+          "hidden": false
+        },
+        {
+          "id": "team-26",
+          "type": "team",
+          "title": "Meet The *Team*",
+          "hidden": true,
+          "members": [
+            {
+              "name": "Team member",
+              "role": "Founder & Lead Engineer"
+            },
+            {
+              "name": "Team member",
+              "role": "Senior Installation Engineer"
+            },
+            {
+              "name": "Team member",
+              "role": "Service & Repairs Engineer"
+            },
+            {
+              "name": "Team member",
+              "role": "Customer Coordinator"
+            }
+          ]
+        },
+        {
+          "id": "brands-27",
+          "type": "brands",
+          "items": [
+            "Samsung",
+            "Daikin",
+            "Mitsubishi",
+            "Hitachi"
+          ],
+          "title": "The equipment we fit",
+          "hidden": false
+        },
+        {
+          "id": "reviews-28",
+          "type": "reviews",
+          "intro": "Rated {rating} out of 5 from {count} reviews on {source}.",
+          "title": "What Our *Customers* Say",
+          "hidden": false
+        },
+        {
+          "id": "cta-29",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get my price",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ],
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "type": "cta",
+          "title": "Ready To Beat The Heat?",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "contact": {
+      "slug": "contact",
+      "path": "/contact",
+      "title": "Contact Us",
+      "seo": {
+        "title": "Contact Us",
+        "noindex": false,
+        "description": "Call 07970 070021 or email sales@nxtgenairconltd.com about air conditioning installation, servicing or repairs in Nottingham and Nottinghamshire."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-30",
+          "body": "<p>Questions, repairs or a brand-new installation — send us a message and we'll get back to you within one working day.</p>",
+          "tone": "light",
+          "type": "page_hero",
+          "media": {
+            "kind": "scene",
+            "name": "remote"
+          },
+          "title": "Let's Talk About *Your Project*",
+          "hidden": false,
+          "showActions": false,
+          "showServiceChips": false
+        },
+        {
+          "id": "contact-31",
+          "type": "contact",
+          "intro": "Fields marked * are required.",
+          "title": "Send us a message",
+          "hidden": false,
+          "showForm": true,
+          "showHours": true
+        }
+      ],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "blog": {
+      "slug": "blog",
+      "path": "/blog",
+      "title": "Advice & Guides",
+      "seo": {
+        "title": "Air Con Advice & Guides",
+        "noindex": true,
+        "description": "Plain-English air conditioning advice for UK homes and businesses from our Nottingham team. First guides coming soon."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-32",
+          "body": "<p>Plain-English advice from our engineers on choosing, running and looking after air conditioning in UK homes and businesses.</p>",
+          "tone": "light",
+          "type": "page_hero",
+          "media": {
+            "kind": "scene",
+            "name": "office"
+          },
+          "title": "Advice & *Guides*",
+          "hidden": false,
+          "showActions": false,
+          "showServiceChips": false
+        },
+        {
+          "id": "posts-33",
+          "type": "posts",
+          "intro": "",
+          "limit": 12,
+          "title": "Latest *Articles*",
+          "hidden": false
+        },
+        {
+          "id": "cta-34",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get my price",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ],
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "type": "cta",
+          "title": "Ready To Beat The Heat?",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "get-a-quote": {
+      "slug": "get-a-quote",
+      "path": "/get-a-quote",
+      "title": "Get a Quote",
+      "seo": {
+        "title": "Instant Air Con Quote",
+        "noindex": false,
+        "description": "Answer a few questions about your rooms and see an estimated air conditioning price for your home or business, then request a survey."
+      },
+      "blocks": [],
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-01T11:03:58.417Z"
+    },
+    "our-work": {
+      "slug": "our-work",
+      "path": "/our-work",
+      "title": "Our Work",
+      "seo": {
+        "title": "Our Work",
+        "noindex": false,
+        "description": "Photos from air conditioning jobs by our Nottingham team, with the location and system fitted. See our loft bedroom installation in West Bridgford."
+      },
+      "blocks": [
+        {
+          "id": "page-hero-work",
+          "body": "<p>A look at recent air conditioning installations by our engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.</p>",
+          "tone": "light",
+          "type": "page_hero",
+          "media": {
+            "kind": "scene",
+            "name": "angled"
+          },
+          "title": "Our *Work*",
+          "hidden": false,
+          "showActions": true,
+          "showServiceChips": false
+        },
+        {
+          "id": "projects-work",
+          "type": "projects",
+          "intro": "",
+          "limit": 48,
+          "title": "Recent *Projects*",
+          "hidden": false,
+          "showLink": false,
+          "showFilters": true,
+          "featuredOnly": false
+        },
+        {
+          "id": "cta-work",
+          "ctas": [
+            {
+              "href": "/get-a-quote",
+              "label": "Get a quote",
+              "variant": "primary"
+            },
+            {
+              "href": "{phoneHref}",
+              "label": "{phone}",
+              "variant": "dark"
+            }
+          ],
+          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
+          "type": "cta",
+          "title": "Want Results Like These?",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-12-03T11:43:19.041Z",
+      "updatedAt": "2026-12-03T11:43:19.041Z"
+    },
     "home": {
       "slug": "home",
       "path": "/",
@@ -238,7 +800,7 @@
       "seo": {
         "title": "Air Conditioning Nottingham",
         "noindex": false,
-        "description": "F-Gas certified air conditioning installers in Nottingham. Fixed-price installation, servicing and repairs for homes and businesses. Get an instant quote."
+        "description": "Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire. Get an instant online estimate."
       },
       "blocks": [
         {
@@ -246,7 +808,7 @@
           "ctas": [
             {
               "href": "/get-a-quote",
-              "label": "Get a quote",
+              "label": "Get my price",
               "variant": "primary"
             },
             {
@@ -264,7 +826,7 @@
           "title": "Trusted Air Conditioning Specialists For Nottingham & Nottinghamshire",
           "hidden": false,
           "eyebrow": "Your trusted air conditioning installation & servicing experts for Nottingham",
-          "trustLine": "F-Gas certified engineers",
+          "trustLine": "Fixed price confirmed after a free survey",
           "showRating": true
         },
         {
@@ -363,8 +925,8 @@
           "items": [
             {
               "icon": "engineer",
-              "text": "F-Gas certified engineers with years of hands-on air conditioning experience.",
-              "title": "Experts in the industry"
+              "text": "Every room is surveyed and measured, so your system is the right size: not too weak, not oversized.",
+              "title": "Sized properly"
             },
             {
               "icon": "trophy",
@@ -378,23 +940,23 @@
             },
             {
               "icon": "star",
-              "text": "Rated 4.9 out of 5 by hundreds of happy homeowners and businesses.",
-              "title": "Google reviews"
+              "text": "See an estimated price online in a couple of minutes, before you give us any details.",
+              "title": "Instant online price"
             },
             {
               "icon": "card",
-              "text": "Flexible ways to pay, with finance options available on new systems.",
-              "title": "Finance & payment"
+              "text": "Your price is confirmed in writing after a free survey, so you know the cost before any work starts.",
+              "title": "Clear, fixed pricing"
             },
             {
               "icon": "briefcase",
-              "text": "Up to 7-year manufacturer warranties and our own workmanship guarantee.",
-              "title": "Guaranteed work"
+              "text": "Every new system comes with the manufacturer's warranty, and we explain what it covers before you buy.",
+              "title": "Manufacturer warranty"
             },
             {
               "icon": "shield",
-              "text": "F-Gas, REFCOM and NICEIC accredited, and fully insured for every job.",
-              "title": "Fully accredited"
+              "text": "From a single bedroom unit to multi-room systems for offices, shops and restaurants.",
+              "title": "Homes and businesses"
             },
             {
               "icon": "leaf",
@@ -408,12 +970,12 @@
         {
           "id": "stats-8",
           "type": "stats",
-          "hidden": false
+          "hidden": true
         },
         {
           "id": "services-9",
           "type": "services",
-          "intro": "Design, installation, servicing and repairs — all delivered by our own certified engineers.",
+          "intro": "Design, installation, servicing and repairs — all from one local team.",
           "title": "Our Air Conditioning *Services*",
           "hidden": false,
           "featuredOnly": false
@@ -435,13 +997,13 @@
             },
             {
               "icon": "snowflake",
-              "text": "Most homes are fitted in a single day by our own F-Gas certified team.",
+              "text": "Most single-room installs are finished in a day, with neat trunking and no mess left behind.",
               "title": "Professional install"
             },
             {
               "icon": "shield",
-              "text": "Up to 7 years' warranty, annual servicing and a local team on call.",
-              "title": "Aftercare & warranty"
+              "text": "Manufacturer warranty, annual servicing and a local number to call if anything goes wrong.",
+              "title": "Aftercare"
             }
           ],
           "title": "From Quote To Cool In *Four Simple Steps*",
@@ -450,13 +1012,13 @@
         {
           "id": "projects-home",
           "type": "projects",
-          "hidden": false,
-          "title": "Recent *Installations*",
           "intro": "A few of the systems we have fitted for customers across Nottinghamshire.",
           "limit": 6,
-          "featuredOnly": true,
+          "title": "Recent *Installations*",
+          "hidden": false,
+          "showLink": true,
           "showFilters": false,
-          "showLink": true
+          "featuredOnly": true
         },
         {
           "id": "reviews-11",
@@ -475,520 +1037,101 @@
           "category": "general"
         }
       ],
-      "publishedAt": "2026-11-29T09:27:12.825Z",
-      "updatedAt": "2026-11-29T09:27:12.822Z"
+      "publishedAt": "2026-12-01T11:03:58.417Z",
+      "updatedAt": "2026-12-03T11:43:19.041Z"
     },
-    "services": {
-      "slug": "services",
-      "path": "/services",
-      "title": "Services",
+    "privacy-policy": {
+      "slug": "privacy-policy",
+      "path": "/privacy-policy",
+      "title": "Privacy Policy",
       "seo": {
-        "title": "Air Conditioning Services Nottingham",
-        "noindex": false,
-        "description": "Air conditioning installation, servicing, repairs and maintenance for homes and businesses across Nottingham and Nottinghamshire."
+        "title": "Privacy Policy",
+        "description": "How NXTGEN Air Conditioning uses the details you send through our quote, contact and callback forms, and your rights under UK data protection law.",
+        "noindex": false
       },
       "blocks": [
         {
-          "id": "page-hero-13",
-          "body": "<p>From design and installation to servicing and emergency repairs, our own F-Gas certified engineers look after homes and businesses right across Nottinghamshire.</p>",
+          "id": "page-hero-privacy-policy",
+          "type": "page_hero",
+          "hidden": false,
+          "title": "Privacy *Policy*",
+          "body": "<p>How NXTGEN Air Conditioning collects, uses and protects the personal information you give us.</p>",
           "tone": "light",
-          "type": "page_hero",
-          "media": {
-            "kind": "scene",
-            "name": "remote"
-          },
-          "title": "Air Conditioning *Services* In Nottingham",
-          "hidden": false,
-          "showActions": true,
-          "showServiceChips": true
-        },
-        {
-          "id": "service-details-14",
-          "type": "service_details",
-          "hidden": false
-        },
-        {
-          "id": "features-15",
-          "type": "features",
-          "items": [
-            {
-              "icon": "engineer",
-              "text": "F-Gas certified engineers with years of hands-on air conditioning experience.",
-              "title": "Experts in the industry"
-            },
-            {
-              "icon": "trophy",
-              "text": "Neat pipe routes, colour-matched trunking and meticulous attention to detail.",
-              "title": "Quality of workmanship"
-            },
-            {
-              "icon": "globe",
-              "text": "Based in Nottingham with fast surveys and call-outs across the county.",
-              "title": "Local coverage"
-            },
-            {
-              "icon": "star",
-              "text": "Rated 4.9 out of 5 by hundreds of happy homeowners and businesses.",
-              "title": "Google reviews"
-            },
-            {
-              "icon": "card",
-              "text": "Flexible ways to pay, with finance options available on new systems.",
-              "title": "Finance & payment"
-            },
-            {
-              "icon": "briefcase",
-              "text": "Up to 7-year manufacturer warranties and our own workmanship guarantee.",
-              "title": "Guaranteed work"
-            },
-            {
-              "icon": "shield",
-              "text": "F-Gas, REFCOM and NICEIC accredited, and fully insured for every job.",
-              "title": "Fully accredited"
-            },
-            {
-              "icon": "leaf",
-              "text": "A+++ energy-efficient systems and responsible refrigerant recovery and recycling.",
-              "title": "Sustainable practices"
-            }
-          ],
-          "title": "Why Nottingham Chooses *NXTGEN*",
-          "hidden": false
-        },
-        {
-          "id": "process-16",
-          "type": "process",
-          "intro": "",
-          "items": [
-            {
-              "icon": "pound",
-              "text": "Answer a few quick questions online and see a price range straight away.",
-              "title": "Get an instant estimate"
-            },
-            {
-              "icon": "calendar",
-              "text": "An engineer visits, measures up and confirms a fixed price — no obligation.",
-              "title": "Free home survey"
-            },
-            {
-              "icon": "snowflake",
-              "text": "Most homes are fitted in a single day by our own F-Gas certified team.",
-              "title": "Professional install"
-            },
-            {
-              "icon": "shield",
-              "text": "Up to 7 years' warranty, annual servicing and a local team on call.",
-              "title": "Aftercare & warranty"
-            }
-          ],
-          "title": "From Quote To Cool In *Four Simple Steps*",
-          "hidden": false
-        },
-        {
-          "id": "cta-17",
-          "ctas": [
-            {
-              "href": "/get-a-quote",
-              "label": "Get a quote",
-              "variant": "primary"
-            },
-            {
-              "href": "{phoneHref}",
-              "label": "{phone}",
-              "variant": "dark"
-            }
-          ],
-          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
-          "type": "cta",
-          "title": "Ready To Beat The Heat?",
-          "hidden": false
-        }
-      ],
-      "publishedAt": "2026-11-29T08:24:03.590Z",
-      "updatedAt": "2026-11-29T08:24:03.590Z"
-    },
-    "areas": {
-      "slug": "areas",
-      "path": "/areas",
-      "title": "Areas Covered",
-      "seo": {
-        "title": "Areas Covered — Air Conditioning Nottinghamshire",
-        "noindex": false,
-        "description": "Air conditioning installers covering Nottingham, West Bridgford, Beeston, Arnold, Carlton, Hucknall, Long Eaton, Mansfield and East Derby."
-      },
-      "blocks": [
-        {
-          "id": "page-hero-18",
-          "body": "<p>We're based in Nottingham and cover the whole of Nottinghamshire plus parts of Derbyshire — the same friendly team and the same fixed prices, wherever you are.</p>",
-          "tone": "ice",
-          "type": "page_hero",
-          "media": {
-            "kind": "map"
-          },
-          "title": "Areas We *Cover*",
-          "hidden": false,
-          "showActions": true,
-          "showServiceChips": false
-        },
-        {
-          "id": "areas-19",
-          "type": "areas",
-          "intro": "Don't see your area? We travel further for commercial projects — just ask.",
-          "title": "Towns & Postcodes *We Cover*",
-          "hidden": false,
-          "showMap": false
-        },
-        {
-          "id": "faq-20",
-          "type": "faq",
-          "intro": "Can't find what you're looking for? Our friendly team is happy to help.",
-          "title": "Local *Questions*",
-          "hidden": false,
-          "category": "areas"
-        },
-        {
-          "id": "cta-21",
-          "ctas": [
-            {
-              "href": "/get-a-quote",
-              "label": "Get a quote",
-              "variant": "primary"
-            },
-            {
-              "href": "{phoneHref}",
-              "label": "{phone}",
-              "variant": "dark"
-            }
-          ],
-          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
-          "type": "cta",
-          "title": "Ready To Beat The Heat?",
-          "hidden": false
-        }
-      ],
-      "publishedAt": "2026-11-29T08:24:03.591Z",
-      "updatedAt": "2026-11-29T08:24:03.591Z"
-    },
-    "about": {
-      "slug": "about",
-      "path": "/about",
-      "title": "About Us",
-      "seo": {
-        "title": "About Us",
-        "noindex": false,
-        "description": "Meet NXTGEN Air Conditioning — a Nottingham family business installing and servicing air conditioning since 2012."
-      },
-      "blocks": [
-        {
-          "id": "page-hero-22",
-          "body": "<p>At NXTGEN we bring expert knowledge and a trusted local reputation to every home and business we work with across Nottinghamshire.</p><p>We take pride in outstanding service and workmanship. From your first call to the final commissioning check, we guide you through every step of the process.</p>",
-          "tone": "light",
-          "type": "page_hero",
-          "media": {
-            "kind": "scene",
-            "name": "van"
-          },
-          "title": "NXTGEN: Nottingham's *Air Conditioning* Experts",
-          "hidden": false,
-          "showActions": true,
-          "showServiceChips": false
-        },
-        {
-          "id": "stats-23",
-          "type": "stats",
-          "hidden": false
-        },
-        {
-          "id": "split-24",
-          "body": "<p>NXTGEN started with a simple idea: air conditioning should be easy to buy, properly installed and backed by people who answer the phone.</p><p>Today our team fits everything from single bedroom units to multi-room systems for offices, shops and restaurants — and most of our work still comes from customer recommendations.</p>",
-          "type": "split",
-          "media": {
-            "kind": "scene",
-            "name": "angled"
-          },
-          "title": "Built On Recommendations",
-          "hidden": false,
-          "reverse": true,
-          "background": "ice",
-          "showActions": false,
-          "showAccreditations": true
-        },
-        {
-          "id": "features-25",
-          "type": "features",
-          "items": [
-            {
-              "icon": "engineer",
-              "text": "F-Gas certified engineers with years of hands-on air conditioning experience.",
-              "title": "Experts in the industry"
-            },
-            {
-              "icon": "trophy",
-              "text": "Neat pipe routes, colour-matched trunking and meticulous attention to detail.",
-              "title": "Quality of workmanship"
-            },
-            {
-              "icon": "globe",
-              "text": "Based in Nottingham with fast surveys and call-outs across the county.",
-              "title": "Local coverage"
-            },
-            {
-              "icon": "star",
-              "text": "Rated 4.9 out of 5 by hundreds of happy homeowners and businesses.",
-              "title": "Google reviews"
-            },
-            {
-              "icon": "card",
-              "text": "Flexible ways to pay, with finance options available on new systems.",
-              "title": "Finance & payment"
-            },
-            {
-              "icon": "briefcase",
-              "text": "Up to 7-year manufacturer warranties and our own workmanship guarantee.",
-              "title": "Guaranteed work"
-            },
-            {
-              "icon": "shield",
-              "text": "F-Gas, REFCOM and NICEIC accredited, and fully insured for every job.",
-              "title": "Fully accredited"
-            },
-            {
-              "icon": "leaf",
-              "text": "A+++ energy-efficient systems and responsible refrigerant recovery and recycling.",
-              "title": "Sustainable practices"
-            }
-          ],
-          "title": "Why Nottingham Chooses *NXTGEN*",
-          "hidden": false
-        },
-        {
-          "id": "team-26",
-          "type": "team",
-          "title": "Meet The *Team*",
-          "hidden": false,
-          "members": [
-            {
-              "name": "Team member",
-              "role": "Founder & Lead Engineer"
-            },
-            {
-              "name": "Team member",
-              "role": "Senior Installation Engineer"
-            },
-            {
-              "name": "Team member",
-              "role": "Service & Repairs Engineer"
-            },
-            {
-              "name": "Team member",
-              "role": "Customer Coordinator"
-            }
-          ]
-        },
-        {
-          "id": "brands-27",
-          "type": "brands",
-          "items": [
-            "Samsung",
-            "Daikin",
-            "Mitsubishi",
-            "Hitachi"
-          ],
-          "title": "The equipment we fit",
-          "hidden": false
-        },
-        {
-          "id": "reviews-28",
-          "type": "reviews",
-          "intro": "Rated {rating} out of 5 from {count} reviews on {source}.",
-          "title": "What Our *Customers* Say",
-          "hidden": false
-        },
-        {
-          "id": "cta-29",
-          "ctas": [
-            {
-              "href": "/get-a-quote",
-              "label": "Get a quote",
-              "variant": "primary"
-            },
-            {
-              "href": "{phoneHref}",
-              "label": "{phone}",
-              "variant": "dark"
-            }
-          ],
-          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
-          "type": "cta",
-          "title": "Ready To Beat The Heat?",
-          "hidden": false
-        }
-      ],
-      "publishedAt": "2026-11-29T08:24:03.592Z",
-      "updatedAt": "2026-11-29T09:27:40.857Z"
-    },
-    "contact": {
-      "slug": "contact",
-      "path": "/contact",
-      "title": "Contact Us",
-      "seo": {
-        "title": "Contact Us",
-        "noindex": false,
-        "description": "Contact NXTGEN Air Conditioning for air conditioning installation, servicing or repairs in Nottingham. Call 0115 000 0000."
-      },
-      "blocks": [
-        {
-          "id": "page-hero-30",
-          "body": "<p>Questions, repairs or a brand-new installation — send us a message and we'll get back to you within one working day.</p>",
-          "tone": "light",
-          "type": "page_hero",
-          "media": {
-            "kind": "scene",
-            "name": "remote"
-          },
-          "title": "Let's Talk About *Your Project*",
-          "hidden": false,
           "showActions": false,
           "showServiceChips": false
         },
         {
-          "id": "contact-31",
-          "type": "contact",
-          "intro": "Fields marked * are required.",
-          "title": "Send us a message",
+          "id": "rich-text-privacy-policy",
+          "type": "rich_text",
           "hidden": false,
-          "showForm": true,
-          "showHours": true
+          "title": "",
+          "body": "<h2>Who we are</h2><p>NXTGEN Air Conditioning (“we”, “us”) installs, services and repairs air conditioning in Nottingham and Nottinghamshire. We are responsible for the personal information described here (the “controller”). Contact us about anything in this policy at <a href=\"mailto:sales@nxtgenairconltd.com\">sales@nxtgenairconltd.com</a> or <a href=\"tel:+447970070021\">07970 070021</a>.</p><h2>What we collect and why</h2><ul><li><strong>Quote requests</strong> (online estimator): the rooms and property details you enter, your name, phone number and/or email address, postcode, preferred callback time and any notes. We use them to prepare your estimate, contact you about it and arrange a survey.</li><li><strong>Emailed estimates</strong>: your first name and email address, to send you the estimate.</li><li><strong>Contact form</strong>: your name, email address, phone number (optional), the subject and your message, so we can reply.</li><li><strong>Callback requests</strong> (chat button): your name and phone number, so we can call you back.</li><li><strong>Customers</strong>: if we carry out work for you, your address, job details, quotations, invoices and payment records.</li><li><strong>Spam prevention</strong>: when you send a quote request we record a one-way scrambled (hashed) form of your IP address and your browser type. The hash cannot be turned back into your IP address.</li></ul><h2>Our legal basis</h2><ul><li>Taking steps you ask for before a contract (estimates, surveys, quotations) and carrying out a contract (the work itself).</li><li>Our legitimate interests in answering enquiries, running our business and keeping our forms free of spam.</li><li>Legal obligations, such as keeping tax and accounting records.</li></ul><p>We only send marketing messages if you have agreed to receive them, and you can opt out at any time.</p><h2>Who we share it with</h2><p>We never sell your information. A small number of service providers process it for us under contract: Supabase (our database, hosted in London), Render (our application server, hosted in Frankfurt, Germany), Vercel (website hosting) and Resend (email delivery). Some of these providers are based in, or may access data from, the United States. Where information leaves the UK it is protected by the safeguards UK data protection law requires.</p><p>We also share information when the law requires us to.</p><h2>How long we keep it</h2><ul><li>Enquiries and quotes that don't lead to work: up to two years after our last contact, so we can answer follow-up questions.</li><li>Customer records: six years after the end of the tax year in which the work was finished, as tax law requires.</li></ul><h2>Your rights</h2><p>You can ask for a copy of your information, ask us to correct or delete it, restrict or object to how we use it, or receive it in a portable format. Contact us using the details above and we will reply within one month.</p><p>You can also complain to the Information Commissioner’s Office (ICO) at <a href=\"https://ico.org.uk/make-a-complaint/\">ico.org.uk/make-a-complaint</a> or on 0303 123 1113. We would appreciate the chance to put things right first.</p><h2>Cookies</h2><p>See our <a href=\"/cookie-policy\">cookie policy</a>.</p><h2>Changes to this policy</h2><p>We will update this page if anything changes. Last updated 22 December 2026.</p>"
         }
       ],
-      "publishedAt": "2026-11-29T08:24:03.593Z",
-      "updatedAt": "2026-11-29T08:24:03.593Z"
+      "publishedAt": "2026-12-22T00:00:00.000Z",
+      "updatedAt": "2026-12-22T00:00:00.000Z"
     },
-    "blog": {
-      "slug": "blog",
-      "path": "/blog",
-      "title": "Advice & Guides",
+    "cookie-policy": {
+      "slug": "cookie-policy",
+      "path": "/cookie-policy",
+      "title": "Cookie Policy",
       "seo": {
-        "title": "Air Conditioning Advice & Guides",
-        "noindex": false,
-        "description": "Buying guides, running costs and maintenance tips for air conditioning in UK homes and businesses."
+        "title": "Cookie Policy",
+        "description": "The cookies and browser storage nxtgenairconltd.com uses. No advertising or analytics cookies; only what the online estimator needs to work.",
+        "noindex": false
       },
       "blocks": [
         {
-          "id": "page-hero-32",
-          "body": "<p>Plain-English advice from our engineers on choosing, running and looking after air conditioning in UK homes and businesses.</p>",
-          "tone": "light",
+          "id": "page-hero-cookie-policy",
           "type": "page_hero",
-          "media": {
-            "kind": "scene",
-            "name": "office"
-          },
-          "title": "Advice & *Guides*",
           "hidden": false,
+          "title": "Cookie *Policy*",
+          "body": "<p>The cookies and browser storage this website uses, and why.</p>",
+          "tone": "light",
           "showActions": false,
           "showServiceChips": false
         },
         {
-          "id": "posts-33",
-          "type": "posts",
-          "intro": "",
-          "limit": 12,
-          "title": "Latest *Articles*",
-          "hidden": false
-        },
-        {
-          "id": "cta-34",
-          "ctas": [
-            {
-              "href": "/get-a-quote",
-              "label": "Get a quote",
-              "variant": "primary"
-            },
-            {
-              "href": "{phoneHref}",
-              "label": "{phone}",
-              "variant": "dark"
-            }
-          ],
-          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
-          "type": "cta",
-          "title": "Ready To Beat The Heat?",
-          "hidden": false
+          "id": "rich-text-cookie-policy",
+          "type": "rich_text",
+          "hidden": false,
+          "title": "",
+          "body": "<h2>What this website uses</h2><p>This website does not use advertising or analytics cookies, and nothing on it tracks you across other websites. It only stores what it needs to work:</p><ul><li><strong>nxtgen-quote-v1</strong> (your browser’s local storage): saves your progress in the online estimator on your own device, so you don’t lose it if you leave the page. It is not sent to us, and it is removed when you send your request or start again.</li><li><strong>nxtgen-quote-exit-prompt</strong> (session storage): remembers that we have already shown you the “before you go” message, so you only see it once. It is deleted when you close the tab.</li><li><strong>nxtgen_preview</strong> (cookie): set only for our own staff while they preview unpublished changes. Visitors never receive it.</li></ul><p>These are strictly necessary for features you ask for, so the law does not require your consent for them.</p><h2>If this changes</h2><p>If we add analytics (for example Google Analytics) in future, we will ask for your consent first and list the cookies on this page.</p><h2>Managing cookies</h2><p>You can block or delete cookies and site data in your browser settings. The site still works, but the estimator won’t remember your progress.</p><p>Questions? Contact us at <a href=\"mailto:sales@nxtgenairconltd.com\">sales@nxtgenairconltd.com</a> or <a href=\"tel:+447970070021\">07970 070021</a>. Last updated 22 December 2026.</p>"
         }
       ],
-      "publishedAt": "2026-11-29T08:24:03.594Z",
-      "updatedAt": "2026-11-29T08:24:03.594Z"
+      "publishedAt": "2026-12-22T00:00:00.000Z",
+      "updatedAt": "2026-12-22T00:00:00.000Z"
     },
-    "get-a-quote": {
-      "slug": "get-a-quote",
-      "path": "/get-a-quote",
-      "title": "Get a Quote",
+    "terms": {
+      "slug": "terms",
+      "path": "/terms",
+      "title": "Terms & Conditions",
       "seo": {
-        "title": "Get an Instant Air Conditioning Quote",
-        "noindex": false,
-        "description": "Work out an instant price for air conditioning in your home or business, then book a free survey."
-      },
-      "blocks": [],
-      "publishedAt": "2026-11-29T08:24:03.594Z",
-      "updatedAt": "2026-11-29T08:24:03.594Z"
-    },
-    "our-work": {
-      "slug": "our-work",
-      "path": "/our-work",
-      "title": "Our Work",
-      "seo": {
-        "title": "Our Work: Air Conditioning Installations in Nottingham",
-        "noindex": false,
-        "description": "Photos of air conditioning we have installed and serviced in homes and businesses across Nottingham and Nottinghamshire."
+        "title": "Terms & Conditions",
+        "description": "Terms for using nxtgenairconltd.com and its online estimator. Online prices are estimates; your fixed price is confirmed after a free survey.",
+        "noindex": false
       },
       "blocks": [
         {
-          "id": "page-hero-work",
+          "id": "page-hero-terms",
           "type": "page_hero",
           "hidden": false,
-          "title": "Our *Work*",
-          "body": "<p>A look at recent air conditioning installations by our F-Gas certified engineers, in homes, offices and shops across Nottinghamshire. Tidy pipework, neat finishes and systems sized properly for the room.</p>",
+          "title": "Terms & *Conditions*",
+          "body": "<p>The terms for using this website and our online estimator.</p>",
           "tone": "light",
-          "media": {
-            "kind": "scene",
-            "name": "angled"
-          },
-          "showActions": true,
+          "showActions": false,
           "showServiceChips": false
         },
         {
-          "id": "projects-work",
-          "type": "projects",
+          "id": "rich-text-terms",
+          "type": "rich_text",
           "hidden": false,
-          "title": "Recent *Projects*",
-          "intro": "",
-          "limit": 48,
-          "featuredOnly": false,
-          "showFilters": true,
-          "showLink": false
-        },
-        {
-          "id": "cta-work",
-          "type": "cta",
-          "hidden": false,
-          "title": "Want Results Like These?",
-          "text": "Get an instant price online, then book your free, no-obligation survey with our Nottingham team.",
-          "ctas": [
-            {
-              "href": "/get-a-quote",
-              "label": "Get a quote",
-              "variant": "primary"
-            },
-            {
-              "href": "{phoneHref}",
-              "label": "{phone}",
-              "variant": "dark"
-            }
-          ]
+          "title": "",
+          "body": "<h2>About these terms</h2><p>These terms apply to your use of nxtgenairconltd.com, run by NXTGEN Air Conditioning. By using the site you accept them. Any work we carry out for you is covered by the written quotation and terms we give you before work starts, not by this page.</p><h2>Online estimates</h2><p>Prices from our online estimator are estimates based on the information you give. They are not an offer or a contract. We confirm a fixed price in a written quotation after a free survey, and that quotation is what you accept if you go ahead.</p><h2>Information on this site</h2><p>We work to keep the site accurate and up to date, but product details, prices and availability can change. Illustrations are for guidance only.</p><h2>Using the site</h2><p>You may use the site to find information and to contact us. Please don’t misuse it, for example by trying to get round its security, sending spam through its forms, or copying its content for commercial use without our permission.</p><h2>Links to other websites</h2><p>We are not responsible for the content of websites we link to.</p><h2>Our liability</h2><p>Nothing in these terms limits our liability where the law does not allow it, including for death or personal injury caused by our negligence, or for fraud. Otherwise we are not liable for losses from using this site that were not foreseeable. If you are a consumer, these terms do not affect your legal rights.</p><h2>Privacy</h2><p>Our <a href=\"/privacy-policy\">privacy policy</a> explains how we use the information you send us.</p><h2>Law</h2><p>These terms are governed by the law of England and Wales. If you live in Scotland or Northern Ireland you can also bring proceedings in your local courts.</p><p>Questions? Contact us at <a href=\"mailto:sales@nxtgenairconltd.com\">sales@nxtgenairconltd.com</a> or <a href=\"tel:+447970070021\">07970 070021</a>. Last updated 22 December 2026.</p>"
         }
       ],
-      "publishedAt": "2026-11-29T08:24:03.594Z",
-      "updatedAt": "2026-11-29T08:24:03.594Z"
+      "publishedAt": "2026-12-22T00:00:00.000Z",
+      "updatedAt": "2026-12-22T00:00:00.000Z"
     }
   },
   "services": [
@@ -1003,7 +1146,7 @@
       "benefits": [
         "Free home survey & heat-load calculation",
         "Most homes fitted in one day",
-        "Up to 7-year manufacturer warranty",
+        "Manufacturer warranty on every new system",
         "A+++ energy-efficient units"
       ],
       "isFeatured": true,
@@ -1040,7 +1183,7 @@
       "slug": "repairs",
       "name": "Repairs & Breakdowns",
       "summary": "Fast diagnosis and repair for all major brands, whoever installed it.",
-      "description": "Fault codes, leaks, strange noises or no cooling at all — our F-Gas certified engineers carry common parts on the van so most faults are fixed on the first visit.",
+      "description": "Fault codes, leaks, strange noises or no cooling at all — we carry common parts on the van so most faults are fixed on the first visit.",
       "scene": "outdoor",
       "icon": "wrench",
       "media": [],
@@ -1090,7 +1233,7 @@
       "media": [],
       "benefits": [
         "Out-of-hours installation",
-        "TM44 & F-Gas compliance",
+        "Leak checks & service records",
         "Planned maintenance contracts",
         "Server & comms room cooling"
       ],
@@ -1114,10 +1257,13 @@
       "benefits": [
         "Free home survey & heat-load calculation",
         "Most homes fitted in one day",
-        "Up to 7-year manufacturer warranty",
+        "Manufacturer warranty on every new system",
         "A+++ energy-efficient units"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Wall-mounted, multi-split, ducted and cassette air conditioning installed in Nottingham, sized room by room. Get an instant online estimate.",
+        "title": "NXTGEN Air Conditioning Installation Nottingham"
+      },
       "pricing": [
         {
           "tierCode": "single-room",
@@ -1191,6 +1337,21 @@
           "leadTimeDays": 0
         },
         {
+          "slug": "newark",
+          "name": "Newark",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham",
+          "leadTimeDays": 0
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)",
           "leadTimeDays": 0
@@ -1211,7 +1372,10 @@
         "Cleaner, healthier air",
         "Priority booking for plan members"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning servicing in Nottingham: filter and coil cleaning, refrigerant pressure checks and a performance report. Call 07970 070021.",
+        "title": "NXTGEN Air Conditioning Servicing Nottingham"
+      },
       "pricing": [
         {
           "tierCode": "annual-service",
@@ -1228,14 +1392,7 @@
           "isDefault": true
         }
       ],
-      "offers": [
-        {
-          "name": "Winter servicing offer",
-          "kind": "percent",
-          "value": 10,
-          "validTo": "2027-03-01T00:00:00.000Z"
-        }
-      ],
+      "offers": [],
       "areas": [
         {
           "slug": "nottingham",
@@ -1278,6 +1435,21 @@
           "leadTimeDays": 0
         },
         {
+          "slug": "newark",
+          "name": "Newark",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham",
+          "leadTimeDays": 0
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)",
           "leadTimeDays": 0
@@ -1289,7 +1461,7 @@
       "slug": "repairs",
       "name": "Repairs & Breakdowns",
       "summary": "Fast diagnosis and repair for all major brands, whoever installed it.",
-      "description": "Fault codes, leaks, strange noises or no cooling at all — our F-Gas certified engineers carry common parts on the van so most faults are fixed on the first visit.",
+      "description": "Fault codes, leaks, strange noises or no cooling at all — we carry common parts on the van so most faults are fixed on the first visit.",
       "icon": "wrench",
       "media": [],
       "benefits": [
@@ -1298,7 +1470,10 @@
         "Leak detection & re-gas",
         "Upfront, fixed repair pricing"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning not cooling, leaking or showing a fault code? Repairs for all major brands around Nottingham. Call 07970 070021.",
+        "title": "NXTGEN Air Conditioning Repairs Nottingham"
+      },
       "pricing": [
         {
           "tierCode": "call-out",
@@ -1357,6 +1532,21 @@
           "leadTimeDays": 0
         },
         {
+          "slug": "newark",
+          "name": "Newark",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham",
+          "leadTimeDays": 0
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)",
           "leadTimeDays": 0
@@ -1377,7 +1567,9 @@
         "Smart Wi-Fi control",
         "Discreet, tidy installs"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning for bedrooms, lofts, home offices and conservatories in Nottingham, with cooling and heating from one system. Get an estimate."
+      },
       "pricing": [
         {
           "tierCode": "single-room",
@@ -1434,6 +1626,21 @@
           "leadTimeDays": 0
         },
         {
+          "slug": "newark",
+          "name": "Newark",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham",
+          "leadTimeDays": 0
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)",
           "leadTimeDays": 0
@@ -1450,11 +1657,14 @@
       "media": [],
       "benefits": [
         "Out-of-hours installation",
-        "TM44 & F-Gas compliance",
+        "Leak checks & service records",
         "Planned maintenance contracts",
         "Server & comms room cooling"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Commercial air conditioning for offices, shops, restaurants and server rooms in Nottinghamshire. Call 07970 070021 to arrange a survey.",
+        "title": "Commercial Aircon Nottingham"
+      },
       "pricing": [
         {
           "tierCode": "cassette",
@@ -1511,6 +1721,21 @@
           "leadTimeDays": 0
         },
         {
+          "slug": "newark",
+          "name": "Newark",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "southwell",
+          "name": "Southwell",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "grantham",
+          "name": "Grantham",
+          "leadTimeDays": 0
+        },
+        {
           "slug": "derby",
           "name": "Derby (East)",
           "leadTimeDays": 0
@@ -1532,7 +1757,7 @@
       "highlights": []
     },
     {
-      "id": "4a7a2c10-e791-44b0-b611-52cd8397eab5",
+      "id": "f9289dac-01de-4246-9aea-02ae26a2d997",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Nottingham City",
@@ -1554,7 +1779,7 @@
       ]
     },
     {
-      "id": "21afce63-a3f6-4f22-a205-ab66b2c60705",
+      "id": "2f70b455-fcaa-43d2-b4e6-d087236c4940",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "West Bridgford",
@@ -1571,7 +1796,7 @@
       ]
     },
     {
-      "id": "eff19336-6e1a-42c2-90ce-3f3339c9ac80",
+      "id": "2ff2e437-3954-41cb-94a3-92b33d0fd64d",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Beeston",
@@ -1588,7 +1813,7 @@
       ]
     },
     {
-      "id": "a6695a61-84a0-471a-bc34-e4d3d11a700b",
+      "id": "daf7ca3c-5f95-4167-917b-c5437792118e",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Arnold & Mapperley",
@@ -1606,7 +1831,7 @@
       ]
     },
     {
-      "id": "b17b1d77-610a-45bd-8a53-041ef7284944",
+      "id": "0c359b73-bc57-45ee-9f89-0ffc92789e06",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Carlton & Gedling",
@@ -1623,7 +1848,7 @@
       ]
     },
     {
-      "id": "14ae3c13-cab6-4597-9914-2dd3ba642d13",
+      "id": "f3b15f40-f67e-401a-8168-da3fa1a69a44",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Hucknall",
@@ -1640,7 +1865,7 @@
       ]
     },
     {
-      "id": "abd9605a-d617-4305-a5b4-160a66a8fce8",
+      "id": "44884653-802c-448e-8262-13d03dabda5f",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Long Eaton",
@@ -1657,7 +1882,7 @@
       ]
     },
     {
-      "id": "ee2e705e-2317-462e-8ea5-dc4b02fb673e",
+      "id": "572d234a-e23e-4009-a616-576cbf25cbf2",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Mansfield",
@@ -1675,7 +1900,58 @@
       ]
     },
     {
-      "id": "e0fa23d2-9a4a-4e37-a19b-339724c646c2",
+      "id": "bf0840f9-facd-4ab0-bd9a-03c587c99ce2",
+      "parentId": "00000000-0000-4000-8000-000000000300",
+      "kind": "zone",
+      "name": "Newark",
+      "slug": "newark",
+      "postcodePrefixes": [
+        "NG24"
+      ],
+      "intro": "We cover the whole of Nottinghamshire, including Newark-on-Trent — homes, high-street shops and light-commercial units get the same fixed-price installs as Nottingham.",
+      "driveTime": "35 minutes",
+      "highlights": [
+        "Whole-county coverage",
+        "Domestic & commercial",
+        "Fixed-price installs"
+      ]
+    },
+    {
+      "id": "d275a97f-225f-4366-b502-b07874612fa1",
+      "parentId": "00000000-0000-4000-8000-000000000300",
+      "kind": "zone",
+      "name": "Southwell",
+      "slug": "southwell",
+      "postcodePrefixes": [
+        "NG25"
+      ],
+      "intro": "Southwell and the surrounding villages are firmly in our Nottinghamshire coverage area — quiet, efficient systems for period homes and newer builds alike.",
+      "driveTime": "30 minutes",
+      "highlights": [
+        "Village & town installs",
+        "Period-home friendly routes",
+        "Same-week surveys"
+      ]
+    },
+    {
+      "id": "cdd3dafb-cedb-41ed-9a7a-0913f81eceba",
+      "parentId": "00000000-0000-4000-8000-000000000300",
+      "kind": "zone",
+      "name": "Grantham",
+      "slug": "grantham",
+      "postcodePrefixes": [
+        "NG31"
+      ],
+      "intro": "We regularly work out to Grantham as part of our wider Nottinghamshire coverage — the same engineers, the same fixed prices, no travel surcharge on installs.",
+      "driveTime": "40 minutes",
+      "highlights": [
+        "Wider Notts coverage",
+        "Fixed-price installs",
+        "Servicing & repairs"
+      ]
+    },
+    {
+      "id": "96a921a6-d095-4951-bfdf-5c040f9a2243",
       "parentId": "00000000-0000-4000-8000-000000000300",
       "kind": "zone",
       "name": "Derby (East)",
@@ -1708,7 +1984,9 @@
         "NG7",
         "NG8"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning for Nottingham flats, terraces and city-centre premises, from Sneinton to the Lace Market. Call 07970 070021."
+      },
       "services": [
         {
           "slug": "installation",
@@ -1755,7 +2033,9 @@
       "postcodePrefixes": [
         "NG2"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Loft or south-facing extension overheating in West Bridgford (NG2)? Air conditioning sized for the room. Get an instant estimate online."
+      },
       "services": [
         {
           "slug": "installation",
@@ -1802,7 +2082,9 @@
       "postcodePrefixes": [
         "NG9"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning for home offices, rentals and small businesses in Beeston and Chilwell (NG9): installation, servicing and repairs."
+      },
       "services": [
         {
           "slug": "installation",
@@ -1850,7 +2132,10 @@
         "NG5",
         "NG3"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Bedrooms too hot to sleep in? Single and multi-split air conditioning for homes in Arnold and Mapperley (NG5, NG3). Call 07970 070021.",
+        "title": "NXTGEN Air Conditioning Arnold & Mapperley"
+      },
       "services": [
         {
           "slug": "installation",
@@ -1897,7 +2182,9 @@
       "postcodePrefixes": [
         "NG4"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Installation, servicing and repairs for homes, shops and offices in Carlton, Gedling and Netherfield (NG4). Get an instant online estimate."
+      },
       "services": [
         {
           "slug": "installation",
@@ -1944,7 +2231,9 @@
       "postcodePrefixes": [
         "NG15"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Keep a well-insulated Hucknall home (NG15) cool: correctly sized air conditioning, plus servicing and repairs. See an instant estimate."
+      },
       "services": [
         {
           "slug": "installation",
@@ -1991,7 +2280,10 @@
       "postcodePrefixes": [
         "NG10"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning for conservatories and garden rooms in Long Eaton and Sandiacre (NG10), cooling in summer and heating in winter.",
+        "noindex": true
+      },
       "services": [
         {
           "slug": "installation",
@@ -2039,7 +2331,156 @@
         "NG18",
         "NG19"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning for Mansfield homes, offices and light-industrial units (NG18, NG19): installation, planned servicing and repairs."
+      },
+      "services": [
+        {
+          "slug": "installation",
+          "name": "Air Conditioning Installation",
+          "summary": "Wall-mounted, multi-split, ducted and cassette systems, sized properly for each room.",
+          "icon": "snowflake",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "servicing",
+          "name": "Servicing & Maintenance",
+          "summary": "Annual servicing that keeps your system efficient, hygienic and within warranty.",
+          "icon": "gauge",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "repairs",
+          "name": "Repairs & Breakdowns",
+          "summary": "Fast diagnosis and repair for all major brands, whoever installed it.",
+          "icon": "wrench",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "domestic",
+          "name": "Home Air Conditioning",
+          "summary": "Bedrooms, lofts, home offices and conservatories that stay comfortable all year.",
+          "icon": "home",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "commercial",
+          "name": "Commercial Air Conditioning",
+          "summary": "Offices, shops, restaurants and server rooms across Nottinghamshire.",
+          "icon": "building",
+          "leadTimeDays": 0
+        }
+      ]
+    },
+    "newark": {
+      "slug": "newark",
+      "name": "Newark",
+      "kind": "zone",
+      "intro": "We cover the whole of Nottinghamshire, including Newark-on-Trent — homes, high-street shops and light-commercial units get the same fixed-price installs as Nottingham.",
+      "postcodePrefixes": [
+        "NG24"
+      ],
+      "seo": {
+        "description": "Homes, high-street shops and small commercial units in Newark-on-Trent (NG24): air conditioning installed, serviced and repaired."
+      },
+      "services": [
+        {
+          "slug": "installation",
+          "name": "Air Conditioning Installation",
+          "summary": "Wall-mounted, multi-split, ducted and cassette systems, sized properly for each room.",
+          "icon": "snowflake",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "servicing",
+          "name": "Servicing & Maintenance",
+          "summary": "Annual servicing that keeps your system efficient, hygienic and within warranty.",
+          "icon": "gauge",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "repairs",
+          "name": "Repairs & Breakdowns",
+          "summary": "Fast diagnosis and repair for all major brands, whoever installed it.",
+          "icon": "wrench",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "domestic",
+          "name": "Home Air Conditioning",
+          "summary": "Bedrooms, lofts, home offices and conservatories that stay comfortable all year.",
+          "icon": "home",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "commercial",
+          "name": "Commercial Air Conditioning",
+          "summary": "Offices, shops, restaurants and server rooms across Nottinghamshire.",
+          "icon": "building",
+          "leadTimeDays": 0
+        }
+      ]
+    },
+    "southwell": {
+      "slug": "southwell",
+      "name": "Southwell",
+      "kind": "zone",
+      "intro": "Southwell and the surrounding villages are firmly in our Nottinghamshire coverage area — quiet, efficient systems for period homes and newer builds alike.",
+      "postcodePrefixes": [
+        "NG25"
+      ],
+      "seo": {
+        "description": "Quiet air conditioning for period and newer homes in Southwell and nearby villages (NG25). Ask us about a survey on 07970 070021."
+      },
+      "services": [
+        {
+          "slug": "installation",
+          "name": "Air Conditioning Installation",
+          "summary": "Wall-mounted, multi-split, ducted and cassette systems, sized properly for each room.",
+          "icon": "snowflake",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "servicing",
+          "name": "Servicing & Maintenance",
+          "summary": "Annual servicing that keeps your system efficient, hygienic and within warranty.",
+          "icon": "gauge",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "repairs",
+          "name": "Repairs & Breakdowns",
+          "summary": "Fast diagnosis and repair for all major brands, whoever installed it.",
+          "icon": "wrench",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "domestic",
+          "name": "Home Air Conditioning",
+          "summary": "Bedrooms, lofts, home offices and conservatories that stay comfortable all year.",
+          "icon": "home",
+          "leadTimeDays": 0
+        },
+        {
+          "slug": "commercial",
+          "name": "Commercial Air Conditioning",
+          "summary": "Offices, shops, restaurants and server rooms across Nottinghamshire.",
+          "icon": "building",
+          "leadTimeDays": 0
+        }
+      ]
+    },
+    "grantham": {
+      "slug": "grantham",
+      "name": "Grantham",
+      "kind": "zone",
+      "intro": "We regularly work out to Grantham as part of our wider Nottinghamshire coverage — the same engineers, the same fixed prices, no travel surcharge on installs.",
+      "postcodePrefixes": [
+        "NG31"
+      ],
+      "seo": {
+        "description": "Air conditioning installation, servicing and repairs in Grantham (NG31), Lincolnshire. Call 07970 070021 to check availability."
+      },
       "services": [
         {
           "slug": "installation",
@@ -2088,7 +2529,10 @@
         "DE21",
         "DE72"
       ],
-      "seo": {},
+      "seo": {
+        "description": "Air conditioning installation and breakdown repairs in east Derby, including Borrowash and Spondon. Call 07970 070021 to check your postcode.",
+        "noindex": true
+      },
       "services": [
         {
           "slug": "installation",
@@ -2128,58 +2572,7 @@
       ]
     }
   },
-  "testimonials": [
-    {
-      "authorName": "Sarah M.",
-      "authorTitle": "Loft conversion · Wall-mounted split",
-      "company": "",
-      "location": "West Bridgford",
-      "avatarUrl": null,
-      "quote": "Our loft bedroom was unbearable in summer. The team turned up on time, finished in a day and you'd hardly know the pipework was there. It's whisper quiet at night.",
-      "rating": 5,
-      "isFeatured": true
-    },
-    {
-      "authorName": "James P.",
-      "authorTitle": "Apartment · 2-room multi-split",
-      "company": "",
-      "location": "Nottingham City Centre",
-      "avatarUrl": null,
-      "quote": "Great communication from quote to install. The online estimate was spot on with the final price, which made the decision easy.",
-      "rating": 5,
-      "isFeatured": true
-    },
-    {
-      "authorName": "Priya K.",
-      "authorTitle": "Commercial · 3 ceiling cassettes",
-      "company": "",
-      "location": "Beeston",
-      "avatarUrl": null,
-      "quote": "We had air con fitted in our dental practice. They worked over a weekend so we didn't lose a single appointment. Highly recommend.",
-      "rating": 5,
-      "isFeatured": true
-    },
-    {
-      "authorName": "Mark T.",
-      "authorTitle": "Semi-detached · 3-room multi-split",
-      "company": "",
-      "location": "Arnold",
-      "avatarUrl": null,
-      "quote": "Two bedrooms and the office done from one outdoor unit. The engineers explained everything, tidied up perfectly and the app control is brilliant.",
-      "rating": 5,
-      "isFeatured": true
-    },
-    {
-      "authorName": "Helen W.",
-      "authorTitle": "Conservatory · Wall-mounted split",
-      "company": "",
-      "location": "Long Eaton",
-      "avatarUrl": null,
-      "quote": "Our conservatory is finally usable all year round — cool in July and warm in January. Fair price and a really friendly team.",
-      "rating": 5,
-      "isFeatured": true
-    }
-  ],
+  "testimonials": [],
   "faqs": {
     "categories": [
       {
@@ -2187,34 +2580,34 @@
         "name": "General",
         "items": [
           {
-            "id": "8341cf53-9ca6-4a25-99fa-4710112b3a22",
+            "id": "d1403f31-0b4b-4a2f-9600-76cc8dc4c80c",
             "question": "How much does air conditioning cost in Nottingham?",
             "answer": "A single wall-mounted system for one room typically costs from £1,600 fully installed, depending on the unit size, brand and how far the outdoor unit is from the indoor unit. Use our online estimator for a tailored range."
           },
           {
-            "id": "c3660e0d-3926-4902-9570-51852935c6cf",
+            "id": "9dd5a52a-a2fa-404a-ba9f-ee8070419760",
             "question": "How long does installation take?",
             "answer": "Most single-room installations are completed in one day. Multi-room and commercial systems usually take two to four days. We'll give you a clear timeline at survey."
           },
           {
-            "id": "9539e2c1-1aca-4e43-b607-6ea496184a22",
+            "id": "b617ccaa-a72a-43cb-91ff-903a0f90b766",
             "question": "Do I need planning permission?",
             "answer": "Most domestic installations fall under permitted development, provided the outdoor unit meets size and noise rules. Listed buildings and conservation areas may need consent — we'll check for you."
           },
           {
-            "id": "adb29b03-703c-435f-9e47-5014b4954c1b",
+            "id": "64a22fc6-24e7-491a-b0f3-c7929afd9038",
             "question": "Can air conditioning heat my home too?",
             "answer": "Yes. Every system we install can run in reverse, providing efficient heating in winter as well as cooling in summer."
           },
           {
-            "id": "6d7bd17a-5bcd-4dfc-a90c-58419fce25d2",
+            "id": "61931850-560f-42a1-b781-d21ecedbc937",
             "question": "Is air conditioning noisy?",
             "answer": "Modern indoor units run as low as 19dB on night mode — quieter than a whisper. Outdoor units are positioned carefully to keep noise away from bedrooms and neighbours."
           },
           {
-            "id": "dec39f63-961c-4833-aed2-e454412b88c8",
-            "question": "Are your engineers certified?",
-            "answer": "All of our engineers hold F-Gas certification, as required by law to handle refrigerants, and we are fully insured for domestic and commercial work."
+            "id": "4a4a5b9d-6974-4906-bc9e-bc9585c3b172",
+            "question": "Do air conditioning installers need to be certified?",
+            "answer": "Yes. By law, anyone who installs air conditioning or works on its refrigerant must hold F-Gas certification. You are welcome to ask to see certification details before any work is booked."
           }
         ]
       },
@@ -2223,17 +2616,17 @@
         "name": "Local questions",
         "items": [
           {
-            "id": "32058228-590c-435c-8dd9-e345de3cda49",
+            "id": "4242a9ff-fa1d-4f9f-b60a-23381f10b3e7",
             "question": "Do you charge extra for travel outside Nottingham?",
             "answer": "No. Every area listed on this page is covered at the same fixed prices, with no travel or call-out surcharge for installations."
           },
           {
-            "id": "0bd108ee-826d-4f89-9235-bfeba35f3c4c",
+            "id": "8ca3c0ac-966d-44a6-b030-ca49a4828a71",
             "question": "My town isn't listed — can you still help?",
             "answer": "Probably! We regularly work up to around 25 miles from Nottingham. Give us a call or request a quote and we'll confirm straight away."
           },
           {
-            "id": "a8086152-6f86-4a75-9c50-095043d3a13b",
+            "id": "a56c2764-6df6-4692-96aa-e8d8e89fbe4e",
             "question": "How quickly can you survey in my area?",
             "answer": "Most surveys are booked within 2–5 working days. In peak summer weeks we prioritise vulnerable customers and breakdowns."
           }
@@ -2249,34 +2642,34 @@
           "name": "General",
           "items": [
             {
-              "id": "8341cf53-9ca6-4a25-99fa-4710112b3a22",
+              "id": "d1403f31-0b4b-4a2f-9600-76cc8dc4c80c",
               "question": "How much does air conditioning cost in Nottingham?",
               "answer": "A single wall-mounted system for one room typically costs from £1,600 fully installed, depending on the unit size, brand and how far the outdoor unit is from the indoor unit. Use our online estimator for a tailored range."
             },
             {
-              "id": "c3660e0d-3926-4902-9570-51852935c6cf",
+              "id": "9dd5a52a-a2fa-404a-ba9f-ee8070419760",
               "question": "How long does installation take?",
               "answer": "Most single-room installations are completed in one day. Multi-room and commercial systems usually take two to four days. We'll give you a clear timeline at survey."
             },
             {
-              "id": "9539e2c1-1aca-4e43-b607-6ea496184a22",
+              "id": "b617ccaa-a72a-43cb-91ff-903a0f90b766",
               "question": "Do I need planning permission?",
               "answer": "Most domestic installations fall under permitted development, provided the outdoor unit meets size and noise rules. Listed buildings and conservation areas may need consent — we'll check for you."
             },
             {
-              "id": "adb29b03-703c-435f-9e47-5014b4954c1b",
+              "id": "64a22fc6-24e7-491a-b0f3-c7929afd9038",
               "question": "Can air conditioning heat my home too?",
               "answer": "Yes. Every system we install can run in reverse, providing efficient heating in winter as well as cooling in summer."
             },
             {
-              "id": "6d7bd17a-5bcd-4dfc-a90c-58419fce25d2",
+              "id": "61931850-560f-42a1-b781-d21ecedbc937",
               "question": "Is air conditioning noisy?",
               "answer": "Modern indoor units run as low as 19dB on night mode — quieter than a whisper. Outdoor units are positioned carefully to keep noise away from bedrooms and neighbours."
             },
             {
-              "id": "dec39f63-961c-4833-aed2-e454412b88c8",
-              "question": "Are your engineers certified?",
-              "answer": "All of our engineers hold F-Gas certification, as required by law to handle refrigerants, and we are fully insured for domestic and commercial work."
+              "id": "4a4a5b9d-6974-4906-bc9e-bc9585c3b172",
+              "question": "Do air conditioning installers need to be certified?",
+              "answer": "Yes. By law, anyone who installs air conditioning or works on its refrigerant must hold F-Gas certification. You are welcome to ask to see certification details before any work is booked."
             }
           ]
         }
@@ -2289,17 +2682,17 @@
           "name": "Local questions",
           "items": [
             {
-              "id": "32058228-590c-435c-8dd9-e345de3cda49",
+              "id": "4242a9ff-fa1d-4f9f-b60a-23381f10b3e7",
               "question": "Do you charge extra for travel outside Nottingham?",
               "answer": "No. Every area listed on this page is covered at the same fixed prices, with no travel or call-out surcharge for installations."
             },
             {
-              "id": "0bd108ee-826d-4f89-9235-bfeba35f3c4c",
+              "id": "8ca3c0ac-966d-44a6-b030-ca49a4828a71",
               "question": "My town isn't listed — can you still help?",
               "answer": "Probably! We regularly work up to around 25 miles from Nottingham. Give us a call or request a quote and we'll confirm straight away."
             },
             {
-              "id": "a8086152-6f86-4a75-9c50-095043d3a13b",
+              "id": "a56c2764-6df6-4692-96aa-e8d8e89fbe4e",
               "question": "How quickly can you survey in my area?",
               "answer": "Most surveys are booked within 2–5 working days. In peak summer weeks we prioritise vulnerable customers and breakdowns."
             }
@@ -2308,40 +2701,7 @@
       ]
     }
   },
-  "statistics": [
-    {
-      "key": "years",
-      "label": "Years' experience",
-      "value": 12,
-      "prefix": "",
-      "suffix": "+",
-      "decimals": 0
-    },
-    {
-      "key": "installs",
-      "label": "Systems installed",
-      "value": 1500,
-      "prefix": "",
-      "suffix": "+",
-      "decimals": 0
-    },
-    {
-      "key": "rating",
-      "label": "214 Google reviews",
-      "value": 4.9,
-      "prefix": "",
-      "suffix": "★",
-      "decimals": 1
-    },
-    {
-      "key": "warranty",
-      "label": "Warranty available",
-      "value": 7,
-      "prefix": "",
-      "suffix": " yrs",
-      "decimals": 0
-    }
-  ],
+  "statistics": [],
   "reviewSummary": {
     "count": 0,
     "average": null,
@@ -2363,115 +2723,718 @@
   "postDetails": {},
   "sitemap": [
     {
-      "path": "/",
-      "lastModified": "2026-11-29T09:27:12.822Z",
-      "priority": 1
-    },
-    {
       "path": "/services",
-      "lastModified": "2026-11-29T08:24:03.590Z",
+      "lastModified": "2026-12-01T11:03:58.417Z",
       "priority": 0.8
     },
     {
       "path": "/areas",
-      "lastModified": "2026-11-29T08:24:03.591Z",
+      "lastModified": "2026-12-01T11:03:58.417Z",
       "priority": 0.8
     },
     {
       "path": "/about",
-      "lastModified": "2026-11-29T09:27:40.857Z",
+      "lastModified": "2026-12-01T11:03:58.417Z",
       "priority": 0.8
     },
     {
       "path": "/contact",
-      "lastModified": "2026-11-29T08:24:03.593Z",
-      "priority": 0.8
-    },
-    {
-      "path": "/blog",
-      "lastModified": "2026-11-29T08:24:03.594Z",
+      "lastModified": "2026-12-01T11:03:58.417Z",
       "priority": 0.8
     },
     {
       "path": "/get-a-quote",
-      "lastModified": "2026-11-29T08:24:03.594Z",
+      "lastModified": "2026-12-01T11:03:58.417Z",
       "priority": 0.8
     },
     {
+      "path": "/our-work",
+      "lastModified": "2026-12-03T11:43:19.041Z",
+      "priority": 0.8
+    },
+    {
+      "path": "/",
+      "lastModified": "2026-12-03T11:43:19.041Z",
+      "priority": 1
+    },
+    {
       "path": "/services/installation",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.9
     },
     {
       "path": "/services/servicing",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.9
     },
     {
       "path": "/services/repairs",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.9
     },
     {
       "path": "/services/domestic",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.9
     },
     {
       "path": "/services/commercial",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.9
     },
     {
       "path": "/areas/nottingham",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/west-bridgford",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/beeston",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/arnold",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/carlton",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/hucknall",
-      "lastModified": "2026-11-29T09:30:31.940Z",
-      "priority": 0.7
-    },
-    {
-      "path": "/areas/long-eaton",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
       "path": "/areas/mansfield",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
-      "path": "/areas/derby",
-      "lastModified": "2026-11-29T09:30:31.940Z",
+      "path": "/areas/newark",
+      "lastModified": "2026-12-22T06:25:47.457Z",
       "priority": 0.7
     },
     {
-      "path": "/our-work",
-      "lastModified": "2026-11-29T08:24:03.594Z",
+      "path": "/areas/southwell",
+      "lastModified": "2026-12-22T06:25:47.457Z",
+      "priority": 0.7
+    },
+    {
+      "path": "/areas/grantham",
+      "lastModified": "2026-12-22T06:25:47.457Z",
+      "priority": 0.7
+    },
+    {
+      "path": "/our-work/loft-bedroom-air-conditioning",
+      "lastModified": "2026-12-03T11:47:47.927Z",
+      "priority": 0.5
+    },
+    {
+      "path": "/privacy-policy",
+      "lastModified": "2026-12-22T00:00:00.000Z",
+      "priority": 0.8
+    },
+    {
+      "path": "/cookie-policy",
+      "lastModified": "2026-12-22T00:00:00.000Z",
+      "priority": 0.8
+    },
+    {
+      "path": "/terms",
+      "lastModified": "2026-12-22T00:00:00.000Z",
       "priority": 0.8
     }
   ],
-  "projects": []
+  "quoteEstimator": {
+    "form": {
+      "steps": {
+        "rooms": {
+          "intro": "Add each room and its size — we’ll work out the cooling power needed as you type.",
+          "title": "Rooms",
+          "heading": "Which *rooms* need air conditioning?"
+        },
+        "details": {
+          "intro": "We’ll email you a copy and call to arrange your free, no-obligation survey.",
+          "title": "Your details",
+          "heading": "Where should we send your *estimate*?"
+        },
+        "options": {
+          "intro": "Not sure? Leave the defaults — they suit most homes.",
+          "title": "Options",
+          "heading": "Choose your *system & options*"
+        },
+        "property": {
+          "intro": "This helps us recommend the right type of system.",
+          "title": "Property",
+          "heading": "Tell us about your property"
+        }
+      },
+      "contact": {
+        "email": "optional",
+        "notes": "optional",
+        "phone": "optional",
+        "lastName": "optional",
+        "postcode": "required",
+        "callbackTime": "optional"
+      },
+      "maxRooms": 12,
+      "promises": [
+        "We won’t inundate you",
+        "We’ll keep it relevant",
+        "We’ll never share your details"
+      ],
+      "consentText": "I agree to NXTGEN contacting me about this quote, and to the terms & conditions and privacy policy.",
+      "successTitle": "Thanks, your quote request is in",
+      "buildingTypes": {
+        "domestic": [
+          {
+            "icon": "home",
+            "label": "Detached",
+            "value": "detached"
+          },
+          {
+            "icon": "home",
+            "label": "Semi-detached",
+            "value": "semi"
+          },
+          {
+            "icon": "home",
+            "label": "Terrace",
+            "value": "terrace"
+          },
+          {
+            "icon": "building",
+            "label": "Flat / apartment",
+            "value": "flat"
+          },
+          {
+            "icon": "home",
+            "label": "Bungalow",
+            "value": "bungalow"
+          },
+          {
+            "icon": "home",
+            "label": "Static / park home",
+            "value": "static"
+          }
+        ],
+        "commercial": [
+          {
+            "icon": "building",
+            "label": "Office",
+            "value": "office"
+          },
+          {
+            "icon": "building",
+            "label": "Shop / retail",
+            "value": "retail"
+          },
+          {
+            "icon": "building",
+            "label": "Restaurant / hospitality",
+            "value": "hospitality"
+          },
+          {
+            "icon": "building",
+            "label": "Warehouse / industrial",
+            "value": "industrial"
+          },
+          {
+            "icon": "server",
+            "label": "Server / comms room",
+            "value": "server"
+          },
+          {
+            "icon": "building",
+            "label": "Other commercial",
+            "value": "other"
+          }
+        ]
+      },
+      "callbackTimes": [
+        {
+          "hint": "8am – 12pm",
+          "label": "Morning",
+          "value": "morning"
+        },
+        {
+          "hint": "12pm – 5pm",
+          "label": "Afternoon",
+          "value": "afternoon"
+        },
+        {
+          "hint": "5pm – 7pm",
+          "label": "Evening",
+          "value": "evening"
+        },
+        {
+          "hint": "",
+          "label": "Any time",
+          "value": "anytime"
+        }
+      ],
+      "propertySizes": {
+        "domestic": [
+          {
+            "label": "1 – 2 bedrooms",
+            "value": "small"
+          },
+          {
+            "label": "3 bedrooms",
+            "value": "medium"
+          },
+          {
+            "label": "4 – 5 bedrooms",
+            "value": "large"
+          },
+          {
+            "label": "6+ bedrooms",
+            "value": "xl"
+          }
+        ],
+        "commercial": [
+          {
+            "label": "Under 100 m²",
+            "value": "small"
+          },
+          {
+            "label": "100 – 300 m²",
+            "value": "medium"
+          },
+          {
+            "label": "300 – 1,000 m²",
+            "value": "large"
+          },
+          {
+            "label": "Over 1,000 m²",
+            "value": "xl"
+          }
+        ]
+      },
+      "maxRoomLengthM": 60,
+      "successMessage": "One of our engineers will call you to confirm the details and arrange a free survey."
+    },
+    "addOns": {
+      "wifi": {
+        "hint": "Control every unit from your phone",
+        "unit": "perIndoorUnit",
+        "label": "Wi-Fi smart control",
+        "price": [
+          60,
+          120
+        ]
+      },
+      "condensatePump": {
+        "hint": "Needed where water can't drain by gravity",
+        "unit": "perIndoorUnit",
+        "label": "Condensate pump",
+        "price": [
+          120,
+          190
+        ]
+      },
+      "maintenancePlan": {
+        "hint": "Yearly service, filter clean & priority call-outs",
+        "unit": "annual",
+        "label": "Annual maintenance plan",
+        "price": [
+          90,
+          120
+        ]
+      },
+      "extendedWarranty": {
+        "hint": "Parts & labour, registered with the manufacturer",
+        "unit": "perSystem",
+        "label": "Extended 7-year warranty",
+        "price": [
+          150,
+          250
+        ]
+      }
+    },
+    "cooling": {
+      "insulation": {
+        "good": {
+          "hint": "Modern build, double glazing, insulated loft",
+          "label": "Good",
+          "multiplier": 0.85
+        },
+        "poor": {
+          "hint": "Older property, single glazing, solid walls",
+          "label": "Poor",
+          "multiplier": 1.2
+        },
+        "average": {
+          "hint": "Typical 1960s–2000s home",
+          "label": "Average",
+          "multiplier": 1
+        }
+      },
+      "sunExposure": {
+        "low": {
+          "hint": "North-facing or shaded",
+          "label": "Low",
+          "multiplier": 0.9
+        },
+        "high": {
+          "hint": "South/west-facing, large windows",
+          "label": "High",
+          "multiplier": 1.2
+        },
+        "medium": {
+          "hint": "Some direct sun",
+          "label": "Medium",
+          "multiplier": 1
+        }
+      },
+      "safetyMargin": 1.1,
+      "wattsPerPerson": 100,
+      "occupantsIncluded": 2,
+      "wattsPerCubicMetre": 40
+    },
+    "roundTo": 50,
+    "currency": "GBP",
+    "pipework": {
+      "6to15": {
+        "label": "6 – 15m",
+        "perSystem": [
+          250,
+          450
+        ]
+      },
+      "upTo5": {
+        "label": "Up to 5m",
+        "perSystem": [
+          0,
+          0
+        ]
+      },
+      "16to25": {
+        "label": "16 – 25m",
+        "perSystem": [
+          550,
+          900
+        ]
+      },
+      "over25": {
+        "label": "25m +",
+        "perSystem": [
+          950,
+          1500
+        ]
+      },
+      "unsure": {
+        "label": "Not sure",
+        "perSystem": [
+          0,
+          450
+        ]
+      }
+    },
+    "electrics": {
+      "unsure": {
+        "label": "Not sure",
+        "perSystem": [
+          0,
+          380
+        ]
+      },
+      "existing": {
+        "label": "Spare circuit / spur available",
+        "perSystem": [
+          0,
+          0
+        ]
+      },
+      "newCircuit": {
+        "label": "Needs a new dedicated circuit",
+        "perSystem": [
+          220,
+          380
+        ]
+      }
+    },
+    "roomTypes": {
+      "loft": {
+        "label": "Loft / attic",
+        "loadMultiplier": 1.2
+      },
+      "living": {
+        "label": "Living room",
+        "loadMultiplier": 1
+      },
+      "office": {
+        "label": "Office / study",
+        "loadMultiplier": 1.1
+      },
+      "bedroom": {
+        "label": "Bedroom",
+        "loadMultiplier": 1
+      },
+      "kitchen": {
+        "label": "Kitchen",
+        "loadMultiplier": 1.25
+      },
+      "openPlan": {
+        "label": "Open-plan area",
+        "loadMultiplier": 1.1
+      },
+      "commercial": {
+        "label": "Commercial space",
+        "loadMultiplier": 1.15
+      },
+      "gardenRoom": {
+        "label": "Garden room",
+        "loadMultiplier": 1.3
+      },
+      "serverRoom": {
+        "label": "Server / comms room",
+        "loadMultiplier": 2
+      },
+      "conservatory": {
+        "label": "Conservatory",
+        "loadMultiplier": 1.6
+      }
+    },
+    "unitTypes": {
+      "ducted": {
+        "label": "Ducted system",
+        "systemBase": [
+          3200,
+          4200
+        ],
+        "description": "Hidden in the ceiling void with discreet grilles. Best for new builds and refurbs.",
+        "perIndoorUnit": {
+          "5": [
+            1200,
+            1650
+          ],
+          "10": [
+            2000,
+            2800
+          ],
+          "2.5": [
+            900,
+            1300
+          ],
+          "3.5": [
+            1000,
+            1400
+          ],
+          "7.1": [
+            1500,
+            2100
+          ]
+        },
+        "maxIndoorUnitsPerSystem": 6
+      },
+      "cassette": {
+        "label": "Ceiling cassette",
+        "systemBase": [
+          900,
+          1200
+        ],
+        "description": "Flush ceiling units that spread air four ways. Common in offices and shops.",
+        "perIndoorUnit": {
+          "5": [
+            1800,
+            2350
+          ],
+          "10": [
+            3000,
+            3900
+          ],
+          "3.5": [
+            1500,
+            1950
+          ],
+          "7.1": [
+            2300,
+            3000
+          ]
+        },
+        "maxIndoorUnitsPerSystem": 1
+      },
+      "wallSplit": {
+        "label": "Wall-mounted split",
+        "systemBase": [
+          650,
+          850
+        ],
+        "description": "The most popular choice for homes. One indoor unit per outdoor unit.",
+        "perIndoorUnit": {
+          "2": [
+            750,
+            1050
+          ],
+          "5": [
+            1300,
+            1800
+          ],
+          "2.5": [
+            800,
+            1150
+          ],
+          "3.5": [
+            950,
+            1350
+          ],
+          "7.1": [
+            1850,
+            2500
+          ]
+        },
+        "maxIndoorUnitsPerSystem": 1
+      },
+      "multiSplit": {
+        "label": "Multi-split",
+        "systemBase": [
+          1600,
+          2200
+        ],
+        "description": "Up to five indoor units running from one outdoor unit — ideal for several rooms.",
+        "perIndoorUnit": {
+          "2": [
+            650,
+            850
+          ],
+          "5": [
+            1000,
+            1350
+          ],
+          "2.5": [
+            700,
+            900
+          ],
+          "3.5": [
+            800,
+            1050
+          ]
+        },
+        "maxIndoorUnitsPerSystem": 5
+      }
+    },
+    "floorLevel": {
+      "first": {
+        "label": "1st floor",
+        "perJob": [
+          0,
+          100
+        ]
+      },
+      "fourth": {
+        "label": "4th floor +",
+        "perJob": [
+          350,
+          700
+        ]
+      },
+      "ground": {
+        "label": "Ground floor",
+        "perJob": [
+          0,
+          0
+        ]
+      },
+      "second": {
+        "label": "2nd – 3rd floor",
+        "perJob": [
+          150,
+          350
+        ]
+      }
+    },
+    "installType": {
+      "new": {
+        "hint": "No existing air conditioning",
+        "label": "New installation",
+        "perSystem": [
+          0,
+          0
+        ],
+        "multiplier": 1
+      },
+      "replacement": {
+        "hint": "Includes safe refrigerant recovery & disposal",
+        "label": "Replace an existing system",
+        "perSystem": [
+          200,
+          350
+        ],
+        "multiplier": 0.95
+      }
+    },
+    "outdoorMounting": {
+      "roof": {
+        "label": "Flat roof",
+        "perSystem": [
+          250,
+          500
+        ]
+      },
+      "ground": {
+        "label": "On the ground",
+        "perSystem": [
+          60,
+          140
+        ]
+      },
+      "wallLow": {
+        "label": "Wall-mounted, low (below 2m)",
+        "perSystem": [
+          0,
+          0
+        ]
+      },
+      "wallHigh": {
+        "label": "Wall-mounted, high (2 – 4m)",
+        "perSystem": [
+          120,
+          250
+        ]
+      }
+    },
+    "pricesIncludeVat": true,
+    "propertyMultiplier": {
+      "domestic": 1,
+      "commercial": 1.12
+    },
+    "minimumInstallPrice": 1600
+  },
+  "projects": [
+    {
+      "slug": "loft-bedroom-air-conditioning",
+      "title": "Loft bedroom air conditioning",
+      "summary": "",
+      "description": "",
+      "category": "Home",
+      "location": "West Bridgford",
+      "systemDetails": "Samsung",
+      "completedOn": "2026-10-08",
+      "isFeatured": true,
+      "service": {
+        "slug": "installation",
+        "name": "Air Conditioning Installation"
+      },
+      "images": [
+        {
+          "url": "https://tvapyczbjkovrgmdihgd.supabase.co/storage/v1/object/public/public-media/media/03fef87c-d78f-4176-94ac-a0368a6c1611/IMG_3492.webp",
+          "alt": "",
+          "width": 1179,
+          "height": 874,
+          "focalX": 50,
+          "focalY": 50
+        }
+      ],
+      "updatedAt": "2026-12-03T11:47:47.927Z"
+    }
+  ]
 }

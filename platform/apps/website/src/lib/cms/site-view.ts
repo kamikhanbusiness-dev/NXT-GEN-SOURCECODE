@@ -11,6 +11,11 @@ export function toSiteView(settings: SiteSettings, menus: Record<string, MenuIte
     name: s.identity.name,
     shortName: s.identity.shortName,
     legalName: s.identity.legalName || s.identity.name,
+    /** Companies House details for the footer (shown only when both are filled in). */
+    company:
+      s.identity.companyNumber && s.identity.registeredOffice
+        ? { number: s.identity.companyNumber, registeredOffice: s.identity.registeredOffice }
+        : null,
     tagline: s.identity.tagline,
     logoUrl: s.identity.logoUrl ?? null,
     description: s.seo.defaultDescription,
@@ -25,8 +30,13 @@ export function toSiteView(settings: SiteSettings, menus: Record<string, MenuIte
     whatsapp: s.contact.whatsapp ?? "",
     address,
     hideStreet: s.contact.hideStreet,
-    /** One-line address for display (street hidden when the business asks). */
-    addressLine: [s.contact.hideStreet ? "" : address.street, `${address.locality} ${address.postcode}`.trim()].filter(Boolean).join(", "),
+    /**
+     * One-line address for display. A service-area business (street hidden) shows only where it is based:
+     * no street and no postcode, matching Google's rules for businesses without a customer-facing address.
+     */
+    addressLine: s.contact.hideStreet
+      ? [address.locality, address.region].filter(Boolean).join(", ")
+      : [address.street, `${address.locality} ${address.postcode}`.trim()].filter(Boolean).join(", "),
     geo: s.contact.geo ?? null,
     openingHours: s.hours.map((h) => ({
       days: h.label,
