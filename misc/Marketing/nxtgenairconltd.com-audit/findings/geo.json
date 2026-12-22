@@ -1,0 +1,260 @@
+{
+ "category": "AI Search Readiness",
+ "url": "https://nxtgenairconltd.com",
+ "tested_date": "2026-12-22",
+ "recheck_date": "2027-01-21",
+ "score": 32,
+ "score_type": "heuristic checklist, not a citation forecast",
+ "dimensions": {
+  "citability": 35,
+  "structural_readability": 60,
+  "multi_modal": 15,
+  "authority_brand": 20,
+  "technical_accessibility": 25
+ },
+ "projected_score_indexing_only": 41,
+ "findings": [
+  {
+   "severity": "Critical",
+   "title": "Review rating, 'since 2012', install count and accreditation claims unsupported; company incorporated 2025-05-28",
+   "fix": "Remove or substantiate; confirm with owner",
+   "surface": "Codebase/CMS"
+  },
+  {
+   "severity": "Critical",
+   "title": "Placeholder address and empty sameAs links published",
+   "fix": "Hide street, remove placeholders",
+   "surface": "Codebase/CMS"
+  },
+  {
+   "severity": "High",
+   "title": "robots.txt blocks all crawlers (deliberate pre-launch)",
+   "fix": "Set NXTGEN_ALLOW_INDEXING at launch after content fixes",
+   "surface": "Codebase/CMS"
+  },
+  {
+   "severity": "High",
+   "title": "Closed FAQ answers not in HTML or rendered DOM",
+   "fix": "forceMount accordion content, hide closed panels (DataBlocks.tsx:228, ui/accordion.tsx:65)",
+   "surface": "Codebase"
+  },
+  {
+   "severity": "High",
+   "title": "No Google Business Profile, reviews or directory profiles found",
+   "fix": "Create/verify profiles",
+   "surface": "Off-Site Accounts"
+  },
+  {
+   "severity": "Medium",
+   "title": "Thin unique copy on service and area pages (27-45 unique words per area page)",
+   "fix": "Add confirmed local and service detail",
+   "surface": "Codebase/CMS"
+  },
+  {
+   "severity": "Medium",
+   "title": "Body streamed into hidden div outside <main>",
+   "fix": "Test removing Suspense boundary on preview",
+   "surface": "Codebase"
+  },
+  {
+   "severity": "Medium",
+   "title": "Company registration details not shown on site",
+   "fix": "Add after ownership confirmed",
+   "surface": "Codebase/CMS"
+  },
+  {
+   "severity": "Low",
+   "title": "Unknown URLs, including /llms.txt, return 200 with a noindex not-found page",
+   "fix": "Return real 404",
+   "surface": "Codebase"
+  },
+  {
+   "severity": "Info",
+   "title": "llms.txt and RSL absent; optional, Google ignores llms.txt",
+   "fix": "No action required",
+   "surface": "Codebase"
+  }
+ ],
+ "ai_crawlers": {
+  "current": "all blocked",
+  "allow_at_launch": [
+   "Googlebot",
+   "Bingbot",
+   "OAI-SearchBot",
+   "Claude-SearchBot",
+   "PerplexityBot",
+   "Applebot"
+  ],
+  "owner_choice_training": [
+   "GPTBot",
+   "ClaudeBot",
+   "Google-Extended",
+   "Applebot-Extended",
+   "CCBot",
+   "cohere-ai"
+  ]
+ },
+ "llms_txt": "missing (soft 404 HTML)",
+ "rsl": "absent",
+ "assistant_visibility": {
+  "label": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Point-in-time, US-only search tool; results vary by model, session and location.",
+  "tested_date": "2026-12-22",
+  "recheck_date": "2027-01-21",
+  "appeared": "0/6",
+  "domain_cited": "0/6",
+  "queries": [
+   {
+    "query": "NXTGEN Air Conditioning",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "carrier.com",
+     "bbb.org",
+     "rheem.com",
+     "lennox.com",
+     "buildzoom.com",
+     "daikin.co.uk",
+     "hashnode.com"
+    ],
+    "factual_errors": "Resolved to unrelated NexGen firms/products"
+   },
+   {
+    "query": "nxtgenairconltd",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "company-information.service.gov.uk (aviation companies)",
+     "crunchbase.com",
+     "ch-aviation.com",
+     "iata.org"
+    ],
+    "factual_errors": "Treated as typo; aviation results"
+   },
+   {
+    "query": "air conditioning installers Nottingham",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "checkatrade.com",
+     "bark.com",
+     "yell.com",
+     "trustatrader.com",
+     "houzz.co.uk",
+     "greencooling.co.uk"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "air conditioning Mansfield",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "angi.com",
+     "trane.com",
+     "homeadvisor.com",
+     "bookabuilderuk.com"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "how much does it cost to install air conditioning in a loft bedroom Nottingham",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "heatable.co.uk",
+     "myjobquote.co.uk",
+     "checkatrade.com",
+     "britishgas.co.uk",
+     "bark.com"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "air conditioning repair and servicing near Nottingham not cooling",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "checkatrade.com",
+     "endole.co.uk",
+     "yell.com",
+     "houzz.co.uk",
+     "heatable.co.uk"
+    ],
+    "factual_errors": "None observed"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "matrix": [
+   {
+    "platform": "Companies House",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/16480819",
+    "links_to_site": null,
+    "name_match": true,
+    "facts_status": "conflicts with 'since 2012' claim (unresolved)",
+    "notes": "Incorporated 2025-05-28; ownership to confirm"
+   },
+   {
+    "platform": "Instagram",
+    "url": "https://www.instagram.com/nxtgenairconltd/",
+    "links_to_site": false,
+    "name_match": "spacing variant",
+    "facts_status": "consistent services/area",
+    "notes": "26 followers; no website link seen"
+   },
+   {
+    "platform": "192.com",
+    "url": "https://www.192.com/atoz/business/nottingham-ng15/plumbers/nxtgen-air-conditioning-limited/43839e2889a4a57cc9656230cd2b8864e031918a/comp/",
+    "links_to_site": null,
+    "name_match": true,
+    "facts_status": "not read (403)",
+    "notes": "Seen as search result title only"
+   },
+   {
+    "platform": "Google Business Profile",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "not found/unknown",
+    "notes": "sameAs is bare g.page/"
+   },
+   {
+    "platform": "Facebook",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "not found",
+    "notes": "placeholder link"
+   },
+   {
+    "platform": "Checkatrade/TrustATrader/Yell/Trustpilot/Bark",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "none surfaced",
+    "notes": "not proof of absence"
+   }
+  ],
+  "fact_contradictions": [
+   "Founding 2012 / 12+ years vs incorporation 2025-05-28 (prior trading unconfirmed)",
+   "4.9 from hundreds of reviews vs no reviews found",
+   "Placeholder street address vs service-area business"
+  ]
+ },
+ "to_confirm": [
+  "Company 16480819 belongs to owner",
+  "Trading start date",
+  "Install count",
+  "Review source",
+  "F-Gas/REFCOM/NICEIC registrations",
+  "Hours",
+  "Derby/Long Eaton/Grantham coverage"
+ ]
+}

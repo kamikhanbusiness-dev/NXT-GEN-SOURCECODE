@@ -1,0 +1,179 @@
+{
+ "category": "Schema / Structured Data",
+ "score": 52,
+ "score_basis": "analyst judgement",
+ "pages_analyzed": 26,
+ "blocks": [
+  {
+   "type": "HVACBusiness",
+   "pages": "all 26 pages",
+   "result": "FAIL (data)",
+   "source": "platform/apps/website/src/app/layout.tsx:39-75, rendered at :88"
+  },
+  {
+   "type": "Service (service pages)",
+   "pages": "5",
+   "result": "PASS with warnings (prices shown as exact)",
+   "source": "platform/apps/website/src/app/services/[slug]/page.tsx:66-85"
+  },
+  {
+   "type": "Service (area pages)",
+   "pages": "12",
+   "result": "FAIL (City.postalCode invalid)",
+   "source": "platform/apps/website/src/app/areas/[slug]/page.tsx:57-67 (:66)"
+  },
+  {
+   "type": "BreadcrumbList",
+   "pages": "25 (all except home)",
+   "result": "PASS",
+   "source": "platform/apps/website/src/components/blocks/DetailHero.tsx:63-69; platform/apps/website/src/components/blocks/CmsPage.tsx:38-52"
+  },
+  {
+   "type": "FAQPage",
+   "pages": "14 (home; /areas and 12 area pages share one set)",
+   "result": "Info only",
+   "source": "platform/apps/website/src/components/blocks/DataBlocks.tsx:199-205; area pages via app/areas/[slug]/page.tsx:152"
+  },
+  {
+   "type": "ImageGallery (/our-work)",
+   "pages": "1",
+   "result": "FAIL (contentLocation is a string; expects Place)",
+   "source": "platform/apps/website/src/components/blocks/ProjectsBlock.tsx:37-51 (:48)"
+  },
+  {
+   "type": "ImageGallery (case study)",
+   "pages": "1",
+   "result": "PASS (no Google rich result)",
+   "source": "platform/apps/website/src/app/our-work/[slug]/page.tsx:82-99"
+  }
+ ],
+ "findings": [
+  {
+   "id": "SCHEMA-01",
+   "severity": "Critical",
+   "title": "Placeholder address in HVACBusiness on all 26 pages",
+   "evidence": "streetAddress 'Unit 1, Example Business Park', postalCode 'NG1 1AA'; same text in footer and contact page. hideStreet is false and layout.tsx:58 always emits postalCode.",
+   "recommendation": "Hub -> Site settings -> Contact: hide street, clear street and postcode. Code: make postalCode conditional (layout.tsx:55-58) and confirm the settings validator allows an empty postcode; also fix addressLine at lib/cms/site-view.ts:29. Do before enabling indexing."
+  },
+  {
+   "id": "SCHEMA-02",
+   "severity": "High",
+   "title": "Empty sameAs URLs",
+   "evidence": "sameAs includes https://g.page/ and https://facebook.com/.",
+   "recommendation": "Hub -> Site settings -> Social: clear both until real profile URLs exist (layout.tsx:69 already drops empty values)."
+  },
+  {
+   "id": "SCHEMA-03",
+   "severity": "High",
+   "title": "Unconfirmed opening hours and founding year in markup",
+   "evidence": "openingHoursSpecification is placeholder; foundingDate '2012' unverified.",
+   "recommendation": "Hub -> Site settings -> Hours / Trust: clear until Ian confirms (layout.tsx:52, 63-68)."
+  },
+  {
+   "id": "SCHEMA-04",
+   "severity": "High",
+   "title": "Unconfirmed trust claims in markup and copy",
+   "evidence": "HVACBusiness.description says 'F-Gas certified' on all 26 pages; home FAQ answer asserts all engineers hold F-Gas certification; home/about show 'Rated 4.9 out of 5 by hundreds' plus REFCOM/NICEIC.",
+   "recommendation": "Hub -> Site settings -> SEO description, and home/about page blocks: remove until evidenced. Publishing unsubstantiated ratings carries UK consumer-protection/ASA risk (not legal advice; have the client check)."
+  },
+  {
+   "id": "SCHEMA-05",
+   "severity": "Medium",
+   "title": "Invalid postalCode on City; compound place names",
+   "evidence": "12 area Service blocks put 'NG18, NG19' etc. on City.postalCode, which is not a City property. Names such as 'Arnold & Mapperley', 'Nottingham City', 'Derby (East)' are not place names.",
+   "recommendation": "Remove the spread at areas/[slug]/page.tsx:66. Use real place names (split compounds) in layout.tsx:62 and services/[slug]/page.tsx:74."
+  },
+  {
+   "id": "SCHEMA-06",
+   "severity": "Medium",
+   "title": "Unconfirmed areas in areaServed",
+   "evidence": "Derby, Long Eaton, Grantham appear in HVACBusiness, service and area markup.",
+   "recommendation": "Hub -> Areas: unpublish until Q-14 is answered."
+  },
+  {
+   "id": "SCHEMA-07",
+   "severity": "Medium",
+   "title": "'From' prices marked up as fixed prices",
+   "evidence": "Pages say 'from GBP 1,600 - 2,200'; markup says price 1600.00.",
+   "recommendation": "services/[slug]/page.tsx:77-82: use priceSpecification with minPrice/maxPrice when unit is 'from'."
+  },
+  {
+   "id": "SCHEMA-08",
+   "severity": "Low",
+   "title": "ImageGallery contentLocation is a string",
+   "evidence": "ProjectsBlock.tsx:48; value 'West BridgeFord' is also misspelt.",
+   "recommendation": "Emit {'@type':'Place','name':...}; Hub -> Projects: correct to 'West Bridgford'."
+  },
+  {
+   "id": "SCHEMA-09",
+   "severity": "Low",
+   "title": "No logo/image on HVACBusiness",
+   "evidence": "site.logoUrl is empty; /brand/logo-stacked.jpg returns 200.",
+   "recommendation": "Hub -> Site settings -> Identity: set logo."
+  },
+  {
+   "id": "SCHEMA-10",
+   "severity": "Low",
+   "title": "Generic geo point",
+   "evidence": "52.9548,-1.1581 is a city-centre default; an SAB has no public premises.",
+   "recommendation": "Hub: clear geo (layout.tsx:61 then omits it)."
+  },
+  {
+   "id": "SCHEMA-11",
+   "severity": "Low",
+   "title": "No WebSite node",
+   "evidence": "Home page has no WebSite markup for the site name.",
+   "recommendation": "Add WebSite (see fixes/01) on the home page."
+  },
+  {
+   "id": "SCHEMA-12",
+   "severity": "Info",
+   "title": "FAQPage markup present (14 pages)",
+   "evidence": "Google retired FAQ rich results on 7 May 2026. No SERP benefit; AI benefit unconfirmed. Area FAQ set is identical across /areas and area pages.",
+   "recommendation": "Keep or remove; no action required. If kept, correct unverified answers (F-Gas, survey times, travel charges)."
+  },
+  {
+   "id": "SCHEMA-13",
+   "severity": "Info",
+   "title": "Self-serving AggregateRating path in code",
+   "evidence": "layout.tsx:70-73 emits aggregateRating if Hub enables showRating; currently off. CMS snapshot holds ratingValue 4.9. Google does not show stars for self-serving LocalBusiness reviews.",
+   "recommendation": "Keep showRating off; consider deleting the branch."
+  }
+ ],
+ "opportunities": [
+  "WebSite on home (site name)",
+  "ImageObject/caption on case-study images (alt text missing on the sample)",
+  "BlogPosting code exists (blog/[slug]/page.tsx:61-79) but 0 posts; when publishing, give Organization author a url, and prefer a named Person author",
+  "VideoObject if job videos are embedded",
+  "QAPage/HowTo: not recommended"
+ ],
+ "unconfirmed_facts": [
+  "Trading address: 'Unit 1, Example Business Park, NG1 1AA' is a placeholder (SAB: publish no street or postcode)",
+  "Opening hours (Mon-Fri 8-6, Sat 9-2, Sunday emergencies) are placeholders",
+  "Google Business Profile URL and Facebook URL (https://g.page/ and https://facebook.com/ are empty)",
+  "foundingDate 2012 (in live JSON-LD) is unverified",
+  "geo 52.9548,-1.1581 looks like a generic city-centre point; not a premises",
+  "Coverage of Derby, Long Eaton and Grantham (Q-14)",
+  "F-Gas, REFCOM, NICEIC accreditation claims (Q-13)",
+  "'Rated 4.9 out of 5 by hundreds of happy homeowners and businesses' visible on home and about, while the SEO strategy records 0 reviews on site",
+  "Service prices (GBP 1,600 / 3,200 / 2,200 / 95 / 89) are published on the site but not confirmed by the owner in the audit context",
+  "Company registration of 'NXTGEN Air Conditioning Ltd' (not checked against Companies House)"
+ ],
+ "fix_files": [
+  {
+   "path": "fixes/01-organization-schema.jsonld",
+   "types": [
+    "HVACBusiness",
+    "WebSite"
+   ],
+   "target": "sitewide (replaces layout.tsx block)"
+  },
+  {
+   "path": "fixes/02-service-installation-schema.jsonld",
+   "types": [
+    "Service"
+   ],
+   "target": "/services/installation"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+NXTGEN - proposed launch robots.txt and llms.txt (drafted 2026-12-22, not deployed)
+
+=====================================================================
+1. robots.txt at launch  (worth doing - required)
+=====================================================================
+No code change is needed. platform/apps/website/src/app/robots.ts already emits the right
+rules when indexing is on. At launch: set NXTGEN_ALLOW_INDEXING=true on Vercel, redeploy,
+and check that https://nxtgenairconltd.com/robots.txt reads:
+
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Host: https://nxtgenairconltd.com
+Sitemap: https://nxtgenairconltd.com/sitemap.xml
+
+This one group allows search crawlers, user-triggered agents AND training crawlers.
+Named per-agent groups are not needed.
+
+OPTIONAL, owner's decision only: to opt out of model training while staying available to
+search and to agents acting for customers, add these groups. (A named group replaces the
+"*" group for that crawler.) Blocking training does not affect Google Search.
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+Disallow: /
+
+Content-Signal lines are not included: it is an unadopted policy (IETF individual draft
+expired 2026-04-04; matrix checked 2026-09-23) with no confirmed effect, and Next's
+robots.ts cannot emit it without being replaced by a route handler.
+
+=====================================================================
+2. llms.txt  (nice to have, about 5 minutes)
+=====================================================================
+Save the block below as platform/apps/website/public/llms.txt
+
+----- begin llms.txt -----
+# NXTGEN Air Conditioning Ltd
+
+> Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire.
+
+Phone: 07970 070021
+Email: sales@nxtgenairconltd.com
+
+## Services
+
+- [Installation](https://nxtgenairconltd.com/services/installation)
+- [Servicing and maintenance](https://nxtgenairconltd.com/services/servicing)
+- [Repairs and breakdowns](https://nxtgenairconltd.com/services/repairs)
+- [Home air conditioning](https://nxtgenairconltd.com/services/domestic)
+- [Commercial air conditioning](https://nxtgenairconltd.com/services/commercial)
+
+## Quotes and contact
+
+- [Instant quote estimator](https://nxtgenairconltd.com/get-a-quote): indicative price range; a fixed price follows a survey
+- [Contact](https://nxtgenairconltd.com/contact)
+- [Areas covered](https://nxtgenairconltd.com/areas)
+
+## Optional
+
+- [Loft bedroom installation case study](https://nxtgenairconltd.com/our-work/loft-bedroom-air-conditioning)
+- [Instagram](https://www.instagram.com/nxtgenairconltd/)
+----- end llms.txt -----
+
+TO CONFIRM before adding any of these (deliberately left out): F-Gas certification and
+accreditations, opening hours, address, founding year, prices, Derby / Long Eaton /
+Grantham coverage. The linked pages currently carry some of these claims.

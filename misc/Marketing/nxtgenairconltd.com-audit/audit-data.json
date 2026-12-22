@@ -1,0 +1,1462 @@
+{
+ "meta": {
+  "domain": "nxtgenairconltd.com",
+  "url": "https://nxtgenairconltd.com/",
+  "audit_date": "2026-12-22",
+  "pages_crawled": 26,
+  "html_pages": 26,
+  "sitemap_urls": 26,
+  "data_sources": [
+   "page_checks",
+   "render_page (Playwright)",
+   "transport_check",
+   "Lighthouse 13.8 (local lab)",
+   "Playwright screenshots",
+   "WebSearch",
+   "Companies House (public register)"
+  ],
+  "unavailable": [
+   "GSC",
+   "GA4",
+   "CrUX",
+   "PageSpeed Insights API (429)",
+   "DataForSEO",
+   "Bing Webmaster",
+   "Common Crawl (download limit exceeded)"
+  ]
+ },
+ "summary": {
+  "health_score": 45.2,
+  "business_type": "Local Service: service-area HVAC business (Nottinghamshire)",
+  "top_findings": [
+   "Site is invisible to search: robots.txt Disallow: / (deliberate pre-launch)",
+   "Unsupported trust claims (4.9 rating from 'hundreds', 1,500+ systems, 12+ years, REFCOM/NICEIC) with 0 reviews and a company incorporated May 2025",
+   "Placeholder address, phone (0115 000 0000), hours and social links published in copy and schema",
+   "No privacy/cookie policy; thin, templated service and area pages; one real photo",
+   "No Google Business Profile found; brand not grounded in search"
+  ],
+  "quick_wins": [
+   "Remove unverifiable claims and placeholder data in the Hub (1-2 h)",
+   "Paste the 26 title/description rows from fixes/04",
+   "Swap HVACBusiness JSON-LD for fixes/01 and make postalCode/geo conditional",
+   "Fix PageFallback min-height (CLS 0.30 → about 0)",
+   "Mobile-menu contrast and header phone clipping (two Tailwind classes)"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 40,
+   "weight": 22,
+   "what_works": [
+    "TLS 1.3, HSTS, nosniff, Referrer-Policy and Permissions-Policy on every response",
+    "http:// and www. 308 to https apex in one hop",
+    "Self-referencing canonicals on all 26 pages; lang en-GB; one H1 per page",
+    "Valid XML sitemap declared in robots.txt (26 URLs)"
+   ],
+   "findings": [
+    {
+     "title": "Whole site blocked by robots.txt (Disallow: /) while every page says index, follow",
+     "severity": "Critical",
+     "description": "Live robots.txt is 'User-Agent: * Disallow: /' because NXTGEN_ALLOW_INDEXING=false on Vercel (src/app/robots.ts:7). Google, Bing and AI search cannot crawl any page. Deliberate pre-launch, but it is the single blocker for all organic visibility.",
+     "recommendation": "After the business-data and trust-claim fixes are live, set NXTGEN_ALLOW_INDEXING=true on the Vercel website project (production) and redeploy.",
+     "effort": "Low",
+     "surface": "Hosting/DNS",
+     "verify_check": "curl https://nxtgenairconltd.com/robots.txt shows Allow / and the Sitemap line; GSC URL Inspection shows 'Crawl allowed: Yes'."
+    },
+    {
+     "title": "No privacy, terms or cookie policy; footer links point to /contact",
+     "severity": "High",
+     "description": "/privacy, /privacy-policy, /terms, /cookies and /cookie-policy all return HTTP 200 with a noindex not-found page. The footer 'Privacy Policy' and 'Cookie Policy' links and the form consent link go to /contact. The site collects personal data through the contact and quote forms.",
+     "recommendation": "Publish a privacy policy (UK GDPR) and a cookie policy and link them from the footer and forms.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "/privacy-policy returns 200 with real policy text; footer link targets it."
+    },
+    {
+     "title": "Soft 404s: unknown URLs return HTTP 200",
+     "severity": "Medium",
+     "description": "Unknown one-segment and slug URLs (e.g. /areas/xyz, /privacy-policy, /llms.txt, /favicon.ico, /home) return 200 with a noindex not-found page, because notFound() fires after streaming starts (app/[slug]/page.tsx, areas/[slug]/page.tsx). Multi-segment paths return 404.",
+     "recommendation": "Return a real 404 for unknown slugs before streaming (validate the slug in proxy.ts or outside the Suspense boundary).",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -o /dev/null -w '%{http_code}' https://nxtgenairconltd.com/areas/xyz returns 404."
+    },
+    {
+     "title": "Page bodies streamed into a hidden block outside <main>",
+     "severity": "Medium",
+     "description": "On the 18 slug pages (12 areas, 5 services, 1 case study) <main> holds only a skeleton; the H1 and body sit in <div hidden id='S:1'> at the end of <body> and are swapped in by script. Google renders this fine; non-JS crawlers and simple checkers see an 8-word <main>. Text is present in the raw HTML (Mansfield about 460 words).",
+     "recommendation": "For known slugs, render the content without a Suspense fallback (or read params outside the boundary) so it is in <main> in the initial HTML.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Raw HTML of /areas/mansfield has the H1 inside <main>; page_checks.py word_count > 200."
+    },
+    {
+     "title": "Empty /blog is indexable, in the sitemap and linked sitewide",
+     "severity": "Medium",
+     "description": "/blog has 0 posts (79 words) but is in sitemap.xml and the main nav.",
+     "recommendation": "Set /blog to noindex in the Hub until the first post is published (this also drops it from the sitemap), or publish the cost-guide pillar first.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "/blog absent from sitemap.xml or has at least 1 post."
+    },
+    {
+     "title": "Sitemap lastmod is the generation time for services and areas",
+     "severity": "Low",
+     "description": "17 service and area URLs share lastmod 2026-12-22T02:29:29Z; those entries also skip the noindex filter (platform/apps/backend/src/application/content/public-cms.queries.ts:111-127).",
+     "recommendation": "Use each record's updated_at and exclude noindex records.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "lastmod values differ by page and match the Hub edit dates."
+    },
+    {
+     "title": "Three areas and the case study get few internal links",
+     "severity": "Low",
+     "description": "Derby, Grantham and Southwell get about 6 inlinks against 17 for most areas (nearby list slices the first 8, areas/[slug]/page.tsx:52). The only case study is nearly orphaned.",
+     "recommendation": "Link nearby areas by geography instead of list order; link the case study from /services/domestic and /areas/west-bridgford.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Re-crawl: every area page has at least 10 inlinks."
+    },
+    {
+     "title": "No Content-Security-Policy",
+     "severity": "Low",
+     "description": "All other security headers pass; CSP absent (next.config.ts notes nonce work is pending).",
+     "recommendation": "Add a CSP with nonces when GA4 goes in.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Response has a content-security-policy header."
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 30,
+   "weight": 23,
+   "what_works": [
+    "Instant quote tool shows a live VAT-inclusive price before asking for contact details (competitors show none)",
+    "Published 'from' prices",
+    "Clear service split: installation, servicing, repairs, domestic, commercial"
+   ],
+   "findings": [
+    {
+     "title": "Unsupported trust claims published as fact",
+     "severity": "Critical",
+     "description": "Home, /about and /services say 'Rated 4.9 out of 5 by hundreds of happy homeowners and businesses'; home also claims '1,500+ systems installed', '12+ years', 'since 2012', 'F-Gas, REFCOM and NICEIC accredited', 'fully insured' and a 7-year warranty. The site has 0 reviews; accreditations are open question Q-13; Companies House shows NXTGEN AIR CONDITIONING LIMITED (16480819) incorporated 28 May 2025. The figures trace to seed placeholders (platform/scripts/content/source/site.ts:44-49 'replace with real figures'; content/cms-snapshot.json:47,381,396). Unsubstantiated review and accreditation claims carry UK consumer-protection (CMA/ASA) risk.",
+     "recommendation": "Remove every claim Ian cannot evidence before indexing is switched on; replace with verifiable facts (registration numbers, real review count once GBP exists). Not legal advice.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "grep of the live HTML finds no '4.9', '1,500', 'REFCOM', 'NICEIC' unless backed by a register entry or real reviews."
+    },
+    {
+     "title": "Placeholder contact data on live pages",
+     "severity": "Critical",
+     "description": "Footer, contact page and JSON-LD show 'Unit 1, Example Business Park, NG1 1AA'. The /contact meta description says 'Call 0115 000 0000' (cms-snapshot.json:67,837) while the real number is 07970 070021.",
+     "recommendation": "Hub → Site settings: hideStreet, remove street/postcode; Hub → Pages → Contact: fix the description (see fixes/04-titles-and-descriptions.csv).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "No 'Example Business Park' or '0115 000 0000' in any page."
+    },
+    {
+     "title": "Thin service pages and templated area pages",
+     "severity": "High",
+     "description": "Service pages carry about 150-195 words of main content. The 12 area pages carry 231-254 words each and only 15-30% of each is unique (Mansfield vs Beeston about 88% identical once the town name is normalised). Competitor service/city pages run about 900-2,000 words.",
+     "recommendation": "Rewrite each service page to 600-900 words with process, prices, brands and a photo; give each area page local proof (jobs done there, postcodes, travel time, a local photo). Start with Mansfield, West Bridgford and Nottingham.",
+     "effort": "High",
+     "surface": "Codebase/CMS",
+     "verify_check": "Every area page has at least 60% unique text (5-word shingles) and at least one local job or photo."
+    },
+    {
+     "title": "Almost no first-hand evidence (E-E-A-T)",
+     "severity": "High",
+     "description": "One real photo across 26 pages; one 87-word case study; 'Meet the Team' shows four cards all labelled 'Team member'; the owner is never named.",
+     "recommendation": "Add Ian's name and photo, real job photos per service, and 3-5 short case studies with location and system installed.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "About page names the owner; at least 5 real job photos across service pages."
+    },
+    {
+     "title": "Planning-permission FAQ may be incomplete",
+     "severity": "High",
+     "description": "The home FAQ answer omits conditions the Planning Portal lists (units used solely for cooling are excluded from permitted development; MCS 020(a) noise standard). The source page covers heat pumps, so the right wording for air-to-air units needs checking.",
+     "recommendation": "Re-check against the Planning Portal and current MHCLG guidance and reword with a source link.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "FAQ answer cites the current official source."
+    },
+    {
+     "title": "Cross-page fact contradictions",
+     "severity": "Medium",
+     "description": "'Since 2012' vs '12+ years'; two different phone numbers; visible hours include Sunday call-outs but JSON-LD does not; the /areas description omits Newark, Southwell and Grantham; 'West BridgeFord' typo in the case-study title, description and cards.",
+     "recommendation": "Fix in the Hub once facts are confirmed; correct the typo now.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "One phone number, one set of hours, sitewide."
+    },
+    {
+     "title": "FAQ answers mostly missing from the HTML",
+     "severity": "Medium",
+     "description": "Only the first (open) accordion answer is in the page HTML and rendered DOM; the rest exist only in JSON-LD and the script payload.",
+     "recommendation": "Add forceMount to the accordion content (components/blocks/DataBlocks.tsx:228, components/ui/accordion.tsx:65) and hide closed panels with CSS.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "All FAQ answers are present in the raw HTML."
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 55,
+   "weight": 20,
+   "what_works": [
+    "Unique titles and descriptions on all 26 pages",
+    "Titles lead with the service + town",
+    "One H1 per page, no heading-level skips"
+   ],
+   "findings": [
+    {
+     "title": "Eight titles exceed 60 characters",
+     "severity": "Medium",
+     "description": "/our-work (80), /areas (74), the case study (74), /services/installation (66), /services/commercial (64), /get-a-quote (63), /services (62), /areas/arnold (61).",
+     "recommendation": "Use the proposed titles in fixes/04-titles-and-descriptions.csv (all at most 60 characters).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "page_checks.py shows no title-too-long."
+    },
+    {
+     "title": "Service meta descriptions are 68-85 characters; repairs and servicing titles omit 'air conditioning'",
+     "severity": "Medium",
+     "description": "Service descriptions are one-line straplines; 'Repairs & Breakdowns Nottingham' and 'Servicing & Maintenance Nottingham' lack the head term.",
+     "recommendation": "Paste the CSV rows into Hub → SEO for each service.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Descriptions 120-155 characters."
+    },
+    {
+     "title": "Homepage and /areas/nottingham target the same query",
+     "severity": "Low",
+     "description": "Both aim at 'air conditioning Nottingham'.",
+     "recommendation": "Keep the homepage as the target; refocus /areas/nottingham on the city postcodes and districts, linking up to the homepage.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Distinct titles and H1s."
+    },
+    {
+     "title": "'Reviews' nav link points to a missing anchor",
+     "severity": "Medium",
+     "description": "Header link /#reviews has no matching id on the homepage.",
+     "recommendation": "Remove the link until real reviews exist, or add the section with a real Google reviews feed.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Link removed or anchor exists."
+    },
+    {
+     "title": "Quote CTAs on repairs and servicing pages go to the installation-only quote wizard",
+     "severity": "High",
+     "description": "Someone with a broken unit is sent to an installation estimator.",
+     "recommendation": "Point repairs/servicing CTAs to a callback or contact form with the service preselected.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "CTA target matches page intent."
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 52,
+   "weight": 10,
+   "what_works": [
+    "All JSON-LD parses and is server-rendered",
+    "#business @id resolves on every page",
+    "BreadcrumbList on 25 pages passes"
+   ],
+   "findings": [
+    {
+     "title": "Placeholder address, geo, hours, founding year and sameAs in HVACBusiness on all 26 pages",
+     "severity": "Critical",
+     "description": "app/layout.tsx:39-75 always emits postalCode and geo (:58, :61) even with hideStreet; sameAs contains empty g.page/ and facebook.com/; openingHours and foundingDate 2012 are unconfirmed; the description says 'F-Gas certified'.",
+     "recommendation": "Replace with fixes/01-organization-schema.jsonld (service-area business: no street or postcode, verified phone and email, areaServed list). Make postalCode/geo conditional in layout.tsx.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Rich Results Test on / shows no placeholder values."
+    },
+    {
+     "title": "Area-page Service markup: postalCode on City; compound names",
+     "severity": "Medium",
+     "description": "areas/[slug]/page.tsx:66 puts postcode prefixes on a City; names like 'Arnold & Mapperley' are used as City names.",
+     "recommendation": "Use areaServed as Place/City with name only, or a GeoCircle; split compound names.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Schema validator shows no warnings on area pages."
+    },
+    {
+     "title": "Unconfirmed areas in areaServed; 'from' prices marked up as exact prices",
+     "severity": "Medium",
+     "description": "Derby and Long Eaton are listed while coverage is unconfirmed; Offer price uses 'from' prices as fixed.",
+     "recommendation": "Drop unconfirmed areas; use priceSpecification with minPrice or omit prices.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "areaServed matches confirmed coverage."
+    },
+    {
+     "title": "Missing logo and WebSite node; /our-work ImageGallery contentLocation is a string",
+     "severity": "Low",
+     "description": "/brand/logo-stacked.jpg exists but is unused in markup.",
+     "recommendation": "Add logo/image and a WebSite node (included in the fix file); make contentLocation a Place.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Validator passes."
+    },
+    {
+     "title": "FAQPage markup on 14 pages",
+     "severity": "Info",
+     "description": "Google retired FAQ rich results for all sites on 7 May 2026. Harmless; no SERP feature.",
+     "recommendation": "No action needed.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "n/a"
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 74,
+   "weight": 10,
+   "what_works": [
+    "Lab LCP 1.1-2.1 s mobile on home, Mansfield and quote; desktop 0.7-1.4 s",
+    "Home and quote CLS about 0",
+    "Images WebP with srcset via next/image"
+   ],
+   "findings": [
+    {
+     "title": "Footer layout shift (CLS 0.30) on service and area pages",
+     "severity": "High",
+     "description": "The Suspense skeleton is only min-h-[70vh] (components/blocks/PageFallback.tsx:4), so the footer paints and is pushed down when the streamed content arrives. Measured on /services/installation and /areas/mansfield (desktop and 412px).",
+     "recommendation": "Make the fallback at least min-h-screen, or remove the fallback for known slugs (same fix as the streaming finding).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Lighthouse/Playwright CLS < 0.1 on both pages."
+    },
+    {
+     "title": "Hero content animates in from opacity 0",
+     "severity": "Medium",
+     "description": "app/globals.css:41-48, HeroBlocks.tsx:52-54, DetailHero.tsx:27 delay the hero paint (LCP).",
+     "recommendation": "Render the H1 and hero copy visible at first paint; animate only decoration.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "LCP element is the hero and paints < 2.5 s on mobile."
+    },
+    {
+     "title": "Slow HTML on some loads",
+     "severity": "Medium",
+     "description": "TTFB 0.27-1.9 s in Lighthouse, one run 4.2 s; lib/cms/queries.ts:14 uses cacheLife('minutes'). Cause likely, not proven; requests from this test machine entered Vercel outside the UK.",
+     "recommendation": "Use a longer cacheLife with the existing on-publish revalidation.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Repeated TTFB < 0.6 s from a UK location."
+    },
+    {
+     "title": "Large HTML, decorative animations and unused JS",
+     "severity": "Low",
+     "description": "Home 375 KB raw (about 51 KB compressed), DOM 1,574 nodes, about 105-136 KiB unused JavaScript.",
+     "recommendation": "Trim inline SVG and continuous animations; lazy-load the chat widget.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Home HTML < 250 KB raw."
+    },
+    {
+     "title": "INP not measured",
+     "severity": "Info",
+     "description": "No field data (no CrUX; site not indexed). Lab clicks mostly 24-136 ms with outliers of 272-536 ms.",
+     "recommendation": "Re-check with CrUX/PSI 28 days after launch.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "PSI field INP < 200 ms."
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 32,
+   "weight": 10,
+   "what_works": [
+    "Lighthouse Agentic Browsing 2/3 (accessibility tree and CLS pass)",
+    "Phone, email, contact and quote forms are named and usable by agents"
+   ],
+   "findings": [
+    {
+     "title": "All AI crawlers blocked (deliberate pre-launch)",
+     "severity": "High",
+     "description": "Same robots.txt block as Technical. With the current robots.ts, flipping the env var allows search and training bots alike.",
+     "recommendation": "At launch allow search/assistant bots; decide on training bots (fixes/03-robots-or-llms.txt has both options).",
+     "effort": "Low",
+     "surface": "Hosting/DNS",
+     "verify_check": "robots.txt allows OAI-SearchBot, Claude-SearchBot, PerplexityBot."
+    },
+    {
+     "title": "No Google Business Profile, reviews or directory profiles found; brand not grounded",
+     "severity": "High",
+     "description": "Search & Entity Grounding Check: brand appeared in 0/6 queries, domain cited 0/6 ('NXTGEN Air Conditioning' resolves to unrelated NexGen firms). Instagram (26 followers) has no website link.",
+     "recommendation": "Create/verify GBP, link Instagram to the site, add Companies House-consistent details, build 5-10 citations.",
+     "effort": "Medium",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Re-run the 6 queries on 2027-01-21."
+    },
+    {
+     "title": "Low passage citability",
+     "severity": "Medium",
+     "description": "Area pages have 27-45 unique words each; few self-contained answer passages with numbers.",
+     "recommendation": "Add short answer blocks (cost ranges, service intervals, install time) with sources.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Each service page has at least 2 quotable 40-80 word answers."
+    },
+    {
+     "title": "Company details not shown on site",
+     "severity": "Medium",
+     "description": "No company number or registered office in the footer (a UK requirement for limited companies). Companies House 16480819 lists one director whose first name is not Ian, so ownership needs confirming first.",
+     "recommendation": "Confirm with Ian, then add company name, number and registered office to the footer.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Footer shows the registered details."
+    },
+    {
+     "title": "llms.txt absent",
+     "severity": "Low",
+     "description": "/llms.txt returns a 200 HTML not-found page. Optional; Google ignores it; adding it moves Lighthouse Agentic to 3/3.",
+     "recommendation": "Optionally add public/llms.txt from fixes/03-robots-or-llms.txt.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "/llms.txt returns text/plain."
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 55,
+   "weight": 5,
+   "what_works": [
+    "No content image missing alt text",
+    "Decorative SVGs correctly hidden",
+    "WebP + srcset on the one photo"
+   ],
+   "findings": [
+    {
+     "title": "Almost no real photography",
+     "severity": "High",
+     "description": "One real content photo across 26 pages; the rest is SVG illustration.",
+     "recommendation": "Add real job photos (before/after, indoor and outdoor units) to every service page and the main area pages, with descriptive alt text and filenames.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "At least 10 real photos sitewide."
+    },
+    {
+     "title": "24 pages have no og:image",
+     "severity": "Low",
+     "description": "Page-level Open Graph replaces the default image (lib/cms/metadata.ts:29); only home and the case study have one.",
+     "recommendation": "Merge the default og:image into page-level metadata.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Every page has og:image."
+    }
+   ]
+  }
+ ],
+ "keyword_opportunities": {
+  "data_source": "WebSearch (zero-paid-tool fallback)",
+  "note": "Search volume, difficulty and position are unmeasured (no GSC or DataForSEO); WebSearch is US-located, so UK map pack and PAA were not observable.",
+  "items": [
+   {
+    "keyword": "air conditioning nottingham",
+    "cluster": "Core local",
+    "intent": "Commercial",
+    "est_difficulty": "High",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Keep homepage as the only target; add real proof",
+    "target_url": "https://nxtgenairconltd.com/",
+    "rationale": "Head term; directories and established firms; homepage title already matches"
+   },
+   {
+    "keyword": "air conditioning installation nottingham",
+    "cluster": "Core local",
+    "intent": "Transactional",
+    "est_difficulty": "High",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Deepen page (about 200 words now)",
+    "target_url": "https://nxtgenairconltd.com/services/installation",
+    "rationale": "Money term with a published price; page is thin next to rivals"
+   },
+   {
+    "keyword": "home air conditioning nottingham",
+    "cluster": "Domestic",
+    "intent": "Commercial",
+    "est_difficulty": "Medium",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Add bedroom/loft/garden room sections and photos",
+    "target_url": "https://nxtgenairconltd.com/services/domestic",
+    "rationale": "Competitor results are mostly directories or commercial firms"
+   },
+   {
+    "keyword": "bedroom air conditioning nottingham",
+    "cluster": "Domestic",
+    "intent": "Commercial",
+    "est_difficulty": "Low",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Section on domestic page, then blog spoke",
+    "target_url": "new page: /blog/bedroom-air-conditioning",
+    "rationale": "Room-specific searches surfaced only directory and national pages"
+   },
+   {
+    "keyword": "garden room air conditioning / home office air con",
+    "cluster": "Domestic",
+    "intent": "Commercial",
+    "est_difficulty": "Low",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+    "recommended_action": "Blog spoke plus a case study",
+    "target_url": "new page: /blog/garden-room-air-conditioning",
+    "rationale": "No Nottingham-specific result seen"
+   },
+   {
+    "keyword": "loft conversion air conditioning",
+    "cluster": "Domestic",
+    "intent": "Commercial",
+    "est_difficulty": "Low",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Expand the existing case study (about 90 words)",
+    "target_url": "https://nxtgenairconltd.com/our-work/loft-bedroom-air-conditioning",
+    "rationale": "A real job already exists; inferred demand, no SERP checked"
+   },
+   {
+    "keyword": "commercial air conditioning nottingham",
+    "cluster": "Commercial",
+    "intent": "Commercial",
+    "est_difficulty": "High",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Add sectors, process, commercial job",
+    "target_url": "https://nxtgenairconltd.com/services/commercial",
+    "rationale": "Green Cooling and Not Just Cooling are much deeper here"
+   },
+   {
+    "keyword": "server room cooling nottingham",
+    "cluster": "Commercial",
+    "intent": "Commercial",
+    "est_difficulty": "Medium",
+    "opportunity": "Low",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Section on commercial page only",
+    "target_url": "https://nxtgenairconltd.com/services/commercial",
+    "rationale": "Already mentioned on site; inferred demand"
+   },
+   {
+    "keyword": "air conditioning servicing nottingham",
+    "cluster": "Aftercare",
+    "intent": "Transactional",
+    "est_difficulty": "Medium",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Add what is checked, price from hub, frequency FAQ",
+    "target_url": "https://nxtgenairconltd.com/services/servicing",
+    "rationale": "Recurring revenue; year-round"
+   },
+   {
+    "keyword": "air conditioning repair nottingham",
+    "cluster": "Aftercare",
+    "intent": "Transactional",
+    "est_difficulty": "Medium",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+    "recommended_action": "Add fault symptoms, response time (only if true)",
+    "target_url": "https://nxtgenairconltd.com/services/repairs",
+    "rationale": "Urgent intent; rivals advertise 24/7 or 7-day cover"
+   },
+   {
+    "keyword": "air con not cooling",
+    "cluster": "Aftercare",
+    "intent": "Informational",
+    "est_difficulty": "High",
+    "opportunity": "Low",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Troubleshooting lists from US brands",
+    "recommended_action": "Blog spoke, link to repairs",
+    "target_url": "new page: /blog/air-con-not-cooling",
+    "rationale": "US manufacturer pages dominate; support value more than traffic"
+   },
+   {
+    "keyword": "how often should air conditioning be serviced",
+    "cluster": "Aftercare",
+    "intent": "Informational",
+    "est_difficulty": "Medium",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Blog spoke",
+    "target_url": "new page: /blog/how-often-service-air-conditioning",
+    "rationale": "Feeds the servicing page"
+   },
+   {
+    "keyword": "air conditioning mansfield",
+    "cluster": "Area pages",
+    "intent": "Transactional",
+    "est_difficulty": "Medium",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Search returned mostly US Mansfields (tool is US-based)",
+    "recommended_action": "Make page local: job, photo, villages, own FAQ",
+    "target_url": "https://nxtgenairconltd.com/areas/mansfield",
+    "rationale": "Chill Air Conditioning is based there; NXTGEN page is templated"
+   },
+   {
+    "keyword": "air conditioning west bridgford",
+    "cluster": "Area pages",
+    "intent": "Transactional",
+    "est_difficulty": "Low",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Link the real West Bridgford job from this page",
+    "target_url": "https://nxtgenairconltd.com/areas/west-bridgford",
+    "rationale": "Only area with a real job to show"
+   },
+   {
+    "keyword": "air conditioning beeston",
+    "cluster": "Area pages",
+    "intent": "Transactional",
+    "est_difficulty": "Medium",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Checkatrade category page observed",
+    "recommended_action": "Localise",
+    "target_url": "https://nxtgenairconltd.com/areas/beeston",
+    "rationale": "Checkatrade has a Beeston category page"
+   },
+   {
+    "keyword": "air conditioning arnold / mapperley",
+    "cluster": "Area pages",
+    "intent": "Transactional",
+    "est_difficulty": "Low",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Localise",
+    "target_url": "https://nxtgenairconltd.com/areas/arnold",
+    "rationale": "Small-town term; inferred"
+   },
+   {
+    "keyword": "air conditioning newark",
+    "cluster": "Area pages",
+    "intent": "Transactional",
+    "est_difficulty": "Low",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Not checked",
+    "recommended_action": "Localise",
+    "target_url": "https://nxtgenairconltd.com/areas/newark",
+    "rationale": "Inferred; 35 minutes from base"
+   },
+   {
+    "keyword": "how much does air conditioning cost (nottingham)",
+    "cluster": "Before you buy",
+    "intent": "Commercial",
+    "est_difficulty": "Medium",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+    "recommended_action": "Pillar post with real price ranges",
+    "target_url": "new page: /blog/air-conditioning-cost-nottingham",
+    "rationale": "National guides rank; local, installer-priced guide is a gap. Home FAQ already gives a from price"
+   },
+   {
+    "keyword": "do I need planning permission for air conditioning",
+    "cluster": "Before you buy",
+    "intent": "Informational",
+    "est_difficulty": "High",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Council, Planning Portal, gov blog, trade guides",
+    "recommended_action": "Blog spoke; correct the home FAQ",
+    "target_url": "new page: /blog/air-conditioning-planning-permission",
+    "rationale": "Rules changed recently and sources conflict"
+   },
+   {
+    "keyword": "air conditioning running costs UK",
+    "cluster": "Before you buy",
+    "intent": "Informational",
+    "est_difficulty": "High",
+    "opportunity": "Low",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+    "recommended_action": "Blog spoke",
+    "target_url": "new page: /blog/air-conditioning-running-costs",
+    "rationale": "National publishers dominate; useful for sales conversations"
+   },
+   {
+    "keyword": "air to air heat pump grant / air con vs heat pump",
+    "cluster": "Before you buy",
+    "intent": "Commercial",
+    "est_difficulty": "Medium",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "gov.uk, Which?, Checkatrade guides",
+    "recommended_action": "Blog spoke, only after MCS status is confirmed",
+    "target_url": "new page: /blog/air-con-vs-heat-pump",
+    "rationale": "gov.uk lists a 2,500 GBP Boiler Upgrade Scheme grant for air-to-air heat pumps"
+   },
+   {
+    "keyword": "air conditioning installers near me",
+    "cluster": "Core local",
+    "intent": "Transactional",
+    "est_difficulty": "High",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not indexed (robots.txt blocks crawling)",
+    "serp_features": "Map pack expected (not observed)",
+    "recommended_action": "Google Business Profile and reviews, not a new page",
+    "target_url": "Google Business Profile",
+    "rationale": "Decided by proximity, profile and reviews"
+   }
+  ]
+ },
+ "paa_and_questions": {
+  "data_source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "items": [
+   {
+    "question": "How much does air conditioning cost to install?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "partial (one FAQ with a from price)",
+    "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-cost-nottingham",
+    "serp_format": "Price table",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "How much does air con cost to run?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-running-costs",
+    "serp_format": "Worked example",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Do I need planning permission for air conditioning?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "Informational",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "partial; answer omits the cooling-only and MCS 020(a) conditions",
+    "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-planning-permission",
+    "serp_format": "Short answer plus checklist",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Is air conditioning being banned in UK homes?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "Informational",
+    "funnel_stage": "Awareness",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-planning-permission",
+    "serp_format": "One-line answer",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Can air conditioning heat my home in winter?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "yes (home FAQ)",
+    "target_url": "https://nxtgenairconltd.com/blog/air-con-vs-heat-pump",
+    "serp_format": "FAQ",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Can I get a grant for an air-to-air heat pump?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/air-con-vs-heat-pump",
+    "serp_format": "Eligibility list",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "What is the best air conditioning for a bedroom?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/bedroom-air-conditioning",
+    "serp_format": "Comparison",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Is air conditioning noisy?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Consideration",
+    "answered_on_site": "yes (home FAQ)",
+    "target_url": "https://nxtgenairconltd.com/blog/bedroom-air-conditioning",
+    "serp_format": "FAQ",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Why is my air con not cooling or blowing warm air?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Retention",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/air-con-not-cooling",
+    "serp_format": "Step list",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "How often should air conditioning be serviced?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Retention",
+    "answered_on_site": "no",
+    "target_url": "https://nxtgenairconltd.com/blog/how-often-service-air-conditioning",
+    "serp_format": "Short answer",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "How long does installation take?",
+    "source_type": "inferred_question",
+    "intent": "Informational",
+    "funnel_stage": "Decision",
+    "answered_on_site": "yes (home FAQ)",
+    "target_url": "https://nxtgenairconltd.com/services/installation",
+    "serp_format": "FAQ",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   },
+   {
+    "question": "Are your engineers F-Gas certified?",
+    "source_type": "inferred_question",
+    "intent": "Navigational",
+    "funnel_stage": "Decision",
+    "answered_on_site": "claimed, unconfirmed (Q-13)",
+    "target_url": "https://nxtgenairconltd.com/about",
+    "serp_format": "Certificate number",
+    "data_source": "question-mining fallback (no live PAA observed)"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Firms surfacing in WebSearch results for Nottingham/Mansfield category queries whose own pages could be fetched; positions not measured",
+  "competitors": [
+   {
+    "name": "Chill Air Conditioning (Mansfield)",
+    "url": "https://www.chillairconditioning.co.uk/"
+   },
+   {
+    "name": "Not Just Cooling / AirCon Nottingham (Carlton)",
+    "url": "https://airconnottingham-4phho.kinsta.page/"
+   },
+   {
+    "name": "Green Cooling (Nottingham landing page)",
+    "url": "https://greencooling.co.uk/commercial-air-conditioning-installation-in-nottingham/"
+   }
+  ],
+  "dimensions": [
+   {
+    "Dimension": "Landing pages",
+    "NXTGEN": "5 service, 13 area, 1 case study, 0 posts",
+    "Chill Air Conditioning (Mansfield)": "Pages per service, sector and town",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Mainly one landing page seen; commercial and domestic",
+    "Green Cooling (Nottingham landing page)": "Commercial page plus 10 sector pages; no domestic page linked"
+   },
+   {
+    "Dimension": "Depth",
+    "NXTGEN": "Service pages about 150-200 words; area pages near-identical",
+    "Chill Air Conditioning (Mansfield)": "Broad: heat pumps, ventilation, sectors",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Moderate; maintenance plans",
+    "Green Cooling (Nottingham landing page)": "About 850 words and 8 FAQs on the commercial page"
+   },
+   {
+    "Dimension": "Proof",
+    "NXTGEN": "1 job; on-site 4.9 rating and 1,500+ installs claims not evidenced",
+    "Chill Air Conditioning (Mansfield)": "Google review quotes 2021-2024; 3 named job types",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Client logos (national retail brands); no reviews on page seen",
+    "Green Cooling (Nottingham landing page)": "Accreditation badges; no reviews or case studies on the page"
+   },
+   {
+    "Dimension": "Accreditations shown",
+    "NXTGEN": "F-Gas, REFCOM, NICEIC (unconfirmed)",
+    "Chill Air Conditioning (Mansfield)": "MCS, REFCOM, CHAS; Daikin D1 partner",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "None listed on page seen",
+    "Green Cooling (Nottingham landing page)": "ISO 9001/14001, SafeContractor, CHAS"
+   },
+   {
+    "Dimension": "Schema",
+    "NXTGEN": "Present (HVACBusiness, Service, FAQPage, Breadcrumb)",
+    "Chill Air Conditioning (Mansfield)": "Not checked",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Not checked",
+    "Green Cooling (Nottingham landing page)": "Not checked"
+   },
+   {
+    "Dimension": "Pricing / tools",
+    "NXTGEN": "From prices and instant quote tool: clear advantage",
+    "Chill Air Conditioning (Mansfield)": "No prices; free quotes, finance",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "No prices; fixed-price maintenance plans",
+    "Green Cooling (Nottingham landing page)": "No prices"
+   }
+  ]
+ },
+ "content_gaps": [
+  {
+   "topic": "Unevidenced trust claims (4.9 rating from hundreds, 1,500+ systems, 12+ years, F-Gas/REFCOM/NICEIC)",
+   "gap_type": "Trust / proof",
+   "funnel_stage": "Decision",
+   "why_it_matters": "The project notes show 0 reviews on site and unconfirmed accreditations. Publishing these is a legal and reputational risk and weakens E-E-A-T",
+   "recommended_format": "Confirm with Ian or remove (hub and code)",
+   "priority": "Critical",
+   "effort": "Low"
+  },
+  {
+   "topic": "Real reviews and more case studies",
+   "gap_type": "Proof",
+   "funnel_stage": "Decision",
+   "why_it_matters": "One job of about 90 words; rivals show reviews and client names",
+   "recommended_format": "Our Work entry per job with photos",
+   "priority": "High",
+   "effort": "Ongoing"
+  },
+  {
+   "topic": "Local substance on area pages",
+   "gap_type": "Local depth",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Mansfield and Beeston pages are about 88% identical once the town name is normalised; doorway-page risk",
+   "recommended_format": "Job, photo, villages, town FAQ; start Mansfield, West Bridgford, Nottingham",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Cost guide",
+   "gap_type": "Missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Top pre-purchase question; no local guide seen",
+   "recommended_format": "Pillar post with price table",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Planning permission accuracy",
+   "gap_type": "Accuracy / missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Planning Portal: not permitted development if used solely for cooling; must meet MCS 020(a). Home FAQ mentions neither",
+   "recommended_format": "Correct FAQ, then post",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "Service page depth",
+   "gap_type": "Thin content",
+   "funnel_stage": "Decision",
+   "why_it_matters": "About 150-200 words each",
+   "recommended_format": "Process, what is included, FAQs, photos",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Air-to-air heat pump grant",
+   "gap_type": "New topic",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "2,500 GBP grant listed on gov.uk; none of the three competitor pages fetched mentioned it",
+   "recommended_format": "Post; only if NXTGEN is eligible to install under the scheme",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Room use cases (bedroom, loft, garden room)",
+   "gap_type": "Missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Low-competition long tail that suits a domestic sole trader",
+   "recommended_format": "2 posts",
+   "priority": "Medium",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Servicing and fault content",
+   "gap_type": "Missing content",
+   "funnel_stage": "Retention",
+   "why_it_matters": "Year-round demand; supports recurring servicing",
+   "recommended_format": "2 posts",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Case study title typo 'West BridgeFord'",
+   "gap_type": "Quality",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Misspells a target town in title and location",
+   "recommended_format": "Fix in hub",
+   "priority": "High",
+   "effort": "Low"
+  }
+ ],
+ "ai_readiness": {
+  "summary": "Blocked to all crawlers pre-launch; 0/6 brand grounding; agent usability good.",
+  "score": 32,
+  "citability_score": 35,
+  "agentic_fraction": "2/3 (Lighthouse 13.8, mobile and desktop)",
+  "llms_txt": "Missing",
+  "crawlers": {
+   "current": "all blocked",
+   "allow_at_launch": [
+    "Googlebot",
+    "Bingbot",
+    "OAI-SearchBot",
+    "Claude-SearchBot",
+    "PerplexityBot",
+    "Applebot"
+   ],
+   "owner_choice_training": [
+    "GPTBot",
+    "ClaudeBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "CCBot",
+    "cohere-ai"
+   ]
+  }
+ },
+ "assistant_visibility": {
+  "tested_date": "2026-12-22",
+  "recheck_date": "2027-01-21",
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Point-in-time, US-only search tool; results vary by model, session and location.",
+  "queries": [
+   {
+    "query": "NXTGEN Air Conditioning",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "carrier.com",
+     "bbb.org",
+     "rheem.com",
+     "lennox.com",
+     "buildzoom.com",
+     "daikin.co.uk",
+     "hashnode.com"
+    ],
+    "factual_errors": "Resolved to unrelated NexGen firms/products"
+   },
+   {
+    "query": "nxtgenairconltd",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "company-information.service.gov.uk (aviation companies)",
+     "crunchbase.com",
+     "ch-aviation.com",
+     "iata.org"
+    ],
+    "factual_errors": "Treated as typo; aviation results"
+   },
+   {
+    "query": "air conditioning installers Nottingham",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "checkatrade.com",
+     "bark.com",
+     "yell.com",
+     "trustatrader.com",
+     "houzz.co.uk",
+     "greencooling.co.uk"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "air conditioning Mansfield",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "angi.com",
+     "trane.com",
+     "homeadvisor.com",
+     "bookabuilderuk.com"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "how much does it cost to install air conditioning in a loft bedroom Nottingham",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "heatable.co.uk",
+     "myjobquote.co.uk",
+     "checkatrade.com",
+     "britishgas.co.uk",
+     "bark.com"
+    ],
+    "factual_errors": "None observed"
+   },
+   {
+    "query": "air conditioning repair and servicing near Nottingham not cooling",
+    "query_type": "Use-Case",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [
+     "checkatrade.com",
+     "endole.co.uk",
+     "yell.com",
+     "houzz.co.uk",
+     "heatable.co.uk"
+    ],
+    "factual_errors": "None observed"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "canonical_name": "NXTGEN Air Conditioning",
+  "alternate_names": [
+   "NXTGEN AIR CONDITIONING LIMITED",
+   "nxtgenairconltd"
+  ],
+  "profiles": [
+   {
+    "platform": "Companies House",
+    "url": "https://find-and-update.company-information.service.gov.uk/company/16480819",
+    "links_to_site": null,
+    "name_match": true,
+    "facts_status": "conflicts with 'since 2012' claim (unresolved)",
+    "notes": "Incorporated 2025-05-28; ownership to confirm"
+   },
+   {
+    "platform": "Instagram",
+    "url": "https://www.instagram.com/nxtgenairconltd/",
+    "links_to_site": false,
+    "name_match": "spacing variant",
+    "facts_status": "consistent services/area",
+    "notes": "26 followers; no website link seen"
+   },
+   {
+    "platform": "192.com",
+    "url": "https://www.192.com/atoz/business/nottingham-ng15/plumbers/nxtgen-air-conditioning-limited/43839e2889a4a57cc9656230cd2b8864e031918a/comp/",
+    "links_to_site": null,
+    "name_match": true,
+    "facts_status": "not read (403)",
+    "notes": "Seen as search result title only"
+   },
+   {
+    "platform": "Google Business Profile",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "not found/unknown",
+    "notes": "sameAs is bare g.page/"
+   },
+   {
+    "platform": "Facebook",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "not found",
+    "notes": "placeholder link"
+   },
+   {
+    "platform": "Checkatrade/TrustATrader/Yell/Trustpilot/Bark",
+    "url": null,
+    "links_to_site": null,
+    "name_match": null,
+    "facts_status": "none surfaced",
+    "notes": "not proof of absence"
+   }
+  ],
+  "fact_contradictions": [
+   "Site: 'since 2012' / '12+ years'; Companies House 16480819 incorporated 2025-05-28",
+   "Three addresses: site placeholder (NG1 1AA), Companies House registered office (Hucknall NG15), Cylex listing (Beeston NG9)",
+   "Companies House lists one director whose first name is not Ian; ownership to confirm"
+  ]
+ },
+ "fix_kit": {
+  "fixes_dir": "fixes/",
+  "unconfirmed_facts": [
+   "TO CONFIRM: F-Gas company certificate / REFCOM number; NICEIC (likely remove: electrical body)",
+   "TO CONFIRM: founding year / trading history before May 2025; installs count; insurance; warranty length",
+   "TO CONFIRM: real opening hours; Google Business Profile URL; Facebook page (or remove)",
+   "TO CONFIRM: Derby and Long Eaton coverage (Grantham, Newark, Southwell confirmed 17 Dec, R-14)",
+   "TO CONFIRM: company ownership and whether to show Companies House number and registered office",
+   "TO CONFIRM: owner name/photo for About; 'family business' claim"
+  ],
+  "files": [
+   {
+    "filename": "01-organization-schema.jsonld",
+    "type": "jsonld",
+    "title": "HVACBusiness (service-area) + WebSite JSON-LD",
+    "target": "app/layout.tsx (replaces current block)",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "02-service-installation-schema.jsonld",
+    "type": "jsonld",
+    "title": "Service JSON-LD example (installation)",
+    "target": "services/[slug]/page.tsx",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "03-robots-or-llms.txt",
+    "type": "txt",
+    "title": "Launch robots.txt options + llms.txt draft",
+    "target": "app/robots.ts / public/llms.txt",
+    "impact": "Medium",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "04-titles-and-descriptions.csv",
+    "type": "csv",
+    "title": "26 title/description rows",
+    "target": "Hub → SEO per page",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": true
+   },
+   {
+    "filename": "05-copy-and-offsite.md",
+    "type": "md",
+    "title": "Claims to remove, replacement copy, off-site profile text",
+    "target": "Hub + GBP/Instagram",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   }
+  ]
+ },
+ "supplementary": {
+  "backlinks": {
+   "status": "unavailable",
+   "note": "Common Crawl lookup exceeded the 500 MiB download limit; no Bing credentials. A domain launched in 2026 and blocked from crawling is expected to have very few links."
+  },
+  "sxo": {
+   "page_scores": {
+    "/": 50,
+    "/services/installation": 45,
+    "/areas/mansfield": 39,
+    "/get-a-quote": 41
+   },
+   "persona_scores": {
+    "homeowner_bedroom": {
+     "/": 71,
+     "/services/installation": 64,
+     "/areas/mansfield": 46,
+     "/get-a-quote": 73
+    },
+    "small_business": {
+     "/": 55,
+     "/services/installation": 42,
+     "/areas/mansfield": 51,
+     "/get-a-quote": 53
+    },
+    "broken_unit": {
+     "/": 54,
+     "/services/installation": 25,
+     "/areas/mansfield": 46,
+     "/get-a-quote": 19
+    }
+   },
+   "serp": [
+    {
+     "query": "air conditioning installation Nottingham",
+     "dominant": "local service page",
+     "confidence": 1.0,
+     "nxtgen": "/services/installation",
+     "mismatch": "ALIGNED (depth gap)"
+    },
+    {
+     "query": "air conditioning Mansfield",
+     "dominant": "directory",
+     "confidence": 0.7,
+     "nxtgen": "/areas/mansfield",
+     "mismatch": "MEDIUM"
+    },
+    {
+     "query": "air con servicing Nottingham",
+     "dominant": "local service page",
+     "confidence": 0.67,
+     "nxtgen": "/services/servicing",
+     "mismatch": "ALIGNED (depth gap)"
+    },
+    {
+     "query": "air conditioning cost uk",
+     "dominant": "cost guide",
+     "confidence": 0.9,
+     "nxtgen": null,
+     "mismatch": "CRITICAL"
+    }
+   ]
+  },
+  "visual_mobile": {
+   "summary": "H1 and a call/quote action are above the fold on all four tested pages at 375x812; no horizontal overflow at 320-1920; WCAG 2.2 SC 2.5.8 passes.",
+   "issues": [
+    "High: mobile menu 'AIR CON' and 'SERVICE AREAS' about 1.2:1 contrast (Header.tsx:388, add text-white)",
+    "High: header phone number clipped at 1280 and 1366px (Header.tsx:182)",
+    "Medium: home hero buttons cut off at 768px (HeroBlocks.tsx:41)",
+    "Medium: chat button covers 'Details' on the quote estimate bar at 640-1023px (ChatWidget.tsx:55)",
+    "Medium: text clipped at 320px in the home H1 and inner-page hero (WCAG 1.4.10)",
+    "Medium: area-page map leaves a blank strip on desktop (CoverageMap.tsx:34, add h-full)",
+    "Low: quote form's first choice below the mobile fold; chat button overlaps content on phones; 9.6px logo tagline"
+   ],
+   "screenshots_dir": "screenshots/"
+  }
+ },
+ "limitations": [
+  "robots.txt blocks crawling; the owner authorised fetching the 26 sitemap URLs directly (bundled crawler reached 0 pages).",
+  "No GSC, GA4, CrUX or DataForSEO: no traffic, ranking, field CWV or keyword-volume data.",
+  "WebSearch is US-located: UK map pack, PAA and AI Overviews were not observable; competitor positions unmeasured.",
+  "Performance is lab-only (Lighthouse 13.8 local; PSI API rate-limited).",
+  "Backlinks not measured (Common Crawl download limit).",
+  "Yell, Checkatrade and Cylex refused fetches; 'not found' off-site does not mean absent."
+ ],
+ "recheck": {
+  "target_date": "2027-01-21",
+  "checks": [
+   "Re-run the 6 grounding queries",
+   "Rich Results Test on /, /services/installation, /areas/mansfield",
+   "GSC Coverage: indexed pages vs 26 submitted",
+   "robots.txt allows / and lists the sitemap",
+   "CLS < 0.1 on service and area pages",
+   "GBP verified and at least 5 Google reviews"
+  ]
+ },
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     "Remove unsupported claims (rating, installs, years, accreditations) unless Ian evidences them",
+     "Replace placeholder address/phone/hours/social links; SAB mode; conditional postalCode/geo",
+     "Publish privacy + cookie policy; fix footer links",
+     "Paste titles/descriptions (fixes/04); deploy JSON-LD (fixes/01)",
+     "Turn indexing on; GSC + Bing; submit sitemap"
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     "Create and verify Google Business Profile; start review requests",
+     "Fix CLS (PageFallback), streaming outside <main>, soft 404s, FAQ forceMount",
+     "Mobile-menu contrast, header phone clipping, hero buttons at 768px",
+     "Repairs/servicing CTAs to a callback form; remove /#reviews link"
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     "Rewrite 5 service pages (600-900 words, photos, process, prices)",
+     "Local proof on Mansfield, West Bridgford, Nottingham, Beeston area pages",
+     "Publish the cost-guide pillar + 2 posts; 3-5 case studies",
+     "5-10 citations with consistent NAP"
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     "GA4 key events (phone_click, quote_submitted); monthly GSC review",
+     "30-day recheck on 2027-01-21"
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/",
+  "fixes_dir": "fixes/"
+ }
+}

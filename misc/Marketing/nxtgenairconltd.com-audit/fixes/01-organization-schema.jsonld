@@ -1,0 +1,86 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HVACBusiness",
+      "@id": "https://nxtgenairconltd.com/#business",
+      "name": "NXTGEN Air Conditioning",
+      "legalName": "NXTGEN Air Conditioning Limited",
+      "description": "Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire.",
+      "url": "https://nxtgenairconltd.com",
+      "telephone": "+447970070021",
+      "email": "sales@nxtgenairconltd.com",
+      "logo": "https://nxtgenairconltd.com/brand/logo-stacked.jpg",
+      "image": "https://nxtgenairconltd.com/brand/logo-stacked.jpg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Nottingham",
+        "addressRegion": "Nottinghamshire",
+        "addressCountry": "GB"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Nottingham"
+        },
+        {
+          "@type": "Place",
+          "name": "West Bridgford"
+        },
+        {
+          "@type": "Place",
+          "name": "Beeston"
+        },
+        {
+          "@type": "Place",
+          "name": "Arnold"
+        },
+        {
+          "@type": "Place",
+          "name": "Mapperley"
+        },
+        {
+          "@type": "Place",
+          "name": "Carlton"
+        },
+        {
+          "@type": "Place",
+          "name": "Gedling"
+        },
+        {
+          "@type": "Place",
+          "name": "Hucknall"
+        },
+        {
+          "@type": "City",
+          "name": "Mansfield"
+        },
+        {
+          "@type": "Place",
+          "name": "Newark-on-Trent"
+        },
+        {
+          "@type": "Place",
+          "name": "Southwell"
+        },
+        {
+          "@type": "Place",
+          "name": "Grantham"
+        }
+      ],
+      "sameAs": [
+        "https://www.instagram.com/nxtgenairconltd/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://nxtgenairconltd.com/#website",
+      "url": "https://nxtgenairconltd.com/",
+      "name": "NXTGEN Air Conditioning",
+      "inLanguage": "en-GB",
+      "publisher": {
+        "@id": "https://nxtgenairconltd.com/#business"
+      }
+    }
+  ]
+}

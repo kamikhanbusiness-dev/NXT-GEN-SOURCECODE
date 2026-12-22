@@ -1,0 +1,767 @@
+{
+ "meta": {
+  "data_source": "WebSearch (US-only) question-mining fallback + saved site corpus",
+  "web_searches": 12,
+  "unmeasured": [
+   "search_volume",
+   "difficulty_score",
+   "current_position"
+  ],
+  "serp_overlap": "not computed (audit mode)",
+  "autocomplete": "not used"
+ },
+ "keyword_opportunities": [
+  {
+   "keyword": "air conditioning nottingham",
+   "cluster": "Core local",
+   "intent": "Commercial",
+   "est_difficulty": "High",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Keep homepage as the only target; add real proof",
+   "target_url": "https://nxtgenairconltd.com/",
+   "rationale": "Head term; directories and established firms; homepage title already matches"
+  },
+  {
+   "keyword": "air conditioning installation nottingham",
+   "cluster": "Core local",
+   "intent": "Transactional",
+   "est_difficulty": "High",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Deepen page (about 200 words now)",
+   "target_url": "https://nxtgenairconltd.com/services/installation",
+   "rationale": "Money term with a published price; page is thin next to rivals"
+  },
+  {
+   "keyword": "home air conditioning nottingham",
+   "cluster": "Domestic",
+   "intent": "Commercial",
+   "est_difficulty": "Medium",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Add bedroom/loft/garden room sections and photos",
+   "target_url": "https://nxtgenairconltd.com/services/domestic",
+   "rationale": "Competitor results are mostly directories or commercial firms"
+  },
+  {
+   "keyword": "bedroom air conditioning nottingham",
+   "cluster": "Domestic",
+   "intent": "Commercial",
+   "est_difficulty": "Low",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Section on domestic page, then blog spoke",
+   "target_url": "new page: /blog/bedroom-air-conditioning",
+   "rationale": "Room-specific searches surfaced only directory and national pages"
+  },
+  {
+   "keyword": "garden room air conditioning / home office air con",
+   "cluster": "Domestic",
+   "intent": "Commercial",
+   "est_difficulty": "Low",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+   "recommended_action": "Blog spoke plus a case study",
+   "target_url": "new page: /blog/garden-room-air-conditioning",
+   "rationale": "No Nottingham-specific result seen"
+  },
+  {
+   "keyword": "loft conversion air conditioning",
+   "cluster": "Domestic",
+   "intent": "Commercial",
+   "est_difficulty": "Low",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Expand the existing case study (about 90 words)",
+   "target_url": "https://nxtgenairconltd.com/our-work/loft-bedroom-air-conditioning",
+   "rationale": "A real job already exists; inferred demand, no SERP checked"
+  },
+  {
+   "keyword": "commercial air conditioning nottingham",
+   "cluster": "Commercial",
+   "intent": "Commercial",
+   "est_difficulty": "High",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Add sectors, process, commercial job",
+   "target_url": "https://nxtgenairconltd.com/services/commercial",
+   "rationale": "Green Cooling and Not Just Cooling are much deeper here"
+  },
+  {
+   "keyword": "server room cooling nottingham",
+   "cluster": "Commercial",
+   "intent": "Commercial",
+   "est_difficulty": "Medium",
+   "opportunity": "Low",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Section on commercial page only",
+   "target_url": "https://nxtgenairconltd.com/services/commercial",
+   "rationale": "Already mentioned on site; inferred demand"
+  },
+  {
+   "keyword": "air conditioning servicing nottingham",
+   "cluster": "Aftercare",
+   "intent": "Transactional",
+   "est_difficulty": "Medium",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Add what is checked, price from hub, frequency FAQ",
+   "target_url": "https://nxtgenairconltd.com/services/servicing",
+   "rationale": "Recurring revenue; year-round"
+  },
+  {
+   "keyword": "air conditioning repair nottingham",
+   "cluster": "Aftercare",
+   "intent": "Transactional",
+   "est_difficulty": "Medium",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Directory-heavy organic results (Checkatrade, Bark, Yell); map pack not observable with this tool",
+   "recommended_action": "Add fault symptoms, response time (only if true)",
+   "target_url": "https://nxtgenairconltd.com/services/repairs",
+   "rationale": "Urgent intent; rivals advertise 24/7 or 7-day cover"
+  },
+  {
+   "keyword": "air con not cooling",
+   "cluster": "Aftercare",
+   "intent": "Informational",
+   "est_difficulty": "High",
+   "opportunity": "Low",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Troubleshooting lists from US brands",
+   "recommended_action": "Blog spoke, link to repairs",
+   "target_url": "new page: /blog/air-con-not-cooling",
+   "rationale": "US manufacturer pages dominate; support value more than traffic"
+  },
+  {
+   "keyword": "how often should air conditioning be serviced",
+   "cluster": "Aftercare",
+   "intent": "Informational",
+   "est_difficulty": "Medium",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Blog spoke",
+   "target_url": "new page: /blog/how-often-service-air-conditioning",
+   "rationale": "Feeds the servicing page"
+  },
+  {
+   "keyword": "air conditioning mansfield",
+   "cluster": "Area pages",
+   "intent": "Transactional",
+   "est_difficulty": "Medium",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Search returned mostly US Mansfields (tool is US-based)",
+   "recommended_action": "Make page local: job, photo, villages, own FAQ",
+   "target_url": "https://nxtgenairconltd.com/areas/mansfield",
+   "rationale": "Chill Air Conditioning is based there; NXTGEN page is templated"
+  },
+  {
+   "keyword": "air conditioning west bridgford",
+   "cluster": "Area pages",
+   "intent": "Transactional",
+   "est_difficulty": "Low",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Link the real West Bridgford job from this page",
+   "target_url": "https://nxtgenairconltd.com/areas/west-bridgford",
+   "rationale": "Only area with a real job to show"
+  },
+  {
+   "keyword": "air conditioning beeston",
+   "cluster": "Area pages",
+   "intent": "Transactional",
+   "est_difficulty": "Medium",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Checkatrade category page observed",
+   "recommended_action": "Localise",
+   "target_url": "https://nxtgenairconltd.com/areas/beeston",
+   "rationale": "Checkatrade has a Beeston category page"
+  },
+  {
+   "keyword": "air conditioning arnold / mapperley",
+   "cluster": "Area pages",
+   "intent": "Transactional",
+   "est_difficulty": "Low",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Localise",
+   "target_url": "https://nxtgenairconltd.com/areas/arnold",
+   "rationale": "Small-town term; inferred"
+  },
+  {
+   "keyword": "air conditioning newark",
+   "cluster": "Area pages",
+   "intent": "Transactional",
+   "est_difficulty": "Low",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Not checked",
+   "recommended_action": "Localise",
+   "target_url": "https://nxtgenairconltd.com/areas/newark",
+   "rationale": "Inferred; 35 minutes from base"
+  },
+  {
+   "keyword": "how much does air conditioning cost (nottingham)",
+   "cluster": "Before you buy",
+   "intent": "Commercial",
+   "est_difficulty": "Medium",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+   "recommended_action": "Pillar post with real price ranges",
+   "target_url": "new page: /blog/air-conditioning-cost-nottingham",
+   "rationale": "National guides rank; local, installer-priced guide is a gap. Home FAQ already gives a from price"
+  },
+  {
+   "keyword": "do I need planning permission for air conditioning",
+   "cluster": "Before you buy",
+   "intent": "Informational",
+   "est_difficulty": "High",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Council, Planning Portal, gov blog, trade guides",
+   "recommended_action": "Blog spoke; correct the home FAQ",
+   "target_url": "new page: /blog/air-conditioning-planning-permission",
+   "rationale": "Rules changed recently and sources conflict"
+  },
+  {
+   "keyword": "air conditioning running costs UK",
+   "cluster": "Before you buy",
+   "intent": "Informational",
+   "est_difficulty": "High",
+   "opportunity": "Low",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Cost guides from lead-gen and energy firms; PAA not observable",
+   "recommended_action": "Blog spoke",
+   "target_url": "new page: /blog/air-conditioning-running-costs",
+   "rationale": "National publishers dominate; useful for sales conversations"
+  },
+  {
+   "keyword": "air to air heat pump grant / air con vs heat pump",
+   "cluster": "Before you buy",
+   "intent": "Commercial",
+   "est_difficulty": "Medium",
+   "opportunity": "Medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "gov.uk, Which?, Checkatrade guides",
+   "recommended_action": "Blog spoke, only after MCS status is confirmed",
+   "target_url": "new page: /blog/air-con-vs-heat-pump",
+   "rationale": "gov.uk lists a 2,500 GBP Boiler Upgrade Scheme grant for air-to-air heat pumps"
+  },
+  {
+   "keyword": "air conditioning installers near me",
+   "cluster": "Core local",
+   "intent": "Transactional",
+   "est_difficulty": "High",
+   "opportunity": "High",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": null,
+   "serp_features": "Map pack expected (not observed)",
+   "recommended_action": "Google Business Profile and reviews, not a new page",
+   "target_url": "Google Business Profile",
+   "rationale": "Decided by proximity, profile and reviews"
+  }
+ ],
+ "paa_and_questions": [
+  {
+   "question": "How much does air conditioning cost to install?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "partial (one FAQ with a from price)",
+   "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-cost-nottingham",
+   "serp_format": "Price table",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "How much does air con cost to run?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-running-costs",
+   "serp_format": "Worked example",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Do I need planning permission for air conditioning?",
+   "source_type": "autocomplete_or_forum",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "partial; answer omits the cooling-only and MCS 020(a) conditions",
+   "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-planning-permission",
+   "serp_format": "Short answer plus checklist",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Is air conditioning being banned in UK homes?",
+   "source_type": "autocomplete_or_forum",
+   "intent": "Informational",
+   "funnel_stage": "Awareness",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/air-conditioning-planning-permission",
+   "serp_format": "One-line answer",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Can air conditioning heat my home in winter?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes (home FAQ)",
+   "target_url": "https://nxtgenairconltd.com/blog/air-con-vs-heat-pump",
+   "serp_format": "FAQ",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Can I get a grant for an air-to-air heat pump?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/air-con-vs-heat-pump",
+   "serp_format": "Eligibility list",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "What is the best air conditioning for a bedroom?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/bedroom-air-conditioning",
+   "serp_format": "Comparison",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Is air conditioning noisy?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes (home FAQ)",
+   "target_url": "https://nxtgenairconltd.com/blog/bedroom-air-conditioning",
+   "serp_format": "FAQ",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Why is my air con not cooling or blowing warm air?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Retention",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/air-con-not-cooling",
+   "serp_format": "Step list",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "How often should air conditioning be serviced?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Retention",
+   "answered_on_site": "no",
+   "target_url": "https://nxtgenairconltd.com/blog/how-often-service-air-conditioning",
+   "serp_format": "Short answer",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "How long does installation take?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Decision",
+   "answered_on_site": "yes (home FAQ)",
+   "target_url": "https://nxtgenairconltd.com/services/installation",
+   "serp_format": "FAQ",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  },
+  {
+   "question": "Are your engineers F-Gas certified?",
+   "source_type": "inferred_question",
+   "intent": "Navigational",
+   "funnel_stage": "Decision",
+   "answered_on_site": "claimed, unconfirmed (Q-13)",
+   "target_url": "https://nxtgenairconltd.com/about",
+   "serp_format": "Certificate number",
+   "data_source": "question-mining fallback (no live PAA observed)"
+  }
+ ],
+ "competitor_comparison": {
+  "selection_method": "Firms surfacing in WebSearch results for Nottingham/Mansfield category queries whose own pages could be fetched; positions not measured",
+  "competitors": [
+   {
+    "name": "Chill Air Conditioning (Mansfield)",
+    "url": "https://www.chillairconditioning.co.uk/"
+   },
+   {
+    "name": "Not Just Cooling / AirCon Nottingham (Carlton)",
+    "url": "https://airconnottingham-4phho.kinsta.page/"
+   },
+   {
+    "name": "Green Cooling (Nottingham landing page)",
+    "url": "https://greencooling.co.uk/commercial-air-conditioning-installation-in-nottingham/"
+   }
+  ],
+  "dimensions": [
+   {
+    "Dimension": "Landing pages",
+    "NXTGEN": "5 service, 13 area, 1 case study, 0 posts",
+    "Chill Air Conditioning (Mansfield)": "Pages per service, sector and town",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Mainly one landing page seen; commercial and domestic",
+    "Green Cooling (Nottingham landing page)": "Commercial page plus 10 sector pages; no domestic page linked"
+   },
+   {
+    "Dimension": "Depth",
+    "NXTGEN": "Service pages about 150-200 words; area pages near-identical",
+    "Chill Air Conditioning (Mansfield)": "Broad: heat pumps, ventilation, sectors",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Moderate; maintenance plans",
+    "Green Cooling (Nottingham landing page)": "About 850 words and 8 FAQs on the commercial page"
+   },
+   {
+    "Dimension": "Proof",
+    "NXTGEN": "1 job; on-site 4.9 rating and 1,500+ installs claims not evidenced",
+    "Chill Air Conditioning (Mansfield)": "Google review quotes 2021-2024; 3 named job types",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Client logos (national retail brands); no reviews on page seen",
+    "Green Cooling (Nottingham landing page)": "Accreditation badges; no reviews or case studies on the page"
+   },
+   {
+    "Dimension": "Accreditations shown",
+    "NXTGEN": "F-Gas, REFCOM, NICEIC (unconfirmed)",
+    "Chill Air Conditioning (Mansfield)": "MCS, REFCOM, CHAS; Daikin D1 partner",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "None listed on page seen",
+    "Green Cooling (Nottingham landing page)": "ISO 9001/14001, SafeContractor, CHAS"
+   },
+   {
+    "Dimension": "Schema",
+    "NXTGEN": "Present (HVACBusiness, Service, FAQPage, Breadcrumb)",
+    "Chill Air Conditioning (Mansfield)": "Not checked",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "Not checked",
+    "Green Cooling (Nottingham landing page)": "Not checked"
+   },
+   {
+    "Dimension": "Pricing / tools",
+    "NXTGEN": "From prices and instant quote tool: clear advantage",
+    "Chill Air Conditioning (Mansfield)": "No prices; free quotes, finance",
+    "Not Just Cooling / AirCon Nottingham (Carlton)": "No prices; fixed-price maintenance plans",
+    "Green Cooling (Nottingham landing page)": "No prices"
+   }
+  ]
+ },
+ "content_gaps": [
+  {
+   "topic": "Unevidenced trust claims (4.9 rating from hundreds, 1,500+ systems, 12+ years, F-Gas/REFCOM/NICEIC)",
+   "gap_type": "Trust / proof",
+   "funnel_stage": "Decision",
+   "why_it_matters": "The project notes show 0 reviews on site and unconfirmed accreditations. Publishing these is a legal and reputational risk and weakens E-E-A-T",
+   "recommended_format": "Confirm with Ian or remove (hub and code)",
+   "priority": "Critical",
+   "effort": "Low"
+  },
+  {
+   "topic": "Real reviews and more case studies",
+   "gap_type": "Proof",
+   "funnel_stage": "Decision",
+   "why_it_matters": "One job of about 90 words; rivals show reviews and client names",
+   "recommended_format": "Our Work entry per job with photos",
+   "priority": "High",
+   "effort": "Ongoing"
+  },
+  {
+   "topic": "Local substance on area pages",
+   "gap_type": "Local depth",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Mansfield and Beeston pages are about 88% identical once the town name is normalised; doorway-page risk",
+   "recommended_format": "Job, photo, villages, town FAQ; start Mansfield, West Bridgford, Nottingham",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Cost guide",
+   "gap_type": "Missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Top pre-purchase question; no local guide seen",
+   "recommended_format": "Pillar post with price table",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Planning permission accuracy",
+   "gap_type": "Accuracy / missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Planning Portal: not permitted development if used solely for cooling; must meet MCS 020(a). Home FAQ mentions neither",
+   "recommended_format": "Correct FAQ, then post",
+   "priority": "High",
+   "effort": "Low"
+  },
+  {
+   "topic": "Service page depth",
+   "gap_type": "Thin content",
+   "funnel_stage": "Decision",
+   "why_it_matters": "About 150-200 words each",
+   "recommended_format": "Process, what is included, FAQs, photos",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Air-to-air heat pump grant",
+   "gap_type": "New topic",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "2,500 GBP grant listed on gov.uk; none of the three competitor pages fetched mentioned it",
+   "recommended_format": "Post; only if NXTGEN is eligible to install under the scheme",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Room use cases (bedroom, loft, garden room)",
+   "gap_type": "Missing content",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Low-competition long tail that suits a domestic sole trader",
+   "recommended_format": "2 posts",
+   "priority": "Medium",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Servicing and fault content",
+   "gap_type": "Missing content",
+   "funnel_stage": "Retention",
+   "why_it_matters": "Year-round demand; supports recurring servicing",
+   "recommended_format": "2 posts",
+   "priority": "Medium",
+   "effort": "Low"
+  },
+  {
+   "topic": "Case study title typo 'West BridgeFord'",
+   "gap_type": "Quality",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Misspells a target town in title and location",
+   "recommended_format": "Fix in hub",
+   "priority": "High",
+   "effort": "Low"
+  }
+ ],
+ "content_plan": [
+  {
+   "id": "P",
+   "title": "How much does air conditioning cost in Nottingham?",
+   "url": "/blog/air-conditioning-cost-nottingham",
+   "cluster": "Pillar",
+   "month": "Jan",
+   "links_to_money_pages": "/get-a-quote, /services/installation",
+   "incoming_links_from": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Do you need planning permission for air conditioning?",
+   "url": "/blog/air-conditioning-planning-permission",
+   "cluster": "Before you buy",
+   "month": "Feb",
+   "links_to_money_pages": "/services/domestic",
+   "incoming_links_from": [
+    "P",
+    "S3",
+    "S5"
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Air conditioning vs heat pump for your home",
+   "url": "/blog/air-con-vs-heat-pump",
+   "cluster": "Before you buy",
+   "month": "Mar",
+   "links_to_money_pages": "/services/installation",
+   "incoming_links_from": [
+    "P",
+    "S2",
+    "S1"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Air con for a garden room or home office",
+   "url": "/blog/garden-room-air-conditioning",
+   "cluster": "Rooms",
+   "month": "Mar",
+   "links_to_money_pages": "/services/domestic",
+   "incoming_links_from": [
+    "P",
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "How often should air conditioning be serviced?",
+   "url": "/blog/how-often-service-air-conditioning",
+   "cluster": "Aftercare",
+   "month": "Apr",
+   "links_to_money_pages": "/services/servicing",
+   "incoming_links_from": [
+    "P",
+    "S2",
+    "S7"
+   ]
+  },
+  {
+   "id": "S7",
+   "title": "Air con not cooling: what to check",
+   "url": "/blog/air-con-not-cooling",
+   "cluster": "Aftercare",
+   "month": "Apr",
+   "links_to_money_pages": "/services/repairs",
+   "incoming_links_from": [
+    "P",
+    "S6",
+    "S4"
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Quiet air conditioning for bedrooms",
+   "url": "/blog/bedroom-air-conditioning",
+   "cluster": "Rooms",
+   "month": "May",
+   "links_to_money_pages": "/services/domestic",
+   "incoming_links_from": [
+    "P",
+    "S2",
+    "S5"
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "What does air conditioning cost to run?",
+   "url": "/blog/air-conditioning-running-costs",
+   "cluster": "Before you buy",
+   "month": "Jun",
+   "links_to_money_pages": "/services/installation",
+   "incoming_links_from": [
+    "P",
+    "S3",
+    "S4"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "severity": "Critical",
+   "category": "Content / trust",
+   "title": "Unevidenced trust claims on home, about and services pages",
+   "evidence": "Home page text: 'Rated 4.9 out of 5 by hundreds of happy homeowners', '1,500+ Systems installed', '12+ Years', 'F-Gas, REFCOM and NICEIC accredited'; audit context records 0 reviews and accreditations unconfirmed (Q-13)",
+   "fix": "Confirm each with Ian before indexing is switched on; otherwise remove"
+  },
+  {
+   "severity": "High",
+   "category": "Local content",
+   "title": "Area pages are templated",
+   "evidence": "88% word-sequence similarity, Mansfield vs Beeston, town name normalised",
+   "fix": "Add job, photo, villages and town FAQ; drop uncovered towns (Q-14)"
+  },
+  {
+   "severity": "High",
+   "category": "Accuracy",
+   "title": "Planning permission FAQ is incomplete",
+   "evidence": "Planning Portal: excluded if used solely for cooling; must meet MCS 020(a)",
+   "fix": "Reword the home FAQ; confirm MCS 020(a) compliance with Ian"
+  },
+  {
+   "severity": "High",
+   "category": "Content depth",
+   "title": "Service pages thin and blog empty",
+   "evidence": "About 150-200 body words per service page; 0 posts",
+   "fix": "Deepen service pages before writing posts"
+  },
+  {
+   "severity": "Low",
+   "category": "Cannibalization",
+   "title": "Home and /areas/nottingham both target 'air conditioning Nottingham'",
+   "evidence": "Titles 'Air Conditioning Nottingham' and 'Air Conditioning Nottingham City'",
+   "fix": "Keep the homepage as target; focus the city page on neighbourhoods and NG postcodes, linking to home with that anchor. Cost post must not target 'installation nottingham'"
+  }
+ ]
+}

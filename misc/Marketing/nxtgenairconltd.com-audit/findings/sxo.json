@@ -1,0 +1,117 @@
+{
+ "sxo": {
+  "label": "SXO Gap Score",
+  "homepage_score": 50,
+  "page_scores": {
+   "/": 50,
+   "/services/installation": 45,
+   "/areas/mansfield": 39,
+   "/get-a-quote": 41
+  },
+  "persona_scores": {
+   "homeowner_bedroom": {
+    "/": 71,
+    "/services/installation": 64,
+    "/areas/mansfield": 46,
+    "/get-a-quote": 73
+   },
+   "small_business": {
+    "/": 55,
+    "/services/installation": 42,
+    "/areas/mansfield": 51,
+    "/get-a-quote": 53
+   },
+   "broken_unit": {
+    "/": 54,
+    "/services/installation": 25,
+    "/areas/mansfield": 46,
+    "/get-a-quote": 19
+   }
+  },
+  "serp": [
+   {
+    "query": "air conditioning installation Nottingham",
+    "dominant": "local service page",
+    "confidence": 1.0,
+    "nxtgen": "/services/installation",
+    "mismatch": "ALIGNED (depth gap)"
+   },
+   {
+    "query": "air conditioning Mansfield",
+    "dominant": "directory",
+    "confidence": 0.7,
+    "nxtgen": "/areas/mansfield",
+    "mismatch": "MEDIUM"
+   },
+   {
+    "query": "air con servicing Nottingham",
+    "dominant": "local service page",
+    "confidence": 0.67,
+    "nxtgen": "/services/servicing",
+    "mismatch": "ALIGNED (depth gap)"
+   },
+   {
+    "query": "air conditioning cost uk",
+    "dominant": "cost guide",
+    "confidence": 0.9,
+    "nxtgen": null,
+    "mismatch": "CRITICAL"
+   }
+  ],
+  "serp_features": {
+   "ai_overview": "not observable",
+   "featured_snippet": "not observable",
+   "paa": "hidden; fallback used",
+   "local_pack": "not observable",
+   "video_image": "not observable",
+   "discussions": "1 Mumsnet thread",
+   "related_searches": "not observable"
+  },
+  "question_signals_source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "questions": [
+   "Cost of a bedroom unit",
+   "Planning permission needed?",
+   "Is it worth it in the UK?",
+   "Service cost and warranty",
+   "Running cost, VAT and electrical extras",
+   "Same-day repair?"
+  ],
+  "issues": [
+   {
+    "severity": "High",
+    "title": "Unsubstantiated rating, install count and accreditation claims on homepage",
+    "fix": "Verify or remove (Hub -> homepage)"
+   },
+   {
+    "severity": "Critical",
+    "title": "No cost guide page for cost queries",
+    "fix": "Publish a local cost guide (Hub -> Advice)"
+   },
+   {
+    "severity": "High",
+    "title": "Repair and servicing CTAs lead to installation-only quote tool",
+    "fix": "Call / report-fault CTAs; link from quote tool"
+   },
+   {
+    "severity": "High",
+    "title": "Thin, photo-free, review-free installation and area pages",
+    "fix": "Add process, photos, FAQs, local proof"
+   },
+   {
+    "severity": "Medium",
+    "title": "Dead Reviews nav link (/#reviews, no anchor)",
+    "fix": "Add reviews section with real reviews or remove link"
+   },
+   {
+    "severity": "Medium",
+    "title": "/ and /areas/nottingham target the same head term",
+    "fix": "Differentiate the area page"
+   }
+  ],
+  "limitations": [
+   "US-only WebSearch, no SERP features",
+   "No GSC/analytics",
+   "No visual above-fold test"
+  ]
+ }
+}
