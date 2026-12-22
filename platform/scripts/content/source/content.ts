@@ -24,7 +24,7 @@ export const services: Service[] = [
     benefits: [
       'Free home survey & heat-load calculation',
       'Most homes fitted in one day',
-      'Up to 7-year manufacturer warranty',
+      'Manufacturer warranty on every new system',
       'A+++ energy-efficient units',
     ],
     from: '£1,600',
@@ -48,7 +48,7 @@ export const services: Service[] = [
     icon: 'wrench',
     title: 'Repairs & Breakdowns',
     summary: 'Fast diagnosis and repair for all major brands, whoever installed it.',
-    body: 'Fault codes, leaks, strange noises or no cooling at all — our F-Gas certified engineers carry common parts on the van so most faults are fixed on the first visit.',
+    body: 'Fault codes, leaks, strange noises or no cooling at all — we carry common parts on the van so most faults are fixed on the first visit.',
     benefits: [
       'Same or next-day call-outs',
       'All major brands repaired',
@@ -79,7 +79,7 @@ export const services: Service[] = [
     body: 'We design and install systems for businesses of every size, with out-of-hours fitting to avoid disruption and planned maintenance contracts to keep everything running.',
     benefits: [
       'Out-of-hours installation',
-      'TM44 & F-Gas compliance',
+      'Leak checks & service records',
       'Planned maintenance contracts',
       'Server & comms room cooling',
     ],
@@ -101,53 +101,20 @@ export const processSteps = [
   {
     icon: 'snowflake',
     title: 'Professional install',
-    text: 'Most homes are fitted in a single day by our own F-Gas certified team.',
+    text: 'Most single-room installs are finished in a day, with neat trunking and no mess left behind.',
   },
   {
     icon: 'shield',
-    title: 'Aftercare & warranty',
-    text: "Up to 7 years' warranty, annual servicing and a local team on call.",
+    title: 'Aftercare',
+    text: 'Manufacturer warranty, annual servicing and a local number to call if anything goes wrong.',
   },
 ] as const satisfies readonly { icon: IconName; title: string; text: string }[];
-
-export const testimonials = [
-  {
-    name: 'Sarah M.',
-    location: 'West Bridgford',
-    text: "Our loft bedroom was unbearable in summer. The team turned up on time, finished in a day and you'd hardly know the pipework was there. It's whisper quiet at night.",
-    job: 'Loft conversion · Wall-mounted split',
-  },
-  {
-    name: 'James P.',
-    location: 'Nottingham City Centre',
-    text: 'Great communication from quote to install. The online estimate was spot on with the final price, which made the decision easy.',
-    job: 'Apartment · 2-room multi-split',
-  },
-  {
-    name: 'Priya K.',
-    location: 'Beeston',
-    text: "We had air con fitted in our dental practice. They worked over a weekend so we didn't lose a single appointment. Highly recommend.",
-    job: 'Commercial · 3 ceiling cassettes',
-  },
-  {
-    name: 'Mark T.',
-    location: 'Arnold',
-    text: 'Two bedrooms and the office done from one outdoor unit. The engineers explained everything, tidied up perfectly and the app control is brilliant.',
-    job: 'Semi-detached · 3-room multi-split',
-  },
-  {
-    name: 'Helen W.',
-    location: 'Long Eaton',
-    text: 'Our conservatory is finally usable all year round — cool in July and warm in January. Fair price and a really friendly team.',
-    job: 'Conservatory · Wall-mounted split',
-  },
-] as const;
 
 export const features = [
   {
     icon: 'engineer',
-    title: 'Experts in the industry',
-    text: 'F-Gas certified engineers with years of hands-on air conditioning experience.',
+    title: 'Sized properly',
+    text: 'Every room is surveyed and measured, so your system is the right size: not too weak, not oversized.',
   },
   {
     icon: 'trophy',
@@ -159,21 +126,25 @@ export const features = [
     title: 'Local coverage',
     text: 'Based in Nottingham with fast surveys and call-outs across the county.',
   },
-  { icon: 'star', title: 'Google reviews', text: 'Rated 4.9 out of 5 by hundreds of happy homeowners and businesses.' },
+  {
+    icon: 'star',
+    title: 'Instant online price',
+    text: 'See an estimated price online in a couple of minutes, before you give us any details.',
+  },
   {
     icon: 'card',
-    title: 'Finance & payment',
-    text: 'Flexible ways to pay, with finance options available on new systems.',
+    title: 'Clear, fixed pricing',
+    text: 'Your price is confirmed in writing after a free survey, so you know the cost before any work starts.',
   },
   {
     icon: 'briefcase',
-    title: 'Guaranteed work',
-    text: 'Up to 7-year manufacturer warranties and our own workmanship guarantee.',
+    title: 'Manufacturer warranty',
+    text: "Every new system comes with the manufacturer's warranty, and we explain what it covers before you buy.",
   },
   {
     icon: 'shield',
-    title: 'Fully accredited',
-    text: 'F-Gas, REFCOM and NICEIC accredited, and fully insured for every job.',
+    title: 'Homes and businesses',
+    text: 'From a single bedroom unit to multi-room systems for offices, shops and restaurants.',
   },
   {
     icon: 'leaf',
@@ -204,8 +175,8 @@ export const faqs = [
     a: 'Modern indoor units run as low as 19dB on night mode — quieter than a whisper. Outdoor units are positioned carefully to keep noise away from bedrooms and neighbours.',
   },
   {
-    q: 'Are your engineers certified?',
-    a: 'All of our engineers hold F-Gas certification, as required by law to handle refrigerants, and we are fully insured for domestic and commercial work.',
+    q: 'Do air conditioning installers need to be certified?',
+    a: 'Yes. By law, anyone who installs air conditioning or works on its refrigerant must hold F-Gas certification. You are welcome to ask to see certification details before any work is booked.',
   },
 ] as const;
 
