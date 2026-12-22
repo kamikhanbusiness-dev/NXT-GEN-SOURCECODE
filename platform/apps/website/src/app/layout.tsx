@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], axes: ["opsz"], display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
 
+/** Bing Webmaster Tools ownership check (the site is also verified there by a DNS CNAME). Public, not a secret. */
+const BING_SITE_VERIFICATION = "D109A2C199B8BB991D669B2AEB2869FB";
+
 /** Site-wide defaults from Website → Settings → SEO; each page overrides title/description/canonical. */
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -29,7 +32,10 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", locale: "en_GB", siteName: site.name },
     twitter: { card: "summary_large_image" },
     formatDetection: { telephone: true, email: true, address: true },
-    ...(site.googleSiteVerification ? { verification: { google: site.googleSiteVerification } } : {}),
+    verification: {
+      ...(site.googleSiteVerification ? { google: site.googleSiteVerification } : {}),
+      other: { "msvalidate.01": BING_SITE_VERIFICATION },
+    },
   };
 }
 
