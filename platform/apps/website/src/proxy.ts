@@ -42,8 +42,8 @@ const normalise = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p).toLo
 // ------------------------------------------------------------------ known paths
 /** Routes the website always has, whatever the CMS holds. */
 const BUILT_IN = new Set(["/", "/services", "/areas", "/about", "/contact", "/blog", "/get-a-quote", "/our-work"]);
-/** Files and metadata routes served by Next itself (robots.ts, sitemap.ts, icon.svg, opengraph-image.tsx). */
-const NEXT_FILES = /^\/(?:robots\.txt|sitemap\.xml|icon\.svg|(?:opengraph|twitter)-image(?:[-.][\w.-]*)?|apple-icon[\w.-]*|manifest\.(?:json|webmanifest))$/;
+/** Files and metadata routes served by Next itself (robots.ts, sitemap.ts, favicon.ico, icon*, opengraph-image.tsx). */
+const NEXT_FILES = /^\/(?:robots\.txt|sitemap\.xml|favicon\.ico|icon\d*\.(?:svg|png|ico|jpe?g)|(?:opengraph|twitter)-image(?:[-.][\w.-]*)?|apple-icon[\w.-]*|manifest\.(?:json|webmanifest))$/;
 /** Detail routes and the API endpoint that knows whether a slug exists (noindex pages included). */
 const DETAIL: Record<string, string> = { services: "/services/", areas: "/areas/", blog: "/posts/", "our-work": "/projects/" };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
