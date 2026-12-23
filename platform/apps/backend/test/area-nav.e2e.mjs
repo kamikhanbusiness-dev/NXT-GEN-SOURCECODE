@@ -37,11 +37,18 @@ describe('noindex towns in navigation', () => {
     assert.equal((await api('GET', `/public/v1/areas/${area.slug}`)).status, 200);
   });
 
-  it('leaves them out of the layout nav and the sitemap', async () => {
+  it('leaves them out of the layout nav, service pages and the sitemap', async () => {
     const layout = await api('GET', '/public/v1/layout');
     assert.equal(layout.status, 200);
     assert.ok(layout.body.nav.areas.length > 0);
     assert.ok(!layout.body.nav.areas.some((a) => a.slug === area.slug));
+    const services = (await api('GET', '/public/v1/services')).body;
+    assert.ok(services.length > 0);
+    for (const s of services) {
+      const detail = await api('GET', `/public/v1/services/${s.slug}`);
+      assert.equal(detail.status, 200);
+      assert.ok(!detail.body.areas.some((a) => a.slug === area.slug), `${s.slug} still lists ${area.slug}`);
+    }
     const sitemap = await api('GET', '/public/v1/sitemap');
     assert.ok(!sitemap.body.some((e) => e.path === `/areas/${area.slug}`));
   });
