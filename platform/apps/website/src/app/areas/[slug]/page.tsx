@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArea, getAreas, getFaqs, getSite } from "@/lib/cms/queries";
+import { getArea, getAreas, getFaqs, getProjects, getSite } from "@/lib/cms/queries";
 import { buildMetadata } from "@/lib/cms/metadata";
 import { serviceIcon } from "@/lib/cms/format";
 import { Icon } from "@/components/ui/icon";
@@ -11,6 +12,7 @@ import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ProjectCard } from "@/components/projects/ProjectCard";
 
 /** Local landing page per service area (Content → Service areas): the core of local SEO. */
 export async function generateStaticParams() {
@@ -41,10 +43,12 @@ export default function AreaPage({ params }: PageProps<"/areas/[slug]">) {
 
 async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">["params"] }) {
   const { slug } = await params;
-  const [site, area, all, localFaqs] = await Promise.all([getSite(), getArea(slug), getAreas(), getFaqs("areas")]);
+  const [site, area, all, localFaqs, projects] = await Promise.all([getSite(), getArea(slug), getAreas(), getFaqs("areas"), getProjects()]);
   if (!area) notFound();
   const summary = all.find((a) => a.slug === slug);
   const nearby = all.filter((a) => a.slug !== slug).slice(0, 8);
+  // Jobs the owner linked to this area (Our work → Area pages), in display order. Real local proof.
+  const localWork = projects.filter((p) => p.images.length > 0 && (p.areas ?? []).some((a) => a.slug === slug)).slice(0, 6);
   const path = `/areas/${slug}`;
 
   return (
@@ -137,6 +141,28 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
                       )}
                     </Card>
                   </a>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {localWork.length > 0 && (
+        <section className="bg-[#f7f8fa] py-20 sm:py-28" aria-labelledby="local-work">
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="local-work" className="font-display text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
+                Our recent work near <em className="text-accent-600 not-italic">{area.name}</em>
+              </h2>
+              <Link href="/our-work" className="inline-flex items-center gap-1.5 text-lg font-semibold text-brand-600 hover:underline">
+                See all our work <Icon name="arrowRight" className="size-5" />
+              </Link>
+            </div>
+            <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {localWork.map((p, i) => (
+                <li key={p.slug} data-reveal="up" style={revealDelay((i % 3) * 110)}>
+                  <ProjectCard project={p} />
                 </li>
               ))}
             </ul>

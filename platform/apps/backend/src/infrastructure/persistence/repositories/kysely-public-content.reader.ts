@@ -236,6 +236,7 @@ export class KyselyPublicContentReader implements PublicContentReader {
         'p.completed_on',
         'p.is_featured',
         'p.images',
+        'p.area_ids',
         'p.updated_at',
         's.slug as service_slug',
         's.name as service_name',
@@ -247,6 +248,16 @@ export class KyselyPublicContentReader implements PublicContentReader {
       .orderBy('p.created_at', 'desc')
       .limit(100)
       .execute();
+    // One lookup for every linked area. Runs as anon, so RLS drops inactive or deleted areas.
+    const areaIds = [...new Set(rows.flatMap((r) => r.area_ids ?? []))];
+    const areaRows = areaIds.length
+      ? await this.database.db
+          .selectFrom('service_areas')
+          .select(['id', 'slug', 'name'])
+          .where('id', 'in', areaIds)
+          .execute()
+      : [];
+    const areaById = new Map(areaRows.map((a) => [a.id, { slug: a.slug, name: a.name }]));
     return rows.map((r) => ({
       slug: r.slug,
       title: r.title,
@@ -258,6 +269,7 @@ export class KyselyPublicContentReader implements PublicContentReader {
       completedOn: r.completed_on ? String(r.completed_on).slice(0, 10) : null,
       isFeatured: r.is_featured,
       service: r.service_slug && r.service_name ? { slug: r.service_slug, name: r.service_name } : null,
+      areas: (r.area_ids ?? []).flatMap((id) => areaById.get(id) ?? []),
       images: projectImages(r.images),
       updatedAt: new Date(r.updated_at).toISOString(),
     }));

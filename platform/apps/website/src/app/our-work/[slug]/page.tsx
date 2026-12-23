@@ -7,8 +7,8 @@ import { Container } from "@/components/ui/primitives";
 import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { CmsImage } from "@/components/ui/cms-image";
 import { ProjectPhotos } from "@/components/projects/ProjectPhotos";
+import { ProjectCard } from "@/components/projects/ProjectCard";
 
 const monthFmt = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const completed = (d: string | null) => (d ? monthFmt.format(new Date(`${d}T00:00:00Z`)) : null);
@@ -51,6 +51,8 @@ async function ProjectPageContent({ params }: { params: PageProps<"/our-work/[sl
   // Same category first, then the most recent others.
   const others = all.filter((p) => p.slug !== slug && p.images.length > 0);
   const more = [...others.filter((p) => project.category && p.category === project.category), ...others.filter((p) => !project.category || p.category !== project.category)].slice(0, 3);
+  // Older API or content snapshot: no area links yet.
+  const areas = project.areas ?? [];
   const paragraphs = project.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   const facts: { icon: IconName; label: string; value: React.ReactNode }[] = [
@@ -65,6 +67,23 @@ async function ProjectPageContent({ params }: { params: PageProps<"/our-work/[sl
               <Link href={`/services/${project.service.slug}`} className="text-brand-600 underline-offset-4 hover:underline">
                 {project.service.name}
               </Link>
+            ),
+          },
+        ]
+      : []),
+    ...(areas.length
+      ? [
+          {
+            icon: "mapPin" as const,
+            label: areas.length > 1 ? "Areas we cover" : "Area we cover",
+            value: (
+              <span className="flex flex-wrap gap-x-3 gap-y-1">
+                {areas.map((a) => (
+                  <Link key={a.slug} href={`/areas/${a.slug}`} className="text-brand-600 underline-offset-4 hover:underline">
+                    Air conditioning {a.name}
+                  </Link>
+                ))}
+              </span>
             ),
           },
         ]
@@ -185,29 +204,7 @@ async function ProjectPageContent({ params }: { params: PageProps<"/our-work/[sl
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {more.map((p) => (
                 <li key={p.slug}>
-                  <Link
-                    href={`/our-work/${p.slug}`}
-                    className="group block overflow-hidden rounded-[1.25rem] bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none"
-                  >
-                    <div className="relative aspect-[4/3] overflow-hidden bg-navy-900">
-                      <CmsImage
-                        src={p.images[0].url}
-                        alt={p.images[0].alt || p.title}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
-                        style={{ objectPosition: `${p.images[0].focalX}% ${p.images[0].focalY}%` }}
-                      />
-                    </div>
-                    <div className="p-6">
-                      <h3 className="font-display text-xl font-bold text-navy-900 group-hover:text-brand-600">{p.title}</h3>
-                      {p.location && (
-                        <p className="mt-2 flex items-center gap-1.5 text-ink/70">
-                          <Icon name="mapPin" className="size-4" /> {p.location}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
+                  <ProjectCard project={p} />
                 </li>
               ))}
             </ul>

@@ -3381,6 +3381,8 @@ export interface components {
             systemDetails?: string;
             /** Format: uuid */
             serviceId?: string | null;
+            /** @description Service areas whose local page lists this project (e.g. a Claypole job → Newark and Grantham) */
+            areaIds?: string[];
             completedOn?: string | null;
             /** @description Ordered gallery; the first photo is the cover */
             images?: components["schemas"]["ProjectImageDto"][];
@@ -3402,6 +3404,8 @@ export interface components {
             systemDetails?: string;
             /** Format: uuid */
             serviceId?: string | null;
+            /** @description Service areas whose local page lists this project (e.g. a Claypole job → Newark and Grantham) */
+            areaIds?: string[];
             completedOn?: string | null;
             /** @description Ordered gallery; the first photo is the cover */
             images?: components["schemas"]["ProjectImageDto"][];
@@ -3802,6 +3806,10 @@ export interface components {
             slug: string;
             name: string;
         };
+        PublicProjectArea: {
+            slug: string;
+            name: string;
+        };
         PublicProjectImage: {
             url: string;
             alt: string;
@@ -3814,6 +3822,8 @@ export interface components {
         };
         PublicProject: {
             service: components["schemas"]["PublicProjectService"] | null;
+            /** @description Service areas whose local page lists this project */
+            areas: components["schemas"]["PublicProjectArea"][];
             /** @description Ordered gallery; the first photo is the cover */
             images: components["schemas"]["PublicProjectImage"][];
             slug: string;

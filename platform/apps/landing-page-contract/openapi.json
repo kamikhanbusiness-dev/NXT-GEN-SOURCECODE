@@ -12983,6 +12983,16 @@
             "nullable": true,
             "format": "uuid"
           },
+          "areaIds": {
+            "description": "Service areas whose local page lists this project (e.g. a Claypole job → Newark and Grantham)",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "completedOn": {
             "type": "string",
             "nullable": true,
@@ -13051,6 +13061,16 @@
             "type": "string",
             "nullable": true,
             "format": "uuid"
+          },
+          "areaIds": {
+            "description": "Service areas whose local page lists this project (e.g. a Claypole job → Newark and Grantham)",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "completedOn": {
             "type": "string",
@@ -14547,6 +14567,21 @@
           "name"
         ]
       },
+      "PublicProjectArea": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
       "PublicProjectImage": {
         "type": "object",
         "properties": {
@@ -14594,6 +14629,13 @@
               }
             ]
           },
+          "areas": {
+            "description": "Service areas whose local page lists this project",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProjectArea"
+            }
+          },
           "images": {
             "description": "Ordered gallery; the first photo is the cover",
             "type": "array",
@@ -14636,6 +14678,7 @@
         },
         "required": [
           "service",
+          "areas",
           "images",
           "slug",
           "title",

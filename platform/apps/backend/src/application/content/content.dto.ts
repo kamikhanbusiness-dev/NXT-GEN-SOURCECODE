@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsEmail,
@@ -213,6 +214,8 @@ export class CreateProjectDto {
   /** What was fitted, e.g. Daikin Stylish · 2 × 2.5 kW wall splits */
   @IsOptional() @IsString() @MaxLength(160) systemDetails?: string;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() serviceId?: string | null;
+  /** Service areas whose local page lists this project (e.g. a Claypole job → Newark and Grantham) */
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @ArrayUnique() @IsUUID('all', { each: true }) areaIds?: string[];
   @IsOptional() @ValidateIf((_, v) => v !== null) @Matches(/^\d{4}-\d{2}-\d{2}$/) completedOn?: string | null;
   /** Ordered gallery; the first photo is the cover */
   @IsOptional()

@@ -24,6 +24,8 @@ export interface Project {
   location: string;
   systemDetails: string;
   serviceId: string | null;
+  /** Service areas whose local page lists this project */
+  areaIds: string[];
   completedOn: string | null;
   images: ProjectImage[];
   isFeatured: boolean;
@@ -42,6 +44,27 @@ export const projectKeys = {
   list: (q: unknown) => ['projects', 'list', q] as const,
   detail: (id: string) => ['projects', id] as const,
 };
+
+export interface AreaOption {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+/** Service areas for the "Area pages" picker, in the same order as Content → Service areas. */
+export const useAreaOptions = () =>
+  useQuery({
+    queryKey: ['options', 'service-areas', 'plain'],
+    queryFn: async () => {
+      const r = (await raw('GET', '/admin/v1/service-areas', undefined, {
+        page: 1,
+        pageSize: 100,
+        sort: 'sort_order',
+      })) as Page<AreaOption>;
+      return r.items.map((a) => ({ id: a.id, name: a.name, isActive: a.isActive }));
+    },
+    staleTime: 60_000,
+  });
 
 /** Suggestions for the category box; the owner can type any other. */
 export const DEFAULT_CATEGORIES = ['Home', 'Office', 'Commercial', 'Restaurant', 'Retail', 'Server room'];

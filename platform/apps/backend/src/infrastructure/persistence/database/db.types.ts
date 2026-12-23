@@ -610,6 +610,7 @@ export interface Statistics {
 }
 
 export interface Projects {
+  area_ids: Generated<string[]>;
   category: Generated<string>;
   completed_on: string | null;
   created_at: Generated<Timestamp>;
