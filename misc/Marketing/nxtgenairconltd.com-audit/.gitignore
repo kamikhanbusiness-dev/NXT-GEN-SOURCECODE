@@ -1,3 +1,5 @@
 # Bulky audit inputs: crawl data and screenshots stay local.
 raw/
 screenshots/
+# Customer job photos from Ian: never commit (repo is public)
+ian-photos-*/
