@@ -9,3 +9,4 @@ export * from './content/quote';
 export * from './quote/estimate';
 export * from './quote/request';
 export * from './sales';
+export * from './attribution';

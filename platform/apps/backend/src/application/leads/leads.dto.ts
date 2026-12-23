@@ -13,7 +13,14 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { LEAD_SOURCES, LEAD_STATUSES, type LeadSource, type LeadStatus } from '@nxtgen/shared-types';
+import {
+  ATTRIBUTION_CHANNELS,
+  LEAD_SOURCES,
+  LEAD_STATUSES,
+  type AttributionChannel,
+  type LeadSource,
+  type LeadStatus,
+} from '@nxtgen/shared-types';
 import { PageQueryDto } from '../../shared/pagination/pagination';
 import { ActivityResponse, VisitResponse } from '../visits/visits.dto';
 
@@ -28,6 +35,10 @@ export class ListLeadsQueryDto extends PageQueryDto {
   @ApiPropertyOptional({ type: String, description: `comma-separated: ${LEAD_STATUSES.join(',')}` })
   status?: LeadStatus[];
   @IsOptional() @IsIn(LEAD_SOURCES) @ApiPropertyOptional({ enum: LEAD_SOURCES }) source?: LeadSource;
+  @IsOptional()
+  @IsIn(ATTRIBUTION_CHANNELS)
+  @ApiPropertyOptional({ enum: ATTRIBUTION_CHANNELS, description: 'Where the enquiry came from' })
+  channel?: AttributionChannel;
 }
 
 /** A lead the Owner adds by hand (phone call, walk-in). Same duplicate check as the website. */

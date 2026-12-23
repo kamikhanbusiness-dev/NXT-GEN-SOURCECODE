@@ -2,8 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, MaxLength, Min } from 'class-validator';
 import {
+  ATTRIBUTION_CHANNELS,
   QUOTATION_SOURCES,
   QUOTATION_STATUSES,
+  type AttributionChannel,
   type QuotationAction,
   type QuotationSource,
   type QuotationStatus,
@@ -24,6 +26,10 @@ export class ListQuotationsQueryDto extends PageQueryDto {
   status?: QuotationStatus[];
   @IsOptional() @IsUUID() serviceId?: string;
   @IsOptional() @IsIn(QUOTATION_SOURCES) @ApiPropertyOptional({ enum: QUOTATION_SOURCES }) source?: QuotationSource;
+  @IsOptional()
+  @IsIn(ATTRIBUTION_CHANNELS)
+  @ApiPropertyOptional({ enum: ATTRIBUTION_CHANNELS, description: 'Where the enquiry came from' })
+  channel?: AttributionChannel;
   /** Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
   @IsOptional() @IsString() @MaxLength(200) cursor?: string;
 }

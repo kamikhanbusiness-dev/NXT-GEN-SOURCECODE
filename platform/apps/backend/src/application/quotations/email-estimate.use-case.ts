@@ -89,7 +89,8 @@ export class EmailEstimateUseCase {
         `Estimate: ${install}${annual ? ` (+ maintenance ${annual}/yr)` : ''}`,
         ...summary,
       ].join('\n'),
-      attribution: { ...(req.attribution ?? {}), form: 'website-quote-email-estimate' },
+      attribution: req.attribution ?? {},
+      form: 'website-quote-email-estimate',
     });
 
     await this.events.publish({

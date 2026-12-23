@@ -84,7 +84,8 @@ export class KyselyLeadRepository implements LeadRepository {
       .set({
         submission_count: sql`submission_count + 1`,
         last_submitted_at: new Date(),
-        attribution: sql`attribution || ${json(patch.attribution)}::jsonb`,
+        // First touch wins: a repeat enquiry only fills keys the lead doesn't have yet.
+        attribution: sql`${json(patch.attribution)}::jsonb || attribution`,
         ...(patch.message ? { message: patch.message } : {}),
       })
       .where('id', '=', id)
@@ -105,6 +106,7 @@ export class KyselyLeadRepository implements LeadRepository {
     let q = this.database.db.selectFrom('leads').where('deleted_at', 'is', null);
     if (filter.status?.length) q = q.where('status', 'in', filter.status);
     if (filter.source) q = q.where('source', '=', filter.source);
+    if (filter.channel) q = q.where(sql<boolean>`coalesce(attribution->>'channel', 'unknown') = ${filter.channel}`);
     if (filter.q)
       q = q.where(
         sql<boolean>`(full_name || ' ' || coalesce(email::text, '') || ' ' || coalesce(phone, '') || ' ' || reference) ilike ${likePattern(filter.q)}`,

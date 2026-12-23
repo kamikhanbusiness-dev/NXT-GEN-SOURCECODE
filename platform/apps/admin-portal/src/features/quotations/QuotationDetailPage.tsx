@@ -17,6 +17,7 @@ import { ActivityCard, RemarksDialog, ScheduleVisitDialog } from '../sales/share
 import { VisitSummaryCard } from '../visits/VisitSummaryCard';
 import { useQuotation, useQuotationMutations } from './api';
 import { WebsiteQuoteDetails } from './WebsiteQuoteDetails';
+import { AttributionCard } from '../sales/Attribution';
 
 /** Renders stored answers with the labels of the form version the customer actually used. */
 function Answers({ answers, schema }: { answers: Record<string, unknown>; schema: FormSchema | null }) {
@@ -184,6 +185,7 @@ export function QuotationDetailPage() {
         </div>
 
         <div className="grid content-start gap-6">
+          <AttributionCard attribution={d.attribution} />
           <Card>
             <CardHeader>
               <CardTitle>Customer</CardTitle>

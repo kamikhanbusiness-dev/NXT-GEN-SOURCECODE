@@ -4,6 +4,7 @@ import { getSite } from "@/lib/cms/queries";
 import { Icon, isIconName } from "@/components/ui/icon";
 import { Container } from "@/components/ui/primitives";
 import { CoverageMap } from "@/components/illustrations/CoverageMap";
+import { CookieSettingsButton } from "@/components/consent/ConsentManager";
 
 type PaymentMethod = SiteView["content"]["footer"]["payments"][number];
 
@@ -206,6 +207,12 @@ export async function Footer() {
           )}
           <p className="font-medium">
             © {site.legalName}. All rights reserved.
+            {site.ga4MeasurementId && (
+              <>
+                {" · "}
+                <CookieSettingsButton />
+              </>
+            )}
           </p>
         </Container>
       </div>

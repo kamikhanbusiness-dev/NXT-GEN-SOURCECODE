@@ -1367,6 +1367,29 @@
                 "manual"
               ]
             }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "description": "Where the enquiry came from",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "google_organic",
+                "google_maps",
+                "google_ads",
+                "bing_organic",
+                "other_search",
+                "ai_assistant",
+                "social",
+                "email",
+                "referral",
+                "campaign",
+                "direct",
+                "unknown"
+              ]
+            }
           }
         ],
         "responses": {
@@ -2219,6 +2242,29 @@
               "enum": [
                 "website_quote",
                 "form"
+              ]
+            }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "description": "Where the enquiry came from",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "google_organic",
+                "google_maps",
+                "google_ads",
+                "bing_organic",
+                "other_search",
+                "ai_assistant",
+                "social",
+                "email",
+                "referral",
+                "campaign",
+                "direct",
+                "unknown"
               ]
             }
           },

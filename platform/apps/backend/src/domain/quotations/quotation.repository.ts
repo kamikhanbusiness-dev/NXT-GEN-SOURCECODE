@@ -1,4 +1,4 @@
-import type { QuotationSource, QuotationStatus } from '@nxtgen/shared-types';
+import type { AttributionChannel, QuotationSource, QuotationStatus } from '@nxtgen/shared-types';
 import type { Quotation } from './quotation';
 import type { ListResult, Paging, Versioned } from '../shared/repository';
 
@@ -7,6 +7,8 @@ export interface QuotationFilter {
   status?: QuotationStatus[];
   serviceId?: string;
   source?: QuotationSource;
+  /** Where the enquiry came from (attribution channel); 'unknown' also matches records saved before channels existed */
+  channel?: AttributionChannel;
 }
 
 export type NewQuotation = Pick<

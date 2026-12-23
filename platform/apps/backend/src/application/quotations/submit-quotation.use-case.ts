@@ -10,6 +10,7 @@ import { type PricingRepository } from '../../domain/services/pricing.repository
 import { ENV, type Env } from '../../shared/config/env';
 import { AppError } from '../../shared/errors/app-error';
 import { requestMeta } from '../shared/request-meta';
+import { websiteAttribution } from '../shared/attribution';
 import { UploadUseCases } from '../uploads/uploads.use-cases';
 import { PORTS } from '../ports/port.tokens';
 import { type Clock } from '../ports/clock.port';
@@ -114,7 +115,10 @@ export class SubmitQuotationUseCase {
       attachments: schema.fields
         .filter((f) => f.type === 'file')
         .flatMap((f) => ((v[f.key] as FileAnswer[] | null) ?? []).map((file) => ({ fieldKey: f.key, ...file }))),
-      attribution: { ...(dto.attribution ?? {}), form: formKey, formVersion: submitted.versionNo },
+      attribution: {
+        ...websiteAttribution(dto.attribution, this.env, formKey),
+        formVersion: String(submitted.versionNo),
+      },
       submittedAt: now,
       ipHash: this.hasher.hashIp(meta.ip),
       userAgent: meta.userAgent?.slice(0, 400) ?? null,
