@@ -14428,6 +14428,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "noindex": {
+            "type": "boolean",
+            "description": "SEO → noindex: the page works, but is left out of menus, the footer, area lists and the sitemap"
           }
         },
         "required": [
@@ -14439,7 +14443,8 @@
           "postcodePrefixes",
           "intro",
           "driveTime",
-          "highlights"
+          "highlights",
+          "noindex"
         ]
       },
       "PublicAreaService": {

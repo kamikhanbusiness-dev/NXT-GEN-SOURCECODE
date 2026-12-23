@@ -10,8 +10,6 @@ const towns = [
   { name: "Carlton", x: 480, y: 190 },
   { name: "West Bridgford", x: 420, y: 245 },
   { name: "Beeston", x: 320, y: 225 },
-  { name: "Long Eaton", x: 250, y: 275 },
-  { name: "Derby", x: 150, y: 225 },
   { name: "Newark", x: 690, y: 110 },
   { name: "Southwell", x: 585, y: 85 },
   { name: "Grantham", x: 720, y: 290 },

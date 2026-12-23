@@ -238,7 +238,8 @@ export function FaqSection({
 
 /** Service-area cards (towns, drive time, highlights, postcodes), each linking to its local page. */
 export async function AreasBlock({ block }: { block: B<"areas"> }) {
-  const areas = await getAreas();
+  // Noindex towns aren't confirmed coverage yet: their pages still work, but they aren't advertised here.
+  const areas = (await getAreas()).filter((a) => !a.noindex);
   if (areas.length === 0) return null;
   return (
     <section id={block.anchor} className="bg-white py-20 sm:py-28">

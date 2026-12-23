@@ -59,7 +59,8 @@ export class PublicCmsQueries {
       >,
       nav: {
         services: services.map((s) => ({ slug: s.slug, name: s.name, icon: s.icon, summary: s.summary })),
-        areas: areas.filter((a) => a.kind !== 'region').map((a) => ({ slug: a.slug, name: a.name })),
+        // Only indexable towns: a noindex page isn't confirmed coverage, so it isn't advertised in the menus.
+        areas: areas.filter((a) => a.kind !== 'region' && !a.noindex).map((a) => ({ slug: a.slug, name: a.name })),
       },
     };
   }
