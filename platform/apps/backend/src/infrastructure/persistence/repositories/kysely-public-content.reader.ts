@@ -115,6 +115,8 @@ export class KyselyPublicContentReader implements PublicContentReader {
         .innerJoin('service_areas as a', 'a.id', 'c.area_id')
         .select(['a.slug', 'a.name', 'c.lead_time_days'])
         .where('c.service_id', '=', s.id)
+        // Noindex towns aren't confirmed coverage: not listed (or claimed in areaServed) on service pages.
+        .where(sql<boolean>`not coalesce((a.seo->>'noindex')::boolean, false)`)
         .orderBy('a.sort_order')
         .execute(),
       db
