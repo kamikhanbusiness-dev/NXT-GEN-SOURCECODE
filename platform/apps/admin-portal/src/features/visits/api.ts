@@ -55,6 +55,15 @@ export function useVisitMutations(id: string) {
         toast.success('Visit marked done');
       },
     }),
+    outcome: useMutation({
+      mutationFn: (body: Schemas['RecordOutcomeDto']) =>
+        call(() => client.POST('/admin/v1/visits/{id}/outcome', { ...path, body })),
+      onSuccess: () => {
+        refresh();
+        void qc.invalidateQueries({ queryKey: ['sales-report'] });
+        toast.success('Outcome saved');
+      },
+    }),
     note: useMutation({
       mutationFn: (body: Schemas['AddActivityDto']) =>
         call(() => client.POST('/admin/v1/visits/{id}/activity', { ...path, body })),

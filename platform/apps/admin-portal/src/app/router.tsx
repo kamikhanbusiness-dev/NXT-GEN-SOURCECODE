@@ -34,6 +34,9 @@ const LeadsPage = lazy(() => import('@/features/leads/LeadsPage').then((m) => ({
 const LeadDetailPage = lazy(() =>
   import('@/features/leads/LeadDetailPage').then((m) => ({ default: m.LeadDetailPage })),
 );
+const SalesReportPage = lazy(() =>
+  import('@/features/reports/SalesReportPage').then((m) => ({ default: m.SalesReportPage })),
+);
 const VisitsPage = lazy(() => import('@/features/visits/VisitsPage').then((m) => ({ default: m.VisitsPage })));
 const VisitDetailPage = lazy(() =>
   import('@/features/visits/VisitDetailPage').then((m) => ({ default: m.VisitDetailPage })),
@@ -194,6 +197,7 @@ export const router = createBrowserRouter([
                           { path: ':id', element: <LeadDetailPage />, handle: { crumb: 'Lead' } },
                         ],
                       },
+                      { path: 'sales-report', element: <SalesReportPage />, handle: { crumb: 'Sales report' } },
                       {
                         path: 'quote-estimator',
                         element: <QuoteEstimatorPage />,

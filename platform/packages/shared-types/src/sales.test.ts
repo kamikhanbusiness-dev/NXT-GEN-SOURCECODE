@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { businessToday, canMoveLead, isVisitOverdue, quotationActions } from './sales';
+import { businessToday, canMoveLead, isVisitOverdue, postcodeDistrict, quotationActions } from './sales';
 
 describe('sales workflow', () => {
   it('offers the three review actions only on new quotations', () => {
@@ -28,5 +28,23 @@ describe('sales workflow', () => {
     expect(isVisitOverdue({ status: 'scheduled', dueDate: '2026-12-01' }, '2026-12-02')).toBe(true);
     expect(isVisitOverdue({ status: 'scheduled', dueDate: '2026-12-02' }, '2026-12-02')).toBe(false);
     expect(isVisitOverdue({ status: 'done', dueDate: '2026-12-01' }, '2026-12-02')).toBe(false);
+  });
+});
+
+describe('postcodeDistrict', () => {
+  it('takes the outward code of full postcodes, with or without a space', () => {
+    expect(postcodeDistrict('NG15 6AB')).toBe('NG15');
+    expect(postcodeDistrict('ng156ab')).toBe('NG15');
+    expect(postcodeDistrict('NG2 7AA')).toBe('NG2');
+    expect(postcodeDistrict('EC1A 1BB')).toBe('EC1A');
+    expect(postcodeDistrict(' de1 3aa ')).toBe('DE1');
+  });
+  it('accepts a bare outward code', () => {
+    expect(postcodeDistrict('NG24')).toBe('NG24');
+  });
+  it('returns null for empty or non-postcode input', () => {
+    expect(postcodeDistrict(null)).toBeNull();
+    expect(postcodeDistrict('')).toBeNull();
+    expect(postcodeDistrict('Nottingham')).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import { KyselyActivityRepository } from '../infrastructure/persistence/reposito
 import { KyselyContentStore } from '../infrastructure/persistence/repositories/kysely-content.store';
 import { KyselyCoverageStore } from '../infrastructure/persistence/repositories/kysely-coverage.store';
 import { KyselyDashboardReader } from '../infrastructure/persistence/repositories/kysely-dashboard.reader';
+import { KyselySalesReportReader } from '../infrastructure/persistence/repositories/kysely-sales-report.reader';
 import { KyselyFormRepository } from '../infrastructure/persistence/repositories/kysely-form.repository';
 import { KyselyLeadRepository } from '../infrastructure/persistence/repositories/kysely-lead.repository';
 import { KyselyPricingRepository } from '../infrastructure/persistence/repositories/kysely-pricing.repository';
@@ -67,6 +68,7 @@ const providers: Provider[] = [
   { provide: CONTENT_PORTS.reviews, useClass: KyselyReviewStore },
   { provide: CONTENT_PORTS.publicReader, useClass: KyselyPublicContentReader },
   { provide: CONTENT_PORTS.dashboard, useClass: KyselyDashboardReader },
+  { provide: CONTENT_PORTS.salesReport, useClass: KyselySalesReportReader },
 
   // Application ports
   { provide: PORTS.clock, useClass: SystemClock },

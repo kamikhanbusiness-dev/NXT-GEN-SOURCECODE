@@ -7,6 +7,7 @@ import {
   AssigneeResponse,
   CompleteVisitDto,
   ListVisitsQueryDto,
+  RecordOutcomeDto,
   UpdateVisitDto,
   VisitCountsResponse,
   VisitDetailResponse,
@@ -68,6 +69,15 @@ export class AdminVisitsController {
   @ApiOkResponse({ type: VisitResponse })
   complete(@Id() id: string, @Body() dto: CompleteVisitDto) {
     return this.visits.complete(id, dto);
+  }
+
+  @Post(':id/outcome')
+  @HttpCode(200)
+  @Roles('admin')
+  @ApiOperation({ summary: 'Owner: won (with the agreed price), lost (with a reason) or waiting, on a done visit' })
+  @ApiOkResponse({ type: VisitResponse })
+  recordOutcome(@Id() id: string, @Body() dto: RecordOutcomeDto) {
+    return this.visits.recordOutcome(id, dto);
   }
 
   @Post(':id/activity')

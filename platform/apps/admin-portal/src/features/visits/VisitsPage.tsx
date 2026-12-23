@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { StatusTabs } from '../sales/StatusTabs';
 import { dayHint, useAssignees, visitWhen } from '../sales/shared';
 import { tabQuery, useVisitCounts, useVisits, type Visit, type VisitTab } from './api';
+import { OUTCOME_FILTER_OPTIONS, OutcomeBadge } from './Outcome';
 
 const EMPTY: Record<VisitTab, string> = {
   today: 'No visits today',
@@ -31,16 +32,17 @@ const EMPTY: Record<VisitTab, string> = {
 export function VisitsPage() {
   const { can } = useAuth();
   const owner = can('admin');
-  const { state, update, query } = useTableState(['tab', 'assignedTo'], { pageSize: 50 });
+  const { state, update, query } = useTableState(['tab', 'assignedTo', 'outcome'], { pageSize: 50 });
   const tab = (state.filters.tab || 'today') as VisitTab;
   const counts = useVisitCounts();
-  const { tab: _tab, ...rest } = query as Record<string, unknown>;
-  const list = useVisits({ ...rest, ...tabQuery(tab) });
+  // The outcome filter only applies to done visits.
+  const { tab: _tab, outcome, ...rest } = query as Record<string, unknown>;
+  const list = useVisits({ ...rest, ...(tab === 'done' && owner && outcome ? { outcome } : {}), ...tabQuery(tab) });
 
   const tabs = (
     <StatusTabs
       value={tab}
-      onChange={(t) => update({ filters: { tab: t === 'today' ? '' : t } })}
+      onChange={(t) => update({ filters: { tab: t === 'today' ? '' : t, outcome: '' } })}
       tabs={[
         { value: 'today' as const, label: 'Today', count: counts.data?.today },
         { value: 'upcoming' as const, label: 'Upcoming' },
@@ -146,7 +148,12 @@ function OwnerTable({
     {
       id: 'status',
       header: 'Status',
-      cell: ({ row }) => <StatusBadge status={row.original.overdue ? 'overdue' : row.original.status} />,
+      cell: ({ row }) => (
+        <div className="flex flex-wrap items-center gap-1">
+          <StatusBadge status={row.original.overdue ? 'overdue' : row.original.status} />
+          <OutcomeBadge visit={row.original} />
+        </div>
+      ),
     },
     {
       id: 'reference',
@@ -169,12 +176,22 @@ function OwnerTable({
       searchPlaceholder="Customer, reference, postcode or phone…"
       onRowClick={(r) => navigate(`/visits/${r.id}`)}
       filters={
-        <FilterSelect
-          label="Assigned to"
-          value={state.filters.assignedTo ?? ''}
-          onChange={(v) => update({ filters: { assignedTo: v } })}
-          options={(assignees.data ?? []).map((a) => ({ value: a.id, label: a.fullName }))}
-        />
+        <>
+          <FilterSelect
+            label="Assigned to"
+            value={state.filters.assignedTo ?? ''}
+            onChange={(v) => update({ filters: { assignedTo: v } })}
+            options={(assignees.data ?? []).map((a) => ({ value: a.id, label: a.fullName }))}
+          />
+          {tab === 'done' && (
+            <FilterSelect
+              label="Outcome"
+              value={state.filters.outcome ?? ''}
+              onChange={(v) => update({ filters: { outcome: v } })}
+              options={OUTCOME_FILTER_OPTIONS}
+            />
+          )}
+        </>
       }
       empty={
         !state.q ? (

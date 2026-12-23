@@ -39,6 +39,12 @@ const toVisit = (r: Row): Visit => ({
   completedAt: r.completed_at,
   completedBy: r.completed_by,
   scheduledBy: r.scheduled_by,
+  outcome: r.outcome,
+  jobValuePence: r.job_value_pence,
+  lostReason: r.lost_reason,
+  outcomeNote: r.outcome_note,
+  outcomeAt: r.outcome_at,
+  outcomeBy: r.outcome_by,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   version: r.version,
@@ -108,6 +114,18 @@ export class KyselyVisitRepository implements VisitRepository {
     if (filter.from) q = q.where('v.due_date', '>=', filter.from);
     if (filter.to) q = q.where('v.due_date', '<=', filter.to);
     if (filter.overdueBefore) q = q.where('v.status', '=', 'scheduled').where('v.due_date', '<', filter.overdueBefore);
+    if (filter.outcome?.length) {
+      const picked = filter.outcome.filter((o) => o !== 'none');
+      const none = filter.outcome.includes('none');
+      q = q
+        .where('v.status', '=', 'done')
+        .where((eb) =>
+          eb.or([
+            ...(picked.length ? [eb('v.outcome', 'in', picked)] : []),
+            ...(none ? [eb('v.outcome', 'is', null)] : []),
+          ]),
+        );
+    }
     if (filter.q)
       q = q.where(
         sql<boolean>`(v.customer_name || ' ' || v.reference || ' ' || coalesce(v.postcode, '') || ' ' || coalesce(v.phone, '')) ilike ${likePattern(filter.q)}`,
@@ -147,6 +165,10 @@ export class KyselyVisitRepository implements VisitRepository {
         postcode: patch.postcode,
         status: patch.status,
         completion_remarks: patch.completionRemarks,
+        outcome: patch.outcome,
+        job_value_pence: patch.jobValuePence,
+        lost_reason: patch.lostReason,
+        outcome_note: patch.outcomeNote,
       }),
       (row: Row) => row.id,
     );

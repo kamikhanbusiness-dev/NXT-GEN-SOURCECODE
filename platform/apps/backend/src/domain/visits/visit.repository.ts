@@ -1,4 +1,4 @@
-import type { VisitStatus } from '@nxtgen/shared-types';
+import type { VisitOutcome, VisitStatus } from '@nxtgen/shared-types';
 import type { Visit } from './visit';
 import type { ListResult, Paging, Versioned } from '../shared/repository';
 
@@ -30,6 +30,8 @@ export interface VisitFilter {
   to?: string;
   /** scheduled and due before this date */
   overdueBefore?: string;
+  /** done visits with these outcomes; 'none' = done but no outcome recorded yet */
+  outcome?: (VisitOutcome | 'none')[];
 }
 
 export type VisitPatch = Partial<
@@ -46,6 +48,10 @@ export type VisitPatch = Partial<
     | 'postcode'
     | 'status'
     | 'completionRemarks'
+    | 'outcome'
+    | 'jobValuePence'
+    | 'lostReason'
+    | 'outcomeNote'
   >
 >;
 

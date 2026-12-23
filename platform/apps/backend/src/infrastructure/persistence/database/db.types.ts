@@ -31,6 +31,8 @@ export type LeadSource = "callback" | "contact_form" | "estimate_email" | "manua
 
 export type LeadStatus = "contacted" | "new" | "not_interested" | "visit_scheduled";
 
+export type LostReason = "no_response" | "not_going_ahead" | "not_suitable" | "other" | "price" | "went_elsewhere";
+
 export type Numeric = ColumnType<number, number | string, number | string>;
 
 export type PriceUnit = "fixed" | "from" | "per_day" | "per_hour" | "per_kw" | "per_room" | "per_unit";
@@ -48,6 +50,8 @@ export type SalesActivityKind = "assignment" | "call" | "email" | "note" | "stat
 export type ServiceStatus = "active" | "draft" | "inactive";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export type VisitOutcome = "lost" | "no_decision" | "won";
 
 export type VisitSource = "lead" | "quotation";
 
@@ -252,6 +256,30 @@ export interface Posts {
   version: Generated<number>;
 }
 
+export interface Projects {
+  area_ids: Generated<string[]>;
+  category: Generated<string>;
+  completed_on: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  description: Generated<string>;
+  id: Generated<string>;
+  images: Generated<Json>;
+  is_featured: Generated<boolean>;
+  is_published: Generated<boolean>;
+  location: Generated<string>;
+  service_id: string | null;
+  slug: string;
+  sort_order: Generated<number>;
+  summary: Generated<string>;
+  system_details: Generated<string>;
+  title: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  version: Generated<number>;
+}
+
 export interface QuotationFormFields {
   conditions: Json | null;
   created_at: Generated<Timestamp>;
@@ -429,7 +457,13 @@ export interface ScheduledVisits {
   due_time: string | null;
   email: string | null;
   id: Generated<string>;
+  job_value_pence: number | null;
   lead_id: string | null;
+  lost_reason: LostReason | null;
+  outcome: VisitOutcome | null;
+  outcome_at: Timestamp | null;
+  outcome_by: string | null;
+  outcome_note: Generated<string>;
   phone: string | null;
   postcode: string | null;
   quotation_id: string | null;
@@ -609,30 +643,6 @@ export interface Statistics {
   version: Generated<number>;
 }
 
-export interface Projects {
-  area_ids: Generated<string[]>;
-  category: Generated<string>;
-  completed_on: string | null;
-  created_at: Generated<Timestamp>;
-  created_by: string | null;
-  deleted_at: Timestamp | null;
-  description: Generated<string>;
-  id: Generated<string>;
-  images: Generated<Json>;
-  is_featured: Generated<boolean>;
-  is_published: Generated<boolean>;
-  location: Generated<string>;
-  service_id: string | null;
-  slug: string;
-  sort_order: Generated<number>;
-  summary: Generated<string>;
-  system_details: Generated<string>;
-  title: string;
-  updated_at: Generated<Timestamp>;
-  updated_by: string | null;
-  version: Generated<number>;
-}
-
 export interface Testimonials {
   author_name: string;
   author_title: Generated<string>;
@@ -668,6 +678,7 @@ export interface DB {
   page_revisions: PageRevisions;
   pages: Pages;
   posts: Posts;
+  projects: Projects;
   quotation_form_fields: QuotationFormFields;
   quotation_form_versions: QuotationFormVersions;
   quotation_forms: QuotationForms;
@@ -688,6 +699,5 @@ export interface DB {
   services: Services;
   site_settings: SiteSettings;
   statistics: Statistics;
-  projects: Projects;
   testimonials: Testimonials;
 }

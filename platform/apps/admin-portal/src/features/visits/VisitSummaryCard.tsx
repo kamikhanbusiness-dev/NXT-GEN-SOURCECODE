@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { visitWhen } from '../sales/shared';
 import type { Visit } from './api';
+import { OutcomeBadge, outcomeDetail } from './Outcome';
 
 /** The visit scheduled from a quotation or lead, shown on its page. */
 export function VisitSummaryCard({ visit }: { visit: Visit }) {
@@ -21,6 +22,12 @@ export function VisitSummaryCard({ visit }: { visit: Visit }) {
         <p className="text-muted-foreground">With {visit.assigneeName ?? 'the team'}</p>
         {visit.status === 'done' && visit.completionRemarks && (
           <p className="mt-1 whitespace-pre-line rounded-lg bg-muted/60 p-2.5">{visit.completionRemarks}</p>
+        )}
+        {visit.status === 'done' && (
+          <p className="mt-1 flex items-center gap-2">
+            <OutcomeBadge visit={visit} />
+            {outcomeDetail(visit) && <span className="text-muted-foreground">{outcomeDetail(visit)}</span>}
+          </p>
         )}
         <Link
           to={`/visits/${visit.id}`}
