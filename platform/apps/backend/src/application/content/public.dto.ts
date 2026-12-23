@@ -157,6 +157,11 @@ export class PublicProjectService {
   name!: string;
 }
 
+export class PublicProjectArea {
+  slug!: string;
+  name!: string;
+}
+
 export class PublicProject {
   slug!: string;
   title!: string;
@@ -169,6 +174,8 @@ export class PublicProject {
   completedOn!: string | null;
   isFeatured!: boolean;
   @ApiProperty({ type: PublicProjectService, nullable: true }) service!: PublicProjectService | null;
+  /** Service areas whose local page lists this project */
+  @ApiProperty({ type: [PublicProjectArea] }) areas!: PublicProjectArea[];
   /** Ordered gallery; the first photo is the cover */
   @ApiProperty({ type: [PublicProjectImage] }) images!: PublicProjectImage[];
   updatedAt!: string;

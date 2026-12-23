@@ -36,6 +36,8 @@ export interface PublicProjectRow {
   completedOn: string | null;
   isFeatured: boolean;
   service: { slug: string; name: string } | null;
+  /** Area pages this project appears on, in the order the owner chose (hidden areas dropped) */
+  areas: { slug: string; name: string }[];
   images: { url: string; alt: string; width: number | null; height: number | null; focalX: number; focalY: number }[];
   updatedAt: string;
 }

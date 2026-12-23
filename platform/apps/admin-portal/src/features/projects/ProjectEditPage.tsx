@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ExternalLink, MapPin, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ import { useAuth } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
 import {
   DEFAULT_CATEGORIES,
+  useAreaOptions,
   useDeleteProject,
   useProject,
   useProjects,
@@ -43,6 +45,7 @@ const empty: ProjectBody = {
   location: '',
   systemDetails: '',
   serviceId: null,
+  areaIds: [],
   completedOn: null,
   images: [],
   isFeatured: false,
@@ -61,6 +64,7 @@ const toBody = (p?: Project): ProjectBody =>
         location: p.location,
         systemDetails: p.systemDetails,
         serviceId: p.serviceId,
+        areaIds: p.areaIds ?? [],
         completedOn: p.completedOn ? p.completedOn.slice(0, 10) : null,
         images: p.images ?? [],
         isFeatured: p.isFeatured,
@@ -113,6 +117,7 @@ function ProjectEditor({ project }: { project?: Project }) {
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
 
   const serviceOptions = useQuery({ queryKey: ['options', 'services'], queryFn: loadServices, staleTime: 60_000 });
+  const areaOptions = useAreaOptions();
   const all = useProjects({});
   const categories = React.useMemo(() => {
     const used = (all.data?.items ?? []).map((p) => p.category).filter(Boolean);
@@ -355,6 +360,38 @@ function ProjectEditor({ project }: { project?: Project }) {
                   placeholder="West Bridgford"
                   onChange={(e) => set('location', e.target.value)}
                 />
+              </FormRow>
+              <FormRow
+                label="Area pages"
+                htmlFor="area-pages"
+                hint="The project also shows on these town pages. Pick the town and any nearby page it proves you cover"
+              >
+                <div
+                  id="area-pages"
+                  role="group"
+                  aria-label="Area pages"
+                  className="grid max-h-56 grid-cols-2 gap-x-3 gap-y-2 overflow-y-auto rounded-md border p-3"
+                >
+                  {(areaOptions.data ?? []).map((a) => {
+                    const checked = v.areaIds.includes(a.id);
+                    return (
+                      <label key={a.id} className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={checked}
+                          disabled={readOnly}
+                          onCheckedChange={(c) =>
+                            set('areaIds', c === true ? [...v.areaIds, a.id] : v.areaIds.filter((x) => x !== a.id))
+                          }
+                        />
+                        <span className={a.isActive ? undefined : 'text-muted-foreground'}>
+                          {a.name}
+                          {!a.isActive && ' (hidden)'}
+                        </span>
+                      </label>
+                    );
+                  })}
+                  {areaOptions.isPending && <span className="text-sm text-muted-foreground">Loading areas…</span>}
+                </div>
               </FormRow>
               <FormRow label="What we fitted" htmlFor="systemDetails">
                 <Input
