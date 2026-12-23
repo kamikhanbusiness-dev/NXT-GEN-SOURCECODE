@@ -4,4 +4,5 @@ export const CONTENT_PORTS = {
   reviews: Symbol('ReviewStore'),
   publicReader: Symbol('PublicContentReader'),
   dashboard: Symbol('DashboardReader'),
+  salesReport: Symbol('SalesReportReader'),
 } as const;

@@ -1,4 +1,4 @@
-import type { VisitSource, VisitStatus } from '@nxtgen/shared-types';
+import type { LostReason, VisitOutcome, VisitSource, VisitStatus } from '@nxtgen/shared-types';
 import { DomainError } from '../shared/domain-error';
 
 /** A site visit scheduled from a quotation or a lead and assigned to a Worker or Owner (spec §2.5). */
@@ -27,6 +27,14 @@ export interface Visit {
   completedAt: Date | null;
   completedBy: string | null;
   scheduledBy: string | null;
+  /** What the customer decided (done visits only). null = not recorded yet. */
+  outcome: VisitOutcome | null;
+  /** Agreed price in pence, when won */
+  jobValuePence: number | null;
+  lostReason: LostReason | null;
+  outcomeNote: string;
+  outcomeAt: Date | null;
+  outcomeBy: string | null;
   createdAt: Date;
   updatedAt: Date;
   version: number;

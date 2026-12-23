@@ -518,6 +518,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/visits/{id}/outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner: won (with the agreed price), lost (with a reason) or waiting, on a done visit */
+        post: operations["AdminVisits_recordOutcome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/visits/{id}/activity": {
         parameters: {
             query?: never;
@@ -528,6 +545,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminVisits_addActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/sales/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Enquiries → visits → won / lost, by channel and by postcode district */
+        get: operations["AdminSalesReport_report"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2756,6 +2790,10 @@ export interface components {
             sourceType: "quotation" | "lead";
             /** @enum {string} */
             status: "scheduled" | "done";
+            /** @enum {string|null} */
+            outcome: "won" | "lost" | "no_decision" | null;
+            /** @enum {string|null} */
+            lostReason: "price" | "went_elsewhere" | "not_going_ahead" | "no_response" | "not_suitable" | "other" | null;
             id: string;
             reference: string;
             /** @description The quotation or lead it was scheduled from */
@@ -2783,6 +2821,12 @@ export interface components {
             completedAt: string | null;
             completedBy: string | null;
             scheduledBy: string | null;
+            /** @description Agreed price in pence, when won */
+            jobValuePence: number | null;
+            outcomeNote: string;
+            /** Format: date-time */
+            outcomeAt: string | null;
+            outcomeBy: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2964,12 +3008,18 @@ export interface components {
             sourceType: "quotation" | "lead";
             /** @enum {string} */
             status: "scheduled" | "done";
+            /** @enum {string|null} */
+            outcome: "won" | "lost" | "no_decision" | null;
+            /** @enum {string|null} */
+            lostReason: "price" | "went_elsewhere" | "not_going_ahead" | "no_response" | "not_suitable" | "other" | null;
             activity: components["schemas"]["ActivityResponse"][];
             /** @description Owners only (null for workers, who don't see quotations or leads) */
             source: components["schemas"]["VisitSourceSummary"] | null;
             /** @description What the signed-in user may do */
             canEdit: boolean;
             canComplete: boolean;
+            /** @description Owner, visit done: may record or change won / lost */
+            canRecordOutcome: boolean;
             id: string;
             reference: string;
             /** @description The quotation or lead it was scheduled from */
@@ -2997,6 +3047,12 @@ export interface components {
             completedAt: string | null;
             completedBy: string | null;
             scheduledBy: string | null;
+            /** @description Agreed price in pence, when won */
+            jobValuePence: number | null;
+            outcomeNote: string;
+            /** Format: date-time */
+            outcomeAt: string | null;
+            outcomeBy: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3021,6 +3077,80 @@ export interface components {
             version: number;
             /** @description What happened on site */
             remarks: string;
+        };
+        RecordOutcomeDto: {
+            /** @enum {string|null} */
+            outcome: "won" | "lost" | "no_decision" | null;
+            /**
+             * @description Required when lost
+             * @enum {string}
+             */
+            lostReason?: "price" | "went_elsewhere" | "not_going_ahead" | "no_response" | "not_suitable" | "other";
+            version: number;
+            /** @description Required when won: the agreed price in pence */
+            jobValuePence?: number;
+            note?: string;
+        };
+        SalesFunnelResponse: {
+            /** @description Quotations and leads received in the period */
+            enquiries: number;
+            /** @description Of those, a visit was booked */
+            visits: number;
+            /** @description And the visit is done */
+            visitsDone: number;
+            won: number;
+            lost: number;
+            /** @description Done visits waiting on the customer's decision */
+            waiting: number;
+            /** @description Done visits with no outcome recorded yet */
+            unrecorded: number;
+            /** @description Agreed prices of won jobs, pence */
+            wonValuePence: number;
+        };
+        SalesChannelRow: {
+            /** @description Quotations and leads received in the period */
+            enquiries: number;
+            /** @description Of those, a visit was booked */
+            visits: number;
+            /** @description And the visit is done */
+            visitsDone: number;
+            won: number;
+            lost: number;
+            /** @description Done visits waiting on the customer's decision */
+            waiting: number;
+            /** @description Done visits with no outcome recorded yet */
+            unrecorded: number;
+            /** @description Agreed prices of won jobs, pence */
+            wonValuePence: number;
+            /** @description An attribution channel, 'manual' (added by staff) or 'unknown' */
+            channel: string;
+        };
+        SalesDistrictRow: {
+            /** @description Quotations and leads received in the period */
+            enquiries: number;
+            /** @description Of those, a visit was booked */
+            visits: number;
+            /** @description And the visit is done */
+            visitsDone: number;
+            won: number;
+            lost: number;
+            /** @description Done visits waiting on the customer's decision */
+            waiting: number;
+            /** @description Done visits with no outcome recorded yet */
+            unrecorded: number;
+            /** @description Agreed prices of won jobs, pence */
+            wonValuePence: number;
+            /** @description Postcode district (e.g. NG15), or 'unknown' */
+            district: string;
+            /** @description Service areas that list this district */
+            areas: string[];
+        };
+        SalesReportResponse: {
+            totals: components["schemas"]["SalesFunnelResponse"];
+            byChannel: components["schemas"]["SalesChannelRow"][];
+            byDistrict: components["schemas"]["SalesDistrictRow"][];
+            from: string;
+            to: string;
         };
         QuotationResponse: {
             /**
@@ -5423,6 +5553,8 @@ export interface operations {
                 status?: string;
                 /** @description Shortcut views (London dates): overdue, today, upcoming (after today) */
                 view?: "overdue" | "today" | "upcoming";
+                /** @description comma-separated: won,lost,no_decision,none */
+                outcome?: string;
                 /** @description Owners only: a team member's id. Ignored for workers (they always see their own). */
                 assignedTo?: string;
                 from?: string;
@@ -5637,6 +5769,45 @@ export interface operations {
             };
         };
     };
+    AdminVisits_recordOutcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordOutcomeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminVisits_addActivity: {
         parameters: {
             query?: never;
@@ -5668,6 +5839,44 @@ export interface operations {
                 content?: never;
             };
             /** @description Requires role ≥ worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminSalesReport_report: {
+        parameters: {
+            query?: {
+                /** @description First day (London, YYYY-MM-DD). Default: 89 days before `to` */
+                from?: string;
+                /** @description Last day, inclusive (London, YYYY-MM-DD). Default: today */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesReportResponse"];
+                };
+            };
+            /** @description Missing or expired Supabase session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires role ≥ admin */
             403: {
                 headers: {
                     [name: string]: unknown;

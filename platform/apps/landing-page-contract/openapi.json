@@ -1882,6 +1882,24 @@
             }
           },
           {
+            "name": "outcome",
+            "required": false,
+            "in": "query",
+            "description": "comma-separated: won,lost,no_decision,none",
+            "schema": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost",
+                  "no_decision",
+                  "none"
+                ]
+              }
+            }
+          },
+          {
             "name": "assignedTo",
             "required": false,
             "in": "query",
@@ -2148,6 +2166,58 @@
         ]
       }
     },
+    "/admin/v1/visits/{id}/outcome": {
+      "post": {
+        "operationId": "AdminVisits_recordOutcome",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordOutcomeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Owner: won (with the agreed price), lost (with a reason) or waiting, on a done visit",
+        "tags": [
+          "admin: visits"
+        ]
+      }
+    },
     "/admin/v1/visits/{id}/activity": {
       "post": {
         "operationId": "AdminVisits_addActivity",
@@ -2196,6 +2266,58 @@
         ],
         "tags": [
           "admin: visits"
+        ]
+      }
+    },
+    "/admin/v1/sales/report": {
+      "get": {
+        "operationId": "AdminSalesReport_report",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day (London, YYYY-MM-DD). Default: 89 days before `to`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day, inclusive (London, YYYY-MM-DD). Default: today",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired Supabase session"
+          },
+          "403": {
+            "description": "Requires role ≥ admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enquiries → visits → won / lost, by channel and by postcode district",
+        "tags": [
+          "admin: sales report"
         ]
       }
     },
@@ -10722,6 +10844,27 @@
             ],
             "type": "string"
           },
+          "outcome": {
+            "nullable": true,
+            "enum": [
+              "won",
+              "lost",
+              "no_decision"
+            ],
+            "type": "string"
+          },
+          "lostReason": {
+            "nullable": true,
+            "enum": [
+              "price",
+              "went_elsewhere",
+              "not_going_ahead",
+              "no_response",
+              "not_suitable",
+              "other"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -10805,6 +10948,23 @@
             "type": "string",
             "nullable": true
           },
+          "jobValuePence": {
+            "type": "number",
+            "nullable": true,
+            "description": "Agreed price in pence, when won"
+          },
+          "outcomeNote": {
+            "type": "string"
+          },
+          "outcomeAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "outcomeBy": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -10820,6 +10980,8 @@
         "required": [
           "sourceType",
           "status",
+          "outcome",
+          "lostReason",
           "id",
           "reference",
           "sourceId",
@@ -10842,6 +11004,10 @@
           "completedAt",
           "completedBy",
           "scheduledBy",
+          "jobValuePence",
+          "outcomeNote",
+          "outcomeAt",
+          "outcomeBy",
           "createdAt",
           "updatedAt",
           "version"
@@ -11476,6 +11642,27 @@
             ],
             "type": "string"
           },
+          "outcome": {
+            "nullable": true,
+            "enum": [
+              "won",
+              "lost",
+              "no_decision"
+            ],
+            "type": "string"
+          },
+          "lostReason": {
+            "nullable": true,
+            "enum": [
+              "price",
+              "went_elsewhere",
+              "not_going_ahead",
+              "no_response",
+              "not_suitable",
+              "other"
+            ],
+            "type": "string"
+          },
           "activity": {
             "type": "array",
             "items": {
@@ -11498,6 +11685,10 @@
           },
           "canComplete": {
             "type": "boolean"
+          },
+          "canRecordOutcome": {
+            "type": "boolean",
+            "description": "Owner, visit done: may record or change won / lost"
           },
           "id": {
             "type": "string"
@@ -11582,6 +11773,23 @@
             "type": "string",
             "nullable": true
           },
+          "jobValuePence": {
+            "type": "number",
+            "nullable": true,
+            "description": "Agreed price in pence, when won"
+          },
+          "outcomeNote": {
+            "type": "string"
+          },
+          "outcomeAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "outcomeBy": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -11597,10 +11805,13 @@
         "required": [
           "sourceType",
           "status",
+          "outcome",
+          "lostReason",
           "activity",
           "source",
           "canEdit",
           "canComplete",
+          "canRecordOutcome",
           "id",
           "reference",
           "sourceId",
@@ -11623,6 +11834,10 @@
           "completedAt",
           "completedBy",
           "scheduledBy",
+          "jobValuePence",
+          "outcomeNote",
+          "outcomeAt",
+          "outcomeBy",
           "createdAt",
           "updatedAt",
           "version"
@@ -11697,6 +11912,236 @@
         "required": [
           "version",
           "remarks"
+        ]
+      },
+      "RecordOutcomeDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "nullable": true,
+            "enum": [
+              "won",
+              "lost",
+              "no_decision"
+            ],
+            "type": "string"
+          },
+          "lostReason": {
+            "description": "Required when lost",
+            "enum": [
+              "price",
+              "went_elsewhere",
+              "not_going_ahead",
+              "no_response",
+              "not_suitable",
+              "other"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "jobValuePence": {
+            "type": "number",
+            "description": "Required when won: the agreed price in pence",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "outcome",
+          "version"
+        ]
+      },
+      "SalesFunnelResponse": {
+        "type": "object",
+        "properties": {
+          "enquiries": {
+            "type": "number",
+            "description": "Quotations and leads received in the period"
+          },
+          "visits": {
+            "type": "number",
+            "description": "Of those, a visit was booked"
+          },
+          "visitsDone": {
+            "type": "number",
+            "description": "And the visit is done"
+          },
+          "won": {
+            "type": "number"
+          },
+          "lost": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number",
+            "description": "Done visits waiting on the customer's decision"
+          },
+          "unrecorded": {
+            "type": "number",
+            "description": "Done visits with no outcome recorded yet"
+          },
+          "wonValuePence": {
+            "type": "number",
+            "description": "Agreed prices of won jobs, pence"
+          }
+        },
+        "required": [
+          "enquiries",
+          "visits",
+          "visitsDone",
+          "won",
+          "lost",
+          "waiting",
+          "unrecorded",
+          "wonValuePence"
+        ]
+      },
+      "SalesChannelRow": {
+        "type": "object",
+        "properties": {
+          "enquiries": {
+            "type": "number",
+            "description": "Quotations and leads received in the period"
+          },
+          "visits": {
+            "type": "number",
+            "description": "Of those, a visit was booked"
+          },
+          "visitsDone": {
+            "type": "number",
+            "description": "And the visit is done"
+          },
+          "won": {
+            "type": "number"
+          },
+          "lost": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number",
+            "description": "Done visits waiting on the customer's decision"
+          },
+          "unrecorded": {
+            "type": "number",
+            "description": "Done visits with no outcome recorded yet"
+          },
+          "wonValuePence": {
+            "type": "number",
+            "description": "Agreed prices of won jobs, pence"
+          },
+          "channel": {
+            "type": "string",
+            "description": "An attribution channel, 'manual' (added by staff) or 'unknown'"
+          }
+        },
+        "required": [
+          "enquiries",
+          "visits",
+          "visitsDone",
+          "won",
+          "lost",
+          "waiting",
+          "unrecorded",
+          "wonValuePence",
+          "channel"
+        ]
+      },
+      "SalesDistrictRow": {
+        "type": "object",
+        "properties": {
+          "enquiries": {
+            "type": "number",
+            "description": "Quotations and leads received in the period"
+          },
+          "visits": {
+            "type": "number",
+            "description": "Of those, a visit was booked"
+          },
+          "visitsDone": {
+            "type": "number",
+            "description": "And the visit is done"
+          },
+          "won": {
+            "type": "number"
+          },
+          "lost": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number",
+            "description": "Done visits waiting on the customer's decision"
+          },
+          "unrecorded": {
+            "type": "number",
+            "description": "Done visits with no outcome recorded yet"
+          },
+          "wonValuePence": {
+            "type": "number",
+            "description": "Agreed prices of won jobs, pence"
+          },
+          "district": {
+            "type": "string",
+            "description": "Postcode district (e.g. NG15), or 'unknown'"
+          },
+          "areas": {
+            "description": "Service areas that list this district",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "enquiries",
+          "visits",
+          "visitsDone",
+          "won",
+          "lost",
+          "waiting",
+          "unrecorded",
+          "wonValuePence",
+          "district",
+          "areas"
+        ]
+      },
+      "SalesReportResponse": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/SalesFunnelResponse"
+          },
+          "byChannel": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesChannelRow"
+            }
+          },
+          "byDistrict": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesDistrictRow"
+            }
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "totals",
+          "byChannel",
+          "byDistrict",
+          "from",
+          "to"
         ]
       },
       "QuotationResponse": {

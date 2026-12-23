@@ -51,6 +51,18 @@ export const VISIT_STATUSES = ['scheduled', 'done'] as const;
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 export const VISIT_SOURCES = ['quotation', 'lead'] as const;
 export type VisitSource = (typeof VISIT_SOURCES)[number];
+/** What the customer decided after a done visit. Recorded by the Owner, and can change later. */
+export const VISIT_OUTCOMES = ['won', 'lost', 'no_decision'] as const;
+export type VisitOutcome = (typeof VISIT_OUTCOMES)[number];
+export const LOST_REASONS = [
+  'price',
+  'went_elsewhere',
+  'not_going_ahead',
+  'no_response',
+  'not_suitable',
+  'other',
+] as const;
+export type LostReason = (typeof LOST_REASONS)[number];
 
 export const SALES_ACTIVITY_KINDS = ['note', 'call', 'email', 'status_change', 'assignment', 'system'] as const;
 export type SalesActivityKind = (typeof SALES_ACTIVITY_KINDS)[number];

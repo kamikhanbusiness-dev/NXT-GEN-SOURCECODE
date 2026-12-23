@@ -10,12 +10,18 @@ import {
   IsUUID,
   Length,
   Matches,
+  Max,
   MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator';
 import {
+  LOST_REASONS,
   MANUAL_ACTIVITY_KINDS,
+  MAX_JOB_VALUE_PENCE,
+  VISIT_OUTCOMES,
+  type LostReason,
+  type VisitOutcome,
   SALES_ACTIVITY_KINDS,
   VISIT_SOURCES,
   VISIT_STATUSES,
@@ -90,6 +96,13 @@ export class ListVisitsQueryDto extends PageQueryDto {
   view?: 'overdue' | 'today' | 'upcoming';
   @IsOptional() @Matches(DATE) from?: string;
   @IsOptional() @Matches(DATE) to?: string;
+  /** Done visits by outcome, comma-separated: won,lost,no_decision,none (none = not recorded yet) */
+  @IsOptional()
+  @Transform(csv)
+  @IsArray()
+  @IsIn([...VISIT_OUTCOMES, 'none'], { each: true })
+  @ApiPropertyOptional({ type: String, description: `comma-separated: ${[...VISIT_OUTCOMES, 'none'].join(',')}` })
+  outcome?: (VisitOutcome | 'none')[];
 }
 
 /** Owner edits while the visit is Scheduled: reschedule, reassign, or correct details. */
@@ -111,6 +124,27 @@ export class CompleteVisitDto {
   @IsInt() @Min(1) version!: number;
   /** What happened on site */
   @Transform(trim) @IsString() @Length(1, 5000) remarks!: string;
+}
+
+/** Owner: what the customer decided after a done visit. Can be changed later; null clears it. */
+export class RecordOutcomeDto {
+  @IsInt() @Min(1) version!: number;
+  @ValidateIf((_, v) => v !== null)
+  @IsIn(VISIT_OUTCOMES)
+  @ApiProperty({ enum: VISIT_OUTCOMES, nullable: true })
+  outcome!: VisitOutcome | null;
+  /** Required when won: the agreed price in pence */
+  @ValidateIf((o: RecordOutcomeDto) => o.outcome === 'won')
+  @IsInt({ message: 'Enter the job value' })
+  @Min(0)
+  @Max(MAX_JOB_VALUE_PENCE)
+  jobValuePence?: number;
+  /** Required when lost */
+  @ValidateIf((o: RecordOutcomeDto) => o.outcome === 'lost')
+  @IsIn(LOST_REASONS, { message: 'Pick a reason' })
+  @ApiPropertyOptional({ enum: LOST_REASONS })
+  lostReason?: LostReason;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) note?: string;
 }
 
 export class VisitResponse {
@@ -142,6 +176,13 @@ export class VisitResponse {
   completedAt!: Date | null;
   completedBy!: string | null;
   scheduledBy!: string | null;
+  @ApiProperty({ enum: VISIT_OUTCOMES, nullable: true }) outcome!: VisitOutcome | null;
+  /** Agreed price in pence, when won */
+  jobValuePence!: number | null;
+  @ApiProperty({ enum: LOST_REASONS, nullable: true }) lostReason!: LostReason | null;
+  outcomeNote!: string;
+  outcomeAt!: Date | null;
+  outcomeBy!: string | null;
   createdAt!: Date;
   updatedAt!: Date;
   version!: number;
@@ -161,6 +202,8 @@ export class VisitDetailResponse extends VisitResponse {
   /** What the signed-in user may do */
   canEdit!: boolean;
   canComplete!: boolean;
+  /** Owner, visit done: may record or change won / lost */
+  canRecordOutcome!: boolean;
 }
 
 export class VisitPageResponse {

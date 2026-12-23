@@ -18,6 +18,7 @@ import { toastError } from '@/lib/toast-error';
 import { dateTime } from '@/lib/utils';
 import { ActivityCard, RemarksDialog, dayHint, useAssignees, visitWhen } from '../sales/shared';
 import { useVisit, useVisitMutations, type VisitDetail } from './api';
+import { OutcomeCard } from './Outcome';
 
 const mapsUrl = (v: Pick<VisitDetail, 'addressLine' | 'postcode'>) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.addressLine, v.postcode].filter(Boolean).join(', '))}`;
@@ -153,6 +154,13 @@ export function VisitDetailPage() {
         </div>
 
         <div className="grid content-start gap-6">
+          {v.canRecordOutcome && (
+            <OutcomeCard
+              visit={v}
+              pending={m.outcome.isPending}
+              onSave={(body, done) => m.outcome.mutate(body, { onSuccess: done, onError: toastError })}
+            />
+          )}
           {v.source && (
             <Card>
               <CardHeader>

@@ -13,7 +13,14 @@ import { unwrap } from '../shared/optimistic-lock';
 import { PORTS } from '../ports/port.tokens';
 import { type Clock } from '../ports/clock.port';
 import { type EventPublisher } from '../ports/event-publisher.port';
-import type { AddActivityDto, CompleteVisitDto, ListVisitsQueryDto, UpdateVisitDto } from './visits.dto';
+import { DomainError } from '../../domain/shared/domain-error';
+import type {
+  AddActivityDto,
+  CompleteVisitDto,
+  ListVisitsQueryDto,
+  RecordOutcomeDto,
+  UpdateVisitDto,
+} from './visits.dto';
 
 const SORTABLE = ['due_date', 'created_at', 'customer_name'] as const;
 
@@ -53,11 +60,12 @@ export class VisitUseCases {
       assignedTo: isOwner() ? q.assignedTo : actor.id,
       from: q.from,
       to: q.to,
+      outcome: q.outcome,
     };
     if (q.view === 'overdue') filter.overdueBefore = today;
     if (q.view === 'today') Object.assign(filter, { status: ['scheduled'], from: today, to: today });
     if (q.view === 'upcoming') Object.assign(filter, { status: ['scheduled'], from: addDays(today, 1) });
-    const onlyDone = filter.status?.length === 1 && filter.status[0] === 'done';
+    const onlyDone = (filter.status?.length === 1 && filter.status[0] === 'done') || !!filter.outcome?.length;
     const { items, total } = await this.visits.list(filter, {
       page: q.page,
       pageSize: q.pageSize,
@@ -91,6 +99,7 @@ export class VisitUseCases {
       source,
       canEdit: owner && v.status === 'scheduled',
       canComplete: v.status === 'scheduled' && (owner || v.assignedTo === actor.id),
+      canRecordOutcome: owner && v.status === 'done',
     };
   }
 
@@ -147,6 +156,28 @@ export class VisitUseCases {
       },
     });
     return this.view(done);
+  }
+
+  /**
+   * Owner: record what the customer decided after the visit (won with the agreed price, lost with a
+   * reason, or still waiting). It can be changed later, e.g. "waiting" → "won"; null clears it.
+   */
+  async recordOutcome(id: string, dto: RecordOutcomeDto) {
+    const v = await this.findVisible(id);
+    if (v.status !== 'done')
+      throw new DomainError('INVALID_TRANSITION', `Mark visit ${v.reference} done before recording the outcome`);
+    const outcome = dto.outcome ?? null;
+    const updated = unwrap(
+      await this.visits.update(id, dto.version, {
+        outcome,
+        jobValuePence: outcome === 'won' ? dto.jobValuePence! : null,
+        lostReason: outcome === 'lost' ? dto.lostReason! : null,
+        outcomeNote: outcome ? (dto.note ?? '') : '',
+      }),
+      'Visit',
+      id,
+    );
+    return this.view(updated);
   }
 
   async addActivity(id: string, dto: AddActivityDto) {
