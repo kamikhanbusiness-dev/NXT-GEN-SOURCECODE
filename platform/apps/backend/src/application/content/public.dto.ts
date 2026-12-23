@@ -110,6 +110,8 @@ export class PublicArea {
   intro!: string;
   driveTime!: string;
   highlights!: string[];
+  /** SEO → noindex: the page works, but is left out of menus, the footer, area lists and the sitemap */
+  noindex!: boolean;
 }
 
 export class PublicAreaService {

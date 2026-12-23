@@ -3775,6 +3775,8 @@ export interface components {
             intro: string;
             driveTime: string;
             highlights: string[];
+            /** @description SEO → noindex: the page works, but is left out of menus, the footer, area lists and the sitemap */
+            noindex: boolean;
         };
         PublicAreaService: {
             slug: string;

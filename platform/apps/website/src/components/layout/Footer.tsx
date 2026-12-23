@@ -177,6 +177,23 @@ export async function Footer() {
         </div>
       </Container>
 
+      {site.nav.areas.length > 0 && (
+        <Container className="relative border-t border-white/10 py-8">
+          <nav aria-label="Areas we cover">
+            <h2 className="font-display text-xl font-bold text-white">Areas we cover</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-white/85">
+              {site.nav.areas.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/areas/${a.slug}`} className="transition-colors hover:text-brand-400">
+                    Air conditioning {a.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Container>
+      )}
+
       <div className="relative bg-brand-400 text-center text-navy-950">
         {/* Bottom padding clears the mobile call/quote bar and the floating chat button. */}
         <Container className="space-y-4 pt-7 pb-40 text-[0.95rem] leading-relaxed sm:pb-24 lg:pb-7">

@@ -159,6 +159,7 @@ export class KyselyPublicContentReader implements PublicContentReader {
     const rows = await this.database.db
       .selectFrom('service_areas')
       .select(['id', 'parent_id', 'kind', 'name', 'slug', 'postcode_prefixes', 'intro', 'drive_time', 'highlights'])
+      .select(sql<boolean>`coalesce((seo->>'noindex')::boolean, false)`.as('noindex'))
       .orderBy('sort_order')
       .execute();
     return rows.map((r) => ({
@@ -171,6 +172,7 @@ export class KyselyPublicContentReader implements PublicContentReader {
       intro: r.intro,
       driveTime: r.drive_time,
       highlights: r.highlights,
+      noindex: r.noindex,
     }));
   }
 

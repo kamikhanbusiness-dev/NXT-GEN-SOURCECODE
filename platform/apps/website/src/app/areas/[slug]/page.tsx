@@ -46,7 +46,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
   const [site, area, all, localFaqs, projects] = await Promise.all([getSite(), getArea(slug), getAreas(), getFaqs("areas"), getProjects()]);
   if (!area) notFound();
   const summary = all.find((a) => a.slug === slug);
-  const nearby = all.filter((a) => a.slug !== slug).slice(0, 8);
+  const nearby = all.filter((a) => a.slug !== slug && !a.noindex).slice(0, 8);
   // Jobs the owner linked to this area (Our work → Area pages), in display order. Real local proof.
   const localWork = projects.filter((p) => p.images.length > 0 && (p.areas ?? []).some((a) => a.slug === slug)).slice(0, 6);
   const path = `/areas/${slug}`;

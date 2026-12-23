@@ -23,6 +23,8 @@ export interface PublicAreaRow {
   intro: string;
   driveTime: string;
   highlights: string[];
+  /** SEO → noindex: the page works but is not listed in menus, the footer or the sitemap */
+  noindex: boolean;
 }
 
 export interface PublicProjectRow {

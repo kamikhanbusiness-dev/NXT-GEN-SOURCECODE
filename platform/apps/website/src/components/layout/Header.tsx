@@ -88,7 +88,6 @@ function HeaderView({ pathname }: { pathname: string }) {
     closeTimer.current = setTimeout(() => setMega(null), 160);
   };
 
-  const megaItem = navItems.find((item, idx) => `${idx}-${item.label}` === mega) ?? null;
   const isActive = (href: string) => !href.includes("#") && pathname === href;
   // Mobile: header items without in-page anchors, then quick links not already listed (the quote CTA has its own button).
   const mobileItems = [
@@ -202,22 +201,30 @@ function HeaderView({ pathname }: { pathname: string }) {
             </div>
           </div>
 
-          {/* Desktop mega menus */}
-          {megaItem && (
-            <div
-              id={`mega-${navItems.indexOf(megaItem)}`}
-              onMouseEnter={() => openMega(mega!)}
-              className="absolute inset-x-0 top-full mt-2 hidden animate-[fade-up_0.3s_ease_both] overflow-hidden rounded-3xl bg-navy-950 p-10 text-white shadow-2xl lg:block"
-            >
-              {megaItem.auto === "services" ? (
-                <AirConMega item={megaItem} services={site.nav.services} promos={site.content.servicesMenu.promos} phoneHref={site.phoneHref} />
-              ) : megaItem.auto === "areas" ? (
-                <AreasMega item={megaItem} areas={site.nav.areas} facts={site.content.areasMenu.facts} />
-              ) : (
-                <LinksMega item={megaItem} />
-              )}
-            </div>
-          )}
+          {/* Desktop mega menus: always in the HTML (hidden with CSS until opened), so crawlers and
+              no-JS visitors still find every service and town page through the main navigation. */}
+          {navItems.map((item, idx) => {
+            if (!hasPanel(item)) return null;
+            const key = `${idx}-${item.label}`;
+            return (
+              <div
+                key={key}
+                id={`mega-${idx}`}
+                onMouseEnter={() => openMega(key)}
+                className={`absolute inset-x-0 top-full mt-2 hidden animate-[fade-up_0.3s_ease_both] overflow-hidden rounded-3xl bg-navy-950 p-10 text-white shadow-2xl ${
+                  mega === key ? "lg:block" : ""
+                }`}
+              >
+                {item.auto === "services" ? (
+                  <AirConMega item={item} services={site.nav.services} promos={site.content.servicesMenu.promos} phoneHref={site.phoneHref} />
+                ) : item.auto === "areas" ? (
+                  <AreasMega item={item} areas={site.nav.areas} facts={site.content.areasMenu.facts} />
+                ) : (
+                  <LinksMega item={item} />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
