@@ -32,7 +32,7 @@ export class QuotationUseCases {
   ) {}
 
   async list(q: ListQuotationsQueryDto) {
-    const filter = { q: q.q, status: q.status, serviceId: q.serviceId, source: q.source };
+    const filter = { q: q.q, status: q.status, serviceId: q.serviceId, source: q.source, channel: q.channel };
     if (q.cursor !== undefined) {
       const rows = await this.quotations.listByCursor(filter, decodeCursor(q.cursor || undefined), q.pageSize);
       return toCursorPage(rows, q.pageSize, (r) => ({ at: r.submittedAt.toISOString(), id: r.id }));

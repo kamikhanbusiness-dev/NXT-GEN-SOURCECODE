@@ -5045,6 +5045,8 @@ export interface operations {
                 /** @description comma-separated: new,contacted,visit_scheduled,not_interested */
                 status?: string;
                 source?: "contact_form" | "callback" | "estimate_email" | "manual";
+                /** @description Where the enquiry came from */
+                channel?: "google_organic" | "google_maps" | "google_ads" | "bing_organic" | "other_search" | "ai_assistant" | "social" | "email" | "referral" | "campaign" | "direct" | "unknown";
             };
             header?: never;
             path?: never;
@@ -5681,6 +5683,8 @@ export interface operations {
                 /** @description comma-separated: new,scheduled,rejected,expired */
                 status?: string;
                 source?: "website_quote" | "form";
+                /** @description Where the enquiry came from */
+                channel?: "google_organic" | "google_maps" | "google_ads" | "bing_organic" | "other_search" | "ai_assistant" | "social" | "email" | "referral" | "campaign" | "direct" | "unknown";
                 serviceId?: string;
                 /** @description Keyset pagination: when present, `page` is ignored and `nextCursor` is returned */
                 cursor?: string;

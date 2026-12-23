@@ -24,6 +24,8 @@ import { applyServerErrors, ApiError } from '@/lib/api';
 import { toastError } from '@/lib/toast-error';
 import { ago } from '@/lib/utils';
 import { StatusTabs } from '../sales/StatusTabs';
+import { ChannelCell, CHANNEL_OPTIONS } from '../sales/Attribution';
+import { FilterSelect } from '@/components/data-table/FilterSelect';
 import { useCreateLead, useLeadCounts, useLeads, type Lead } from './api';
 
 const SOURCE: Record<LeadSource, { icon: React.ElementType; tone: 'danger' | 'info' | 'neutral' }> = {
@@ -46,7 +48,7 @@ export function SourceBadge({ source }: { source: LeadSource }) {
 export function LeadsPage() {
   const navigate = useNavigate();
   const [adding, setAdding] = React.useState(false);
-  const { state, update, query } = useTableState(['status'], { sort: 'last_submitted_at', dir: 'desc' });
+  const { state, update, query } = useTableState(['status', 'channel'], { sort: 'last_submitted_at', dir: 'desc' });
   // Opens on New: enquiries waiting for a first call.
   const status = (state.filters.status || 'new') as LeadStatus | 'all';
   const q = useLeads({ ...query, status: status === 'all' ? undefined : status });
@@ -81,6 +83,13 @@ export function LeadsPage() {
     },
     { id: 'about', header: 'About', cell: ({ row }) => row.original.serviceLabel || '—' },
     { id: 'source', header: 'Source', cell: ({ row }) => <SourceBadge source={row.original.source} /> },
+    {
+      id: 'channel',
+      header: 'Came from',
+      cell: ({ row }) => (
+        <ChannelCell attribution={row.original.attribution} manual={row.original.source === 'manual'} />
+      ),
+    },
     { id: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
     {
       id: 'last_submitted_at',
@@ -137,6 +146,14 @@ export function LeadsPage() {
         sortable={['full_name', 'status', 'last_submitted_at', 'last_contacted_at']}
         searchPlaceholder="Name, email, phone or reference…"
         onRowClick={(r) => navigate(`/leads/${r.id}`)}
+        filters={
+          <FilterSelect
+            label="Came from"
+            value={state.filters.channel ?? ''}
+            onChange={(v) => update({ filters: { channel: v } })}
+            options={CHANNEL_OPTIONS}
+          />
+        }
         empty={
           !state.q ? (
             <EmptyState

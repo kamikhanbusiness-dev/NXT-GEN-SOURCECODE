@@ -1,4 +1,6 @@
 import { createLandingClient, NxtgenApiError } from "@nxtgen/landing-page-contract/client";
+import { currentAttribution } from "./attribution";
+import { track } from "./analytics";
 
 /**
  * Website enquiries → Sales in the admin portal: the contact form and call-back requests become Leads,
@@ -23,19 +25,6 @@ export type LeadInput = {
 
 export type LeadResult = { ok: true } | { ok: false; error: string; fields: Record<string, string[]> };
 
-const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"];
-
-function attribution(): Record<string, string> {
-  const out: Record<string, string> = { landing_path: window.location.pathname.slice(0, 200) };
-  const q = new URLSearchParams(window.location.search);
-  for (const k of UTM) {
-    const v = q.get(k);
-    if (v) out[k] = v.slice(0, 200);
-  }
-  if (document.referrer) out.referrer = document.referrer.slice(0, 500);
-  return out;
-}
-
 const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined);
 
 export async function submitLead(input: LeadInput): Promise<LeadResult> {
@@ -53,8 +42,9 @@ export async function submitLead(input: LeadInput): Promise<LeadResult> {
       consentMarketing: input.consentMarketing,
       website: input.website ?? "",
       startedAt: input.startedAt,
-      attribution: attribution(),
+      attribution: currentAttribution(),
     });
+    track(input.kind === "callback" ? "callback_submitted" : "contact_submitted", { page: window.location.pathname });
     return { ok: true };
   } catch (e) {
     if (e instanceof NxtgenApiError) {
@@ -75,7 +65,8 @@ export async function submitQuoteRequest(body: Record<string, unknown>): Promise
   const baseUrl = process.env.NEXT_PUBLIC_NXTGEN_API_URL;
   if (!baseUrl) return { ok: false, error: "Online quotes are unavailable right now. Please call us instead.", fields: {} };
   try {
-    const r = await createLandingClient({ baseUrl }).submitQuoteRequest({ ...body, website: body.website ?? "", attribution: attribution() });
+    const r = await createLandingClient({ baseUrl }).submitQuoteRequest({ ...body, website: body.website ?? "", attribution: currentAttribution() });
+    track("quote_submitted", { property_type: typeof body.propertyType === "string" ? body.propertyType : undefined });
     return { ok: true, reference: r.reference, title: r.title, message: r.message, estimate: r.estimate };
   } catch (e) {
     if (e instanceof NxtgenApiError) {
@@ -93,7 +84,8 @@ export async function emailEstimate(body: Record<string, unknown>): Promise<Emai
   const baseUrl = process.env.NEXT_PUBLIC_NXTGEN_API_URL;
   if (!baseUrl) return { ok: false, error: "Emailing estimates is unavailable right now. Please call us instead.", fields: {} };
   try {
-    await createLandingClient({ baseUrl }).emailEstimate({ ...body, website: body.website ?? "", attribution: attribution() });
+    await createLandingClient({ baseUrl }).emailEstimate({ ...body, website: body.website ?? "", attribution: currentAttribution() });
+    track("estimate_emailed");
     return { ok: true };
   } catch (e) {
     if (e instanceof NxtgenApiError) {

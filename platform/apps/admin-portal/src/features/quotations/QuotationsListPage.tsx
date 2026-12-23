@@ -8,12 +8,14 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { StatusTabs } from '../sales/StatusTabs';
+import { ChannelCell, CHANNEL_OPTIONS } from '../sales/Attribution';
+import { FilterSelect } from '@/components/data-table/FilterSelect';
 import { ago, dateOnly } from '@/lib/utils';
 import { useQuotationCounts, useQuotations, type Quotation } from './api';
 
 export function QuotationsListPage() {
   const navigate = useNavigate();
-  const { state, update, query } = useTableState(['status'], { sort: 'submitted_at', dir: 'desc' });
+  const { state, update, query } = useTableState(['status', 'channel'], { sort: 'submitted_at', dir: 'desc' });
   // Opens on New: the review queue. "all" shows every status.
   const status = (state.filters.status || 'new') as QuotationStatus | 'all';
   const q = useQuotations({ ...query, status: status === 'all' ? undefined : status });
@@ -37,6 +39,7 @@ export function QuotationsListPage() {
       ),
     },
     { id: 'postcode', header: 'Postcode', cell: ({ row }) => row.original.postcode ?? '—' },
+    { id: 'channel', header: 'Came from', cell: ({ row }) => <ChannelCell attribution={row.original.attribution} /> },
     {
       id: 'estimate',
       header: 'Online estimate',
@@ -102,6 +105,14 @@ export function QuotationsListPage() {
         sortable={['customer_name', 'status', 'submitted_at']}
         searchPlaceholder="Name, email, reference or postcode…"
         onRowClick={(r) => navigate(`/quotations/${r.id}`)}
+        filters={
+          <FilterSelect
+            label="Came from"
+            value={state.filters.channel ?? ''}
+            onChange={(v) => update({ filters: { channel: v } })}
+            options={CHANNEL_OPTIONS}
+          />
+        }
         empty={
           !state.q ? (
             <EmptyState

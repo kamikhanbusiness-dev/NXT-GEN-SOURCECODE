@@ -48,6 +48,7 @@ export class KyselyQuotationRepository implements QuotationRepository {
     if (filter.status?.length) q = q.where('status', 'in', filter.status);
     if (filter.serviceId) q = q.where('service_id', '=', filter.serviceId);
     if (filter.source) q = q.where('source', '=', filter.source);
+    if (filter.channel) q = q.where(sql<boolean>`coalesce(attribution->>'channel', 'unknown') = ${filter.channel}`);
     if (filter.q) {
       // Uses the trigram index quotations_search_trgm.
       q = q.where(

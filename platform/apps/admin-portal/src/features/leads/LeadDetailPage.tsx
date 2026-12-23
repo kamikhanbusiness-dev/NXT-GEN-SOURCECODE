@@ -17,6 +17,7 @@ import { ActivityCard, RemarksDialog, ScheduleVisitDialog } from '../sales/share
 import { VisitSummaryCard } from '../visits/VisitSummaryCard';
 import { useLead, useLeadMutations, type LeadDetail } from './api';
 import { SourceBadge } from './LeadsPage';
+import { AttributionCard } from '../sales/Attribution';
 
 type DialogName = 'schedule' | 'contacted' | 'not_interested' | 'edit' | null;
 
@@ -139,6 +140,7 @@ export function LeadDetailPage() {
         </div>
 
         <div className="grid content-start gap-6">
+          {l.source !== 'manual' && <AttributionCard attribution={l.attribution} />}
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Contact</CardTitle>

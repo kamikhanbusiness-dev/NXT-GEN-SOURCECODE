@@ -15,6 +15,8 @@ import { type PricingRepository } from '../../domain/services/pricing.repository
 import { type SiteRepository } from '../../domain/site/site.repository';
 import { AppError } from '../../shared/errors/app-error';
 import { requestMeta } from '../shared/request-meta';
+import { websiteAttribution } from '../shared/attribution';
+import { ENV, type Env } from '../../shared/config/env';
 import { PORTS } from '../ports/port.tokens';
 import { type Clock } from '../ports/clock.port';
 import { type EventPublisher } from '../ports/event-publisher.port';
@@ -41,6 +43,7 @@ export class SubmitWebsiteQuoteUseCase {
     @Inject(PORTS.events) private readonly events: EventPublisher,
     @Inject(PORTS.hasher) private readonly hasher: Hasher,
     @Inject(SPAM_GUARD) private readonly spam: SpamGuard,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   private async config(): Promise<QuoteEstimator> {
@@ -142,7 +145,7 @@ export class SubmitWebsiteQuoteUseCase {
         },
       } as never,
       attachments: [],
-      attribution: { ...(req.attribution ?? {}), form: 'website-quote' },
+      attribution: websiteAttribution(req.attribution, this.env, 'website-quote'),
       submittedAt: this.clock.now(),
       ipHash: this.hasher.hashIp(meta.ip),
       userAgent: meta.userAgent?.slice(0, 400) ?? null,

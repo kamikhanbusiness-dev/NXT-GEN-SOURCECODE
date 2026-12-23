@@ -19,6 +19,7 @@ import { safeSort, toPage } from '../../shared/pagination/pagination';
 import { PORTS } from '../ports/port.tokens';
 import { type Clock } from '../ports/clock.port';
 import { type EventPublisher } from '../ports/event-publisher.port';
+import { websiteAttribution } from '../shared/attribution';
 import { currentActor } from '../shared/current-actor';
 import { unwrap } from '../shared/optimistic-lock';
 import type { AddActivityDto, ScheduleVisitDto } from '../visits/visits.dto';
@@ -41,7 +42,10 @@ export interface CaptureInput {
   /** What the visitor said they want, e.g. "Servicing / maintenance" */
   serviceLabel?: string | null;
   serviceId?: string | null;
+  /** Raw attribution from the website (cleaned here); ignored for leads typed in by the Owner */
   attribution?: Record<string, unknown>;
+  /** Which website form sent it, set by the API */
+  form?: string;
   consentMarketing?: boolean;
 }
 
@@ -82,7 +86,7 @@ export class LeadUseCases {
       this.env.LEAD_DEDUPE_DAYS,
       this.clock.now(),
     );
-    const attribution = input.attribution ?? {};
+    const attribution = input.source === 'manual' ? {} : websiteAttribution(input.attribution, this.env, input.form);
     const label = input.source === 'callback' ? 'Call-back requested' : 'Enquiry';
 
     if (decision.action === 'attach') {
@@ -121,7 +125,7 @@ export class LeadUseCases {
 
   async list(q: ListLeadsQueryDto) {
     const { items, total } = await this.leads.list(
-      { q: q.q, status: q.status, source: q.source },
+      { q: q.q, status: q.status, source: q.source, channel: q.channel },
       {
         page: q.page,
         pageSize: q.pageSize,

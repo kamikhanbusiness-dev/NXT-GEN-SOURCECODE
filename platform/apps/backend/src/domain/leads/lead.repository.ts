@@ -1,4 +1,4 @@
-import type { LeadSource, LeadStatus } from '@nxtgen/shared-types';
+import type { AttributionChannel, LeadSource, LeadStatus } from '@nxtgen/shared-types';
 import type { Lead } from './lead';
 import type { ListResult, Paging, Versioned } from '../shared/repository';
 
@@ -22,6 +22,8 @@ export interface LeadFilter {
   q?: string;
   status?: LeadStatus[];
   source?: LeadSource;
+  /** Where the enquiry came from (attribution channel); 'unknown' also matches records saved before channels existed */
+  channel?: AttributionChannel;
 }
 
 export type LeadPatch = Partial<

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { getAreas, getSite, getSitemap } from "@/lib/cms/queries";
 import { SiteProvider } from "@/components/site/SiteProvider";
@@ -9,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ChatWidget } from "@/components/interactive/ChatWidget";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
+import { ConsentManager } from "@/components/consent/ConsentManager";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -143,14 +143,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <RevealObserver />
         </Suspense>
-        {site.ga4MeasurementId && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4MeasurementId}`} strategy="afterInteractive" />
-            <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',${JSON.stringify(site.ga4MeasurementId)});`}
-            </Script>
-          </>
-        )}
+        {/* First-touch attribution, cookie banner and Google Analytics (loads only after "Accept"). */}
+        <ConsentManager measurementId={site.ga4MeasurementId} />
       </body>
     </html>
   );
