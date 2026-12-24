@@ -68,8 +68,8 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
   header: [
     { label: 'About', href: '/about' },
     { label: 'Air Con', href: '/services', auto: 'services' },
-    { label: 'Servicing', href: '/services#servicing' },
-    { label: 'Commercial', href: '/services#commercial', hideOnNarrow: true },
+    { label: 'Servicing', href: '/services/servicing' },
+    { label: 'Commercial', href: '/services/commercial', hideOnNarrow: true },
     { label: 'Service Areas', href: '/areas', auto: 'areas' },
     { label: 'Our Work', href: '/our-work' },
     // "Advice" (/blog) returns with the first published article.
@@ -83,7 +83,7 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
     { label: 'Terms & Conditions', href: '/terms' },
     { label: 'Privacy Policy', href: '/privacy-policy' },
     { label: 'Cookie Policy', href: '/cookie-policy' },
-    { label: 'Price Promise', href: '/get-a-quote' },
+    { label: 'Price guide', href: '/air-conditioning-cost' },
     { label: 'Areas Covered', href: '/areas' },
   ],
 };
