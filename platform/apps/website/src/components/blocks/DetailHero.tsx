@@ -18,7 +18,7 @@ export function DetailHero({
   actions?: boolean;
 }) {
   return (
-    <section className={`pt-header overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-[#f7f8fa]"}`}>
+    <section className={`pt-header overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-ice"}`}>
       <Container className={art ? "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : "max-w-3xl"}>
         <div className="min-w-0 animate-slide-left">
           <nav aria-label="Breadcrumb" className="mb-6 text-base text-ink/70">

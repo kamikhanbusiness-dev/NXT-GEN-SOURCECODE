@@ -427,7 +427,7 @@ function MobileCtaBarView({ pathname }: { pathname: string }) {
       </a>
       <Link
         href="/get-a-quote"
-        className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-600 font-bold text-white uppercase shadow-lg shadow-accent-600/25 active:bg-accent-700"
+        className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-600 font-bold text-white shadow-cta active:bg-accent-700"
       >
         Get my price <Icon name="arrowRight" className="size-5 transition-transform group-active:translate-x-0.5" />
       </Link>

@@ -1,9 +1,11 @@
+import Link from "next/link";
 import type { Block } from "@nxtgen/landing-page-contract";
 import type { SiteView } from "@/lib/cms/site-view";
 import { getServices } from "@/lib/cms/queries";
 import { Icon, isIconName } from "@/components/ui/icon";
 import { ButtonLink, Container, Stars, revealDelay } from "@/components/ui/primitives";
 import { Cloud, Skyline } from "@/components/illustrations/Skyline";
+import { HeroThermostat } from "@/components/interactive/HeroThermostat";
 import { BlockArt, Emphasis, RichText, ctaVariant, resolveCta } from "./shared";
 
 type HeroBlock = Extract<Block, { type: "hero" }>;
@@ -17,10 +19,29 @@ const clouds = [
   { top: "48%", w: "w-36 sm:w-52", dur: "65s", delay: "-20s" },
 ];
 
-/** Home hero on the animated sky with the city skyline. Holds the page's H1. */
+/**
+ * Home hero on the animated sky with the city skyline. Holds the page's H1.
+ * The 21° thermostat tints the sky through --hero-tint / --hero-mix (see HeroThermostat); at 21° the
+ * mix is 0%, so the server-rendered sky is exactly the brand sky.
+ */
 export function HeroBlock({ block, site }: { block: HeroBlock; site: SiteView }) {
+  const ctas = block.ctas.map((raw) => resolveCta(raw, site));
+  const [main, second, ...more] = ctas;
+  // Trust strip: only facts the business has entered in the hub (trust line, shown rating, accreditations).
+  const trust = [
+    ...(block.trustLine ? [{ key: "line", icon: "shield" as const, text: block.trustLine }] : []),
+    ...(block.showRating && site.rating
+      ? [{ key: "rating", icon: "star" as const, text: `${site.rating.value}/5 from ${site.rating.count} ${site.rating.source} reviews` }]
+      : []),
+    ...site.accreditations.map((a) => ({ key: a, icon: "award" as const, text: a })),
+  ];
+
   return (
-    <section id={block.anchor} className="pt-header relative overflow-hidden bg-sky">
+    <section
+      id={block.anchor}
+      data-hero
+      className="pt-header relative overflow-hidden bg-[color-mix(in_oklab,var(--color-sky),var(--hero-tint,var(--color-sky))_var(--hero-mix,0%))] transition-[background-color] duration-700 ease-out"
+    >
       {clouds.map((c, i) => (
         <Cloud
           key={i}
@@ -31,44 +52,55 @@ export function HeroBlock({ block, site }: { block: HeroBlock; site: SiteView })
 
       <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
         {block.eyebrow && (
-          <p className="animate-fade-up font-display text-base font-semibold text-navy-900 sm:text-2xl">{block.eyebrow}</p>
+          <p className="mx-auto max-w-4xl animate-fade-up font-display text-base font-semibold text-navy-900/80 sm:text-xl">{block.eyebrow}</p>
         )}
-        <h1 className="mt-5 animate-fade-up font-display text-[clamp(2rem,11vw,2.6rem)] leading-[1.08] font-extrabold tracking-tight [animation-delay:100ms] sm:text-6xl lg:text-[5.25rem] [&_em]:text-accent-600 [&_em]:not-italic">
+        <h1 className="mt-4 animate-fade-up font-display text-[clamp(2rem,10vw,2.6rem)] leading-[1.06] font-extrabold tracking-tight [animation-delay:100ms] sm:mt-5 sm:text-6xl lg:text-[5.25rem] [&_em]:text-accent-600 [&_em]:not-italic">
           <Emphasis text={block.title} />
         </h1>
 
-        {block.ctas.length > 0 && (
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
-            {block.ctas.map((raw, i) => {
-              const cta = resolveCta(raw, site);
-              return (
-                <span key={i} className="animate-pop-in" style={{ animationDelay: `${250 + i * 100}ms` }}>
-                  <ButtonLink href={cta.href} variant={ctaVariant(cta.variant)} size="lg">
-                    {cta.label}
-                  </ButtonLink>
-                </span>
-              );
-            })}
+        {ctas.length > 0 && (
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
+            {[main, second].filter(Boolean).map((cta, i) => (
+              <span key={i} className="animate-pop-in" style={{ animationDelay: `${250 + i * 100}ms` }}>
+                <ButtonLink href={cta.href} variant={ctaVariant(cta.variant)} size="lg" icon={i === 0 ? "arrowRight" : undefined}>
+                  {cta.label}
+                </ButtonLink>
+              </span>
+            ))}
+            {/* Further buttons: full buttons from tablet up, a quiet text link on phones so one action leads. */}
+            {more.map((cta, i) => (
+              <span key={`more-${i}`} className="animate-pop-in" style={{ animationDelay: `${450 + i * 100}ms` }}>
+                <ButtonLink href={cta.href} variant={ctaVariant(cta.variant)} size="lg" className="hidden sm:inline-flex">
+                  {cta.label}
+                </ButtonLink>
+                <Link
+                  href={cta.href}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-lg font-semibold text-navy-900 underline decoration-navy-900/30 underline-offset-4 hover:decoration-navy-900 sm:hidden"
+                >
+                  {cta.label} <Icon name="arrowRight" className="size-4" />
+                </Link>
+              </span>
+            ))}
           </div>
         )}
 
-        {(block.showRating && site.rating) || block.trustLine ? (
-          <p className="mt-8 flex animate-fade-up flex-wrap items-center justify-center gap-x-6 gap-y-2 text-base font-medium text-navy-900 [animation-delay:550ms]">
-            {block.showRating && site.rating && (
-              <span className="flex items-center gap-2">
-                <Stars className="size-5" /> {site.rating.value}/5 from {site.rating.count} {site.rating.source} reviews
-              </span>
-            )}
-            {block.trustLine && (
-              <span className="flex items-center gap-2">
-                <Icon name="shield" className="size-5 text-accent-600" /> {block.trustLine}
-              </span>
-            )}
-          </p>
-        ) : null}
+        <div className="mt-7 flex animate-fade-up flex-col items-center justify-center gap-5 [animation-delay:550ms] sm:mt-8 lg:flex-row lg:gap-6">
+        {trust.length > 0 && (
+          <ul className="flex flex-wrap items-center justify-center gap-2.5" aria-label="Why customers choose us">
+            {trust.map((t) => (
+              <li key={t.key} className="flex min-h-10 items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-base font-medium text-navy-900 ring-1 ring-navy-900/8">
+                {t.icon === "star" ? <Stars className="size-4" /> : <Icon name={t.icon} className="size-5 text-accent-600" />}
+                {t.text}
+              </li>
+            ))}
+          </ul>
+        )}
+
+          <HeroThermostat />
+        </div>
       </div>
 
-      <Skyline className="relative mt-10 block h-[200px] w-full animate-fade-up [animation-delay:300ms] sm:h-[280px] lg:mt-14 lg:h-[360px]" />
+      <Skyline className="relative mt-6 block h-[200px] w-full animate-fade-up [animation-delay:300ms] sm:h-[280px] lg:mt-8 lg:h-[340px]" />
     </section>
   );
 }
@@ -77,7 +109,7 @@ export function HeroBlock({ block, site }: { block: HeroBlock; site: SiteView })
 export async function PageHeroBlock({ block }: { block: PageHeroBlock }) {
   const services = block.showServiceChips ? await getServices() : [];
   return (
-    <section id={block.anchor} className={`pt-header overflow-hidden pb-16 sm:pb-24 ${block.tone === "ice" ? "bg-ice" : "bg-[#f7f8fa]"}`}>
+    <section id={block.anchor} className={`pt-header overflow-hidden pb-16 sm:pb-24 ${block.tone === "ice" ? "bg-ice" : "bg-ice"}`}>
       <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div className="animate-slide-left">
           <h1 className="font-display text-[2.5rem] leading-[1.1] font-extrabold tracking-tight sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">

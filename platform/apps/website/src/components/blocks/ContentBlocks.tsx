@@ -3,19 +3,17 @@ import type { Block } from "@nxtgen/landing-page-contract";
 import type { SiteView } from "@/lib/cms/site-view";
 import { Icon } from "@/components/ui/icon";
 import { ButtonLink, Container, SectionHeading, revealDelay } from "@/components/ui/primitives";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BlockArt, Emphasis, RichText, ctaVariant, resolveCta } from "./shared";
 
 type B<T extends Block["type"]> = Extract<Block, { type: T }>;
 
-const bgs = { white: "bg-white", ice: "bg-ice", grey: "bg-[#f7f8fa]", brand: "bg-brand-400", navy: "bg-navy-900 text-white" } as const;
+const bgs = { white: "bg-white", ice: "bg-ice", grey: "bg-ice", brand: "bg-brand-400", navy: "bg-navy-900 text-white" } as const;
 
 /** Text + illustration two-column block; the image slides in from its side. */
 export function SplitBlock({ block, site }: { block: B<"split">; site: SiteView }) {
   const { reverse } = block;
   return (
-    <section id={block.anchor} className={`overflow-hidden py-20 sm:py-28 ${bgs[block.background]}`}>
+    <section id={block.anchor} className={`overflow-hidden py-section ${bgs[block.background]}`}>
       <Container className={`grid items-center gap-12 lg:gap-16 ${reverse ? "lg:grid-cols-[1fr_1.35fr]" : "lg:grid-cols-[1.35fr_1fr]"}`}>
         <div data-reveal={reverse ? "right" : "left"} className={reverse ? "lg:order-2" : ""}>
           <h2 className="font-display text-[2.25rem] leading-[1.12] font-extrabold tracking-tight sm:text-5xl [&_em]:text-accent-600 [&_em]:not-italic">
@@ -57,34 +55,44 @@ export function SplitBlock({ block, site }: { block: B<"split">; site: SiteView 
   );
 }
 
-/** Quiz-style quick start that deep-links into the estimator. */
+/** Room-size price starter: three large choices that deep-link into the estimator with the size filled in. */
 export function QuickQuizBlock({ block }: { block: B<"quick_quiz"> }) {
   return (
-    <section id={block.anchor} className="bg-mist py-20 sm:py-24">
+    <section id={block.anchor} className="bg-ice-200 py-section">
       <Container>
         {block.badges.length > 0 && (
-          <div className="mb-10 flex flex-wrap justify-center gap-3">
+          <ul className="mb-8 flex flex-wrap justify-center gap-2.5" aria-label="What you get">
             {block.badges.map((t, i) => (
-              <Badge key={t} data-reveal="pop" style={revealDelay(i * 100)} className="h-9 gap-2 px-5 text-base">
-                <Icon name="check" className="size-4 text-brand-200" strokeWidth={3} /> {t}
-              </Badge>
+              <li
+                key={t}
+                data-reveal="pop"
+                style={revealDelay(i * 100)}
+                className="flex min-h-9 items-center gap-2 rounded-full bg-white px-4 text-base font-semibold text-navy-900 shadow-soft"
+              >
+                <Icon name="check" className="size-4 text-accent-600" strokeWidth={3} /> {t}
+              </li>
             ))}
-          </div>
+          </ul>
         )}
         <SectionHeading title={<Emphasis text={block.title} />} intro={block.intro || undefined} />
-        <ul className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-3">
+        <ul className="mx-auto mt-12 grid max-w-5xl gap-4 sm:gap-5 md:grid-cols-3">
           {block.options.map((o, i) => (
             <li key={o.size} data-reveal="pop" style={revealDelay(i * 120)}>
-              <Link href={`/get-a-quote?size=${o.size}`} className="group block h-full rounded-2xl focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none">
-                <Card className="h-full flex-row items-center gap-5 rounded-2xl p-6 shadow-sm ring-0 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-brand-400 md:flex-col md:py-10 md:text-center">
-                  <span className="grid size-20 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-brand-400 group-hover:text-white">
-                    <Icon name={o.icon} className="size-9" strokeWidth={1.5} />
+              <Link
+                href={`/get-a-quote?size=${o.size}`}
+                className="group flex h-full items-center gap-5 rounded-card bg-white p-5 shadow-soft ring-1 ring-navy-900/6 transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-2 hover:ring-brand-400 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-400 sm:p-6 md:flex-col md:items-stretch md:gap-6 md:p-8"
+              >
+                <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-ice text-brand-700 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white md:size-20">
+                  <Icon name={o.icon} className="size-8 md:size-9" strokeWidth={1.6} />
+                </span>
+                <span className="flex flex-1 flex-col gap-1">
+                  <span className="font-display text-2xl leading-tight font-extrabold text-navy-900 md:text-[1.75rem]">{o.label}</span>
+                  <span className="text-base text-ink/75">{o.detail}</span>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-base font-bold text-accent-700 md:mt-4">
+                    Start from this size
+                    <Icon name="arrowRight" className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
-                  <CardHeader className="w-full flex-1 gap-1 px-0 md:flex-none">
-                    <CardTitle className="font-display text-2xl font-bold text-navy-900">{o.label}</CardTitle>
-                    <CardDescription className="text-base">{o.detail}</CardDescription>
-                  </CardHeader>
-                </Card>
+                </span>
               </Link>
             </li>
           ))}
@@ -94,26 +102,22 @@ export function QuickQuizBlock({ block }: { block: B<"quick_quiz"> }) {
   );
 }
 
-/** Bright blue band of feature cards that pop up one by one. */
+/** Reasons to choose NXTGEN: a calm two-column list (icon, title, line of text) rather than a grid of cards. */
 export function FeaturesBlock({ block }: { block: B<"features"> }) {
   return (
-    <section id={block.anchor} className="bg-brand-400 py-20 sm:py-24">
+    <section id={block.anchor} className="bg-ice py-section">
       <Container>
-        <SectionHeading light title={<Emphasis text={block.title} />} />
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <SectionHeading title={<Emphasis text={block.title} />} />
+        <ul className="mx-auto mt-12 grid max-w-5xl gap-x-12 gap-y-8 sm:mt-14 md:grid-cols-2">
           {block.items.map((f, i) => (
-            <li key={f.title} data-reveal="pop" style={revealDelay((i % 4) * 110)}>
-              <Card className="group h-full gap-0 rounded-2xl p-6 text-base ring-0 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_24px_50px_-20px_rgba(7,11,24,0.5)]">
-                <span className="grid size-24 place-items-center rounded-full bg-brand-100 text-brand-500 transition-all duration-500 group-hover:rotate-[360deg] group-hover:bg-brand-400 group-hover:text-white">
-                  <Icon name={f.icon} className="size-11" strokeWidth={1.4} />
-                </span>
-                <CardHeader className="mt-5 gap-3 px-0">
-                  <CardTitle>
-                    <h3 className="font-display text-xl font-bold">{f.title}</h3>
-                  </CardTitle>
-                  <CardDescription className="text-[1.0625rem] leading-relaxed text-foreground/85">{f.text}</CardDescription>
-                </CardHeader>
-              </Card>
+            <li key={f.title} data-reveal="up" style={revealDelay((i % 2) * 90)} className="flex gap-5">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-brand-700 shadow-soft ring-1 ring-navy-900/6">
+                <Icon name={f.icon} className="size-7" strokeWidth={1.6} />
+              </span>
+              <div>
+                <h3 className="font-display text-xl font-bold text-navy-900">{f.title}</h3>
+                <p className="mt-1.5 text-[1.0625rem] leading-relaxed text-ink/80">{f.text}</p>
+              </div>
             </li>
           ))}
         </ul>
@@ -124,7 +128,7 @@ export function FeaturesBlock({ block }: { block: B<"features"> }) {
 
 export function ProcessBlock({ block }: { block: B<"process"> }) {
   return (
-    <section id={block.anchor} className="bg-ice py-20 sm:py-28">
+    <section id={block.anchor} className="bg-ice py-section">
       <Container>
         <SectionHeading title={<Emphasis text={block.title} />} intro={block.intro || undefined} />
         <ol className="relative mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
@@ -134,7 +138,7 @@ export function ProcessBlock({ block }: { block: B<"process"> }) {
           />
           {block.items.map((s, i) => (
             <li key={s.title} data-reveal="pop" style={revealDelay(i * 150)} className="relative text-center">
-              <span className="relative mx-auto grid size-24 place-items-center rounded-full bg-white text-brand-600 shadow-lg ring-8 ring-ice">
+              <span className="relative mx-auto grid size-24 place-items-center rounded-full bg-white text-brand-700 shadow-soft ring-8 ring-ice">
                 <Icon name={s.icon} className="size-10" strokeWidth={1.6} />
                 <span className="absolute -top-1 -right-1 grid size-9 place-items-center rounded-full bg-accent-600 font-display font-bold text-white">{i + 1}</span>
               </span>
@@ -151,15 +155,15 @@ export function ProcessBlock({ block }: { block: B<"process"> }) {
 /** The equipment brands fitted (text badges until logo artwork is supplied). */
 export function BrandStrip({ block, className = "" }: { block: B<"brands">; className?: string }) {
   return (
-    <div className={`rounded-[2rem] bg-[#f7f8fa] px-6 py-10 text-center ${className}`}>
-      <p className="font-display text-lg font-bold text-navy-900">{block.title}</p>
+    <div className={`rounded-card bg-ice px-6 py-9 text-center ring-1 ring-navy-900/5 ${className}`}>
+      <p className="text-base font-semibold tracking-wide text-ink/70">{block.title}</p>
       <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
         {block.items.map((b, i) => (
           <li
             key={b}
             data-reveal="pop"
             style={revealDelay(i * 60)}
-            className="font-display text-2xl font-extrabold text-navy-900/50 transition-colors hover:text-navy-900"
+            className="font-display text-2xl font-extrabold text-navy-900/60 transition-colors hover:text-navy-900"
           >
             {b}
           </li>
@@ -182,7 +186,7 @@ export function BrandsBlock({ block }: { block: B<"brands"> }) {
 /** Team grid; a brands block placed directly after it is shown inside the same section. */
 export function TeamBlock({ block, brands }: { block: B<"team">; brands?: B<"brands"> }) {
   return (
-    <section id={block.anchor} className="bg-white py-20 sm:py-28">
+    <section id={block.anchor} className="bg-white py-section">
       <Container>
         <SectionHeading title={<Emphasis text={block.title} />} />
         <ul className="mt-14 grid grid-cols-2 gap-6 lg:grid-cols-4">
@@ -215,7 +219,7 @@ export function TeamBlock({ block, brands }: { block: B<"team">; brands?: B<"bra
 /** Closing call-to-action on the illustrated sky background. */
 export function CtaBlock({ block, site }: { block: B<"cta">; site: SiteView }) {
   return (
-    <section id={block.anchor} className="relative overflow-hidden bg-sky py-20 sm:py-24">
+    <section id={block.anchor} className="relative overflow-hidden bg-sky py-section">
       <Container className="relative text-center">
         <h2 data-reveal="up" className="font-display text-4xl font-extrabold sm:text-5xl [&_em]:text-accent-600 [&_em]:not-italic">
           <Emphasis text={block.title} />

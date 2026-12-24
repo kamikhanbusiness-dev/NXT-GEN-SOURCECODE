@@ -191,7 +191,7 @@ async function ProjectPageContent({ params }: { params: PageProps<"/our-work/[sl
       </section>
 
       {more.length > 0 && (
-        <section className="bg-[#f7f8fa] py-16 sm:py-20" aria-labelledby="more-work">
+        <section className="bg-ice py-16 sm:py-20" aria-labelledby="more-work">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="more-work" className="font-display text-3xl font-extrabold tracking-tight text-navy-900">

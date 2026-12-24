@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  // Dev server only: extra hostnames (e.g. this machine's LAN IP, to test on a phone) allowed to load dev assets.
+  // DEV_ALLOWED_ORIGINS=192.168.1.20 pnpm dev:website  (comma-separated, hostnames without scheme or port)
+  allowedDevOrigins: process.env.DEV_ALLOWED_ORIGINS?.split(",").map((h) => h.trim()).filter(Boolean),
   // The admin portal lists the illustration library from this manifest (public, read-only data).
   poweredByHeader: false,
   async headers() {

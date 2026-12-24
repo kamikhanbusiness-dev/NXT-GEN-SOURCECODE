@@ -45,7 +45,7 @@ export async function ServicesBlock({ block }: { block: B<"services"> }) {
   const services = (await getServices()).filter((s) => !block.featuredOnly || s.isFeatured);
   if (services.length === 0) return null;
   return (
-    <section id={block.anchor} className="bg-white py-20 sm:py-28">
+    <section id={block.anchor} className="bg-white py-section">
       <Container>
         <SectionHeading title={<Emphasis text={block.title} />} intro={block.intro || undefined} />
         <ul className="mt-14 flex flex-wrap justify-center gap-7">
@@ -60,31 +60,27 @@ export async function ServicesBlock({ block }: { block: B<"services"> }) {
               >
                 <Link
                   href={`/services/${s.slug}`}
-                  className="group block h-full rounded-2xl focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none"
+                  className="group block h-full rounded-card focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
                 >
-                  <Card className="relative h-full gap-0 rounded-2xl border-2 border-transparent bg-muted p-8 text-base ring-0 transition-all duration-300 group-hover:-translate-y-1 group-hover:border-brand-400 group-hover:bg-white group-hover:shadow-xl has-data-[slot=card-footer]:pb-8">
-                    <span
-                      className="absolute -top-10 -right-10 size-32 rounded-full bg-brand-100 transition-transform duration-500 group-hover:scale-[2.5]"
-                      aria-hidden="true"
-                    />
-                    <span className="relative grid size-16 place-items-center rounded-full bg-white text-primary shadow-md transition-colors group-hover:bg-primary group-hover:text-white">
-                      <Icon name={serviceIcon(s.icon)} className="size-8" strokeWidth={1.6} />
+                  <Card className="h-full gap-0 rounded-card bg-white p-7 text-base shadow-soft ring-1 ring-navy-900/6 transition-[translate,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:shadow-lift group-hover:ring-brand-400/60 has-data-[slot=card-footer]:pb-7 sm:p-8 sm:has-data-[slot=card-footer]:pb-8">
+                    <span className="grid size-14 place-items-center rounded-2xl bg-ice-200 text-accent-600 transition-colors duration-200 group-hover:bg-accent-600 group-hover:text-white">
+                      <Icon name={serviceIcon(s.icon)} className="size-7" strokeWidth={1.6} />
                     </span>
-                    <CardHeader className="relative mt-6 gap-3 px-0">
+                    <CardHeader className="mt-6 gap-2.5 px-0">
                       <CardTitle>
                         <h3 className="font-display text-2xl font-bold">{s.name}</h3>
                       </CardTitle>
-                      <CardDescription className="text-lg leading-relaxed text-foreground/80">{s.summary}</CardDescription>
+                      <CardDescription className="text-[1.0625rem] leading-relaxed text-ink/80">{s.summary}</CardDescription>
                     </CardHeader>
-                    <CardFooter className="relative mt-auto justify-between rounded-none border-0 bg-transparent px-0 pt-6 pb-0">
+                    <CardFooter className="mt-auto justify-between rounded-none border-0 bg-transparent px-0 pt-6 pb-0">
                       {from ? (
-                        <Badge variant="outline" className="h-8 border-navy-900/15 bg-white px-3 text-sm">
+                        <span className="text-base text-ink/75">
                           From <span className="font-bold text-navy-900">{from}</span>
-                        </Badge>
+                        </span>
                       ) : (
                         <span />
                       )}
-                      <span className="flex items-center gap-1 font-bold text-primary uppercase">
+                      <span className="flex items-center gap-1 font-bold text-accent-700">
                         More <Icon name="arrowRight" className="size-5 transition-transform group-hover:translate-x-1" />
                       </span>
                     </CardFooter>
@@ -108,7 +104,7 @@ export async function ServiceDetailsBlock({ block }: { block: B<"service_details
         const reverse = i % 2 === 1;
         const from = formatFrom(s.fromPriceMinor, s.currency);
         return (
-          <section key={s.slug} id={s.slug} className={`overflow-hidden py-20 sm:py-28 ${i % 2 ? "bg-ice" : "bg-white"}`}>
+          <section key={s.slug} id={s.slug} className={`overflow-hidden py-section ${i % 2 ? "bg-ice" : "bg-white"}`}>
             <Container className={`grid items-center gap-12 lg:gap-16 ${reverse ? "lg:grid-cols-[1fr_1.35fr]" : "lg:grid-cols-[1.35fr_1fr]"}`}>
               <div data-reveal={reverse ? "right" : "left"} className={reverse ? "lg:order-2" : ""}>
                 <h2 className="font-display text-[2.25rem] leading-[1.12] font-extrabold tracking-tight sm:text-5xl">{s.name}</h2>
@@ -163,7 +159,7 @@ export async function ReviewsBlock({ block, site }: { block: B<"reviews">; site:
   }));
   const intro = fillRating(block.intro, site);
   return (
-    <section id={block.anchor} className="bg-ice py-20 sm:py-28">
+    <section id={block.anchor} className="bg-ice py-section">
       <Container className="max-w-5xl">
         <SectionHeading title={<Emphasis text={block.title} />} intro={intro || undefined} />
         <div data-reveal="zoom" className="mt-12">
@@ -195,7 +191,7 @@ export function FaqSection({
 }) {
   if (list.length === 0) return null;
   return (
-    <section id={id} className="bg-white py-20 sm:py-28">
+    <section id={id} className="bg-white py-section">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -242,7 +238,7 @@ export async function AreasBlock({ block }: { block: B<"areas"> }) {
   const areas = (await getAreas()).filter((a) => !a.noindex);
   if (areas.length === 0) return null;
   return (
-    <section id={block.anchor} className="bg-white py-20 sm:py-28">
+    <section id={block.anchor} className="bg-white py-section">
       <Container>
         <SectionHeading title={<Emphasis text={block.title} />} intro={block.intro || undefined} />
         <ul className="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
@@ -308,7 +304,7 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
       : []),
   ];
   return (
-    <section id={block.anchor} className="bg-white py-20 sm:py-24">
+    <section id={block.anchor} className="bg-white py-section">
       <Container className={block.showForm ? "grid gap-12 lg:grid-cols-[1fr_1.5fr]" : "max-w-2xl"}>
         <ul className="space-y-4">
           {cards.map((c, i) => {
@@ -323,7 +319,7 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
                 </span>
               </>
             );
-            const cls = "group flex items-center gap-5 rounded-2xl bg-[#f7f8fa] p-5 transition-all";
+            const cls = "group flex items-center gap-5 rounded-2xl bg-ice p-5 transition-all";
             return (
               <li key={c.label} data-reveal="left" style={revealDelay(i * 90)}>
                 {c.href ? (
@@ -365,7 +361,7 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short
 export async function PostsBlock({ block }: { block: B<"posts"> }) {
   const { items } = await getPosts(block.limit);
   return (
-    <section id={block.anchor} className="bg-white py-20 sm:py-28">
+    <section id={block.anchor} className="bg-white py-section">
       <Container>
         {(block.title || block.intro) && <SectionHeading title={<Emphasis text={block.title} />} intro={block.intro || undefined} />}
         {items.length === 0 ? (

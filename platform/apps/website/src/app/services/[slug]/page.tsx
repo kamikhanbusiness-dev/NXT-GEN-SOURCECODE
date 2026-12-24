@@ -195,7 +195,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
                 <li key={a.slug}>
                   <a
                     href={`/areas/${a.slug}`}
-                    className="flex min-h-11 items-center gap-2 rounded-full bg-[#f7f8fa] px-5 text-base font-medium text-navy-900 ring-1 ring-black/5 transition-all hover:-translate-y-0.5 hover:bg-brand-400 hover:text-white"
+                    className="flex min-h-11 items-center gap-2 rounded-full bg-ice px-5 text-base font-medium text-navy-900 ring-1 ring-black/5 transition-all hover:-translate-y-0.5 hover:bg-brand-400 hover:text-white"
                   >
                     <Icon name="mapPin" className="size-4" /> {a.name}
                   </a>

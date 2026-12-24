@@ -118,7 +118,9 @@ async function businessJsonLd() {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [site, jsonLd] = await Promise.all([getSite(), businessJsonLd()]);
   return (
-    <html lang="en-GB" className={cn(inter.variable, jakarta.variable)}>
+    // suppressHydrationWarning: browser extensions (dark mode, translation, password managers) add classes and
+    // attributes to <html> before React loads. It covers this element's own attributes only, not its children.
+    <html lang="en-GB" className={cn(inter.variable, jakarta.variable)} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

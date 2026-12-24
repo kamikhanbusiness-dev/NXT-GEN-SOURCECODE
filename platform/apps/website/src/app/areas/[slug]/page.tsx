@@ -109,7 +109,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
           <Container>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {summary.highlights.map((h, i) => (
-                <li key={h} data-reveal="pop" style={revealDelay(i * 90)} className="flex items-center gap-3 rounded-2xl bg-[#f7f8fa] p-5 text-lg font-medium">
+                <li key={h} data-reveal="pop" style={revealDelay(i * 90)} className="flex items-center gap-3 rounded-2xl bg-ice p-5 text-lg font-medium">
                   <Icon name="check" className="size-6 text-brand-500" strokeWidth={3} /> {h}
                 </li>
               ))}
@@ -149,7 +149,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
       )}
 
       {localWork.length > 0 && (
-        <section className="bg-[#f7f8fa] py-20 sm:py-28" aria-labelledby="local-work">
+        <section className="bg-ice py-20 sm:py-28" aria-labelledby="local-work">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="local-work" className="font-display text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
@@ -179,7 +179,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
             <ul className="mt-5 flex flex-wrap gap-3">
               {nearby.map((a) => (
                 <li key={a.slug}>
-                  <a href={`/areas/${a.slug}`} className="flex min-h-11 items-center gap-2 rounded-full bg-[#f7f8fa] px-5 font-medium ring-1 ring-black/5 hover:bg-brand-400 hover:text-white">
+                  <a href={`/areas/${a.slug}`} className="flex min-h-11 items-center gap-2 rounded-full bg-ice px-5 font-medium ring-1 ring-black/5 hover:bg-brand-400 hover:text-white">
                     <Icon name="mapPin" className="size-4" /> {a.name}
                   </a>
                 </li>

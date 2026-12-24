@@ -30,10 +30,30 @@
   --color-navy-900: #1c2033; /* header bar & headings */
   --color-navy-950: #070b18; /* footer & mega menus */
 
-  --color-sky: #cdf5f5; /* home hero */
-  --color-ice: #e2eff8; /* alternating light sections */
-  --color-mist: #ececef; /* quiz / form backgrounds */
+  /*
+   * Surfaces: three section backgrounds only (white, ice, navy), plus sky for the hero and closing CTA.
+   * mist is kept as an alias of ice so older markup lands on the same calm tint.
+   */
+  --color-sky: #cdf5f5; /* home hero + closing CTA */
+  --color-ice: #f4f8fb; /* alternating light sections */
+  --color-ice-200: #e2eff8; /* stronger tint: icon wells, quotes, table heads */
+  --color-mist: #f4f8fb; /* = ice */
   --color-ink: #2b2f3a;
+
+  /* Hero thermostat: the sky shifts toward these at the cold / warm ends of the dial (21° = sky). */
+  --color-hero-cool: #b8dcf7;
+  --color-hero-warm: #fde3cb;
+
+  /* Rhythm, shape and depth: use these rather than one-off values. */
+  --spacing-section: clamp(4.5rem, 9vw, 7rem); /* py-section: vertical padding of every block */
+  --radius-card: 1.25rem; /* rounded-card: cards, photos, panels */
+  --shadow-soft: 0 1px 2px rgb(28 32 51 / 0.04), 0 8px 24px -12px rgb(28 32 51 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(28 32 51 / 0.05), 0 28px 56px -24px rgb(28 32 51 / 0.32);
+  --shadow-cta: 0 10px 24px -10px rgb(200 54 58 / 0.55); /* red primary button */
+
+  /* Type scale for body copy (never below 16px). */
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.65;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
@@ -293,7 +313,7 @@
     @apply mt-7 font-display text-xl font-bold text-ink;
   }
   .cms-prose blockquote {
-    @apply border-l-4 border-brand-400 bg-ice py-3 pr-4 pl-5 italic;
+    @apply border-l-4 border-brand-400 bg-ice-200 py-3 pr-4 pl-5 italic;
   }
   .cms-prose img {
     @apply h-auto max-w-full rounded-2xl;
@@ -306,7 +326,7 @@
     @apply border border-black/10 px-3 py-2;
   }
   .cms-prose th {
-    @apply bg-ice font-semibold;
+    @apply bg-ice-200 font-semibold;
   }
   .cms-prose hr {
     @apply my-10 border-black/10;
