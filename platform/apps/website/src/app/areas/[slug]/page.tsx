@@ -5,6 +5,8 @@ import { buildMetadata } from "@/lib/cms/metadata";
 import { serviceIcon } from "@/lib/cms/format";
 import { Icon } from "@/components/ui/icon";
 import { Container, SectionHeading, revealDelay } from "@/components/ui/primitives";
+import { PlainTextBody, afterFirstParagraph, firstParagraph } from "@/components/blocks/PlainTextBody";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CoverageMap } from "@/components/illustrations/CoverageMap";
@@ -78,6 +80,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
   const stories = localWork.filter((p) => storyArea.get(p.slug) === slug).slice(0, 2);
   const cards = localWork.filter((p) => !stories.includes(p));
   const path = `/areas/${slug}`;
+  const localCopy = afterFirstParagraph(area.intro);
   // Questions answered from this area's own data, ahead of the shared local FAQs.
   const ownFaqs: { q: string; a: string }[] = [
     ...(area.postcodePrefixes.length
@@ -135,7 +138,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
           </div>
         }
       >
-        <p>{area.intro}</p>
+        <p>{firstParagraph(area.intro)}</p>
         <ul className="flex flex-wrap gap-2 pt-2">
           {summary?.driveTime && (
             <li>
@@ -162,6 +165,21 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
                 </li>
               ))}
             </ul>
+          </Container>
+        </section>
+      )}
+
+      {localCopy && (
+        <section className={cn("bg-white pb-20 sm:pb-24", !(summary && summary.highlights.length > 0) && "pt-20 sm:pt-24")} aria-labelledby="local-copy">
+          <Container>
+            <div className="max-w-3xl">
+              <h2 id="local-copy" className="font-display text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
+                Air conditioning in {area.name}
+              </h2>
+              <div className="mt-6 space-y-5 text-lg leading-relaxed text-ink/80">
+                <PlainTextBody text={localCopy} />
+              </div>
+            </div>
           </Container>
         </section>
       )}

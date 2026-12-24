@@ -20,6 +20,7 @@ import { site } from './source/site';
 import { areas } from './source/areas';
 import { brands, faqs, features, posts, processSteps, services } from './source/content';
 import { guides, GUIDES_PUBLISHED_AT } from './source/guides';
+import { areaPages } from './source/area-pages';
 import { areaSeo, legalPages, pageSeo, serviceSeo } from './source/launch-pages';
 import { servicePages } from './source/service-pages';
 
@@ -568,7 +569,7 @@ const sql: string[] = [
   '-- service areas (all original areas, with drive time + highlights)',
   ...areas.map(
     (a, i) =>
-      `insert into public.service_areas (parent_id, kind, name, slug, postcode_prefixes, intro, drive_time, highlights, seo, sort_order) values ('00000000-0000-4000-8000-000000000300', 'zone', ${q(a.name)}, ${q(a.slug)}, ${q(`{${a.postcodes.join(',')}}`)}::text[], ${q(a.intro)}, ${q(a.driveTime)}, ${q(`{${a.highlights.map((h) => `"${h.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], ${q(areaSeo[a.slug] ?? {})}::jsonb, ${(i + 1) * 10})
+      `insert into public.service_areas (parent_id, kind, name, slug, postcode_prefixes, intro, drive_time, highlights, seo, sort_order) values ('00000000-0000-4000-8000-000000000300', 'zone', ${q(a.name)}, ${q(a.slug)}, ${q(`{${a.postcodes.join(',')}}`)}::text[], ${q(areaPages[a.slug] ? `${a.intro}\n\n${areaPages[a.slug]}` : a.intro)}, ${q(a.driveTime)}, ${q(`{${a.highlights.map((h) => `"${h.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], ${q(areaSeo[a.slug] ?? {})}::jsonb, ${(i + 1) * 10})
   on conflict (slug) where deleted_at is null do update set name = excluded.name, postcode_prefixes = excluded.postcode_prefixes, intro = excluded.intro, drive_time = excluded.drive_time, highlights = excluded.highlights, seo = excluded.seo, sort_order = excluded.sort_order, kind = 'zone';`,
   ),
   "insert into public.service_area_coverage (service_id, area_id) select s.id, a.id from public.services s cross join public.service_areas a where a.kind <> 'region' on conflict do nothing;",

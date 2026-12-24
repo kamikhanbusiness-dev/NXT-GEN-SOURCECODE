@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { firstParagraph } from "@/components/blocks/PlainTextBody";
 import type { Block } from "@nxtgen/landing-page-contract";
 import type { SiteView } from "@/lib/cms/site-view";
 import { getAreas, getFaqs, getPosts, getServices, getStatistics, getTestimonials } from "@/lib/cms/queries";
@@ -266,7 +267,7 @@ export async function AreasBlock({ block }: { block: B<"areas"> }) {
                       )}
                     </div>
                   </div>
-                  <p className="mt-5 flex-1 text-[0.9375rem] leading-relaxed text-ink/75">{a.intro}</p>
+                  <p className="mt-5 flex-1 text-[0.9375rem] leading-relaxed text-ink/75">{firstParagraph(a.intro)}</p>
                   {a.highlights.length > 0 && (
                     <ul className="mt-5 space-y-2">
                       {a.highlights.map((h) => (

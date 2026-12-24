@@ -16,6 +16,7 @@ import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CmsImage } from "@/components/ui/cms-image";
+import { PlainTextBody } from "@/components/blocks/PlainTextBody";
 
 /** One landing page per active service (Content → Services), prerendered and refreshed on publish. */
 export async function generateStaticParams() {
@@ -69,61 +70,6 @@ function relatedWork(slug: string, projects: PublicProject[]) {
           ? withPhotos.filter((p) => p.category === "Commercial" || p.service?.slug === "commercial")
           : [];
   return [...pick].sort((a, b) => (b.completedOn ?? "").localeCompare(a.completedOn ?? "")).slice(0, 6);
-}
-
-type DescPart = { kind: "h3"; text: string } | { kind: "ul"; items: string[] } | { kind: "p"; text: string };
-
-/**
- * Service description from the Hub, as plain text: a line starting "### " is a subheading, consecutive lines
- * starting "- " are a bullet list, and other text forms paragraphs (a blank line starts a new one).
- */
-function parseDescription(text: string): DescPart[] {
-  const parts: DescPart[] = [];
-  let para: string[] = [];
-  const flush = () => {
-    if (para.length) parts.push({ kind: "p", text: para.join(" ") });
-    para = [];
-  };
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (!line) flush();
-    else if (line.startsWith("### ")) {
-      flush();
-      parts.push({ kind: "h3", text: line.slice(4) });
-    } else if (line.startsWith("- ")) {
-      flush();
-      const last = parts.at(-1);
-      if (last?.kind === "ul") last.items.push(line.slice(2));
-      else parts.push({ kind: "ul", items: [line.slice(2)] });
-    } else para.push(line);
-  }
-  flush();
-  return parts;
-}
-
-function DescriptionBody({ text }: { text: string }) {
-  return (
-    <>
-      {parseDescription(text).map((part, i) =>
-        part.kind === "h3" ? (
-          <h3 key={i} className="pt-4 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-[1.75rem]">
-            {part.text}
-          </h3>
-        ) : part.kind === "ul" ? (
-          <ul key={i} className="space-y-2.5">
-            {part.items.map((item) => (
-              <li key={item} className="flex items-start gap-3">
-                <Icon name="check" className="mt-1.5 size-4 shrink-0 text-secondary" strokeWidth={3} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i}>{part.text}</p>
-        ),
-      )}
-    </>
-  );
 }
 
 const unitLabel: Record<string, string> = {
@@ -241,7 +187,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
             <h2 className="font-display text-[2.25rem] leading-[1.12] font-extrabold tracking-tight text-ink sm:text-5xl">
               About our {service.name.toLowerCase()}
             </h2>
-            <DescriptionBody text={service.description || service.summary} />
+            <PlainTextBody text={service.description || service.summary} />
           </div>
           {service.benefits.length > 0 && (
             <Card data-reveal="right" className="h-fit gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
