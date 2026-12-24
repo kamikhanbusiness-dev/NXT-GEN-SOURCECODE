@@ -28,10 +28,10 @@ export default async function QuotePage({ searchParams }: PageProps<"/get-a-quot
         <GridPattern width={56} height={56} className="-z-10 stroke-navy-900/[0.05] [mask-image:radial-gradient(ellipse_70%_80%_at_50%_30%,#000_25%,transparent_100%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 -z-10 h-80 w-[min(56rem,120vw)] -translate-x-1/2 rounded-full bg-(--vibe-glow) opacity-20 blur-3xl" />
         <Container>
-          <h1 className="animate-fade-up font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance text-navy-900 sm:text-5xl [&_em]:not-italic [&_em]:text-accent-600">
+          <h1 className="animate-text-up font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance text-navy-900 sm:text-5xl [&_em]:not-italic [&_em]:text-accent-600">
             <Emphasis text={copy.title} />
           </h1>
-          {copy.intro && <p className="mx-auto mt-3 max-w-2xl animate-fade-up text-base text-ink/75 sm:text-lg [animation-delay:100ms]">{copy.intro}</p>}
+          {copy.intro && <p className="mx-auto mt-3 max-w-2xl animate-text-up text-base text-ink/75 sm:text-lg [animation-delay:100ms]">{copy.intro}</p>}
           <ul className="mt-5 flex animate-fade-up flex-wrap justify-center gap-2.5 text-sm font-medium text-navy-900 [animation-delay:200ms]">
             {site.rating && (
               <li className="flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 shadow-xs ring-1 ring-navy-900/[0.07] backdrop-blur">

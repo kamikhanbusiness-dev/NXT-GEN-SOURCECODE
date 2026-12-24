@@ -1097,9 +1097,14 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
         </div>
       </div>
 
-      {/* spacer so the fixed mobile price bar never covers the buttons */}
-      <div className="h-24 lg:hidden" aria-hidden="true" />
-      <MobilePriceBar estimate={estimate} />
+      {/* Mobile price bar only once there is a price: before that it was an empty panel covering step 1's options
+          at 375×812. The spacer keeps it from covering the buttons. */}
+      {estimate.installRange && (
+        <>
+          <div className="h-24 lg:hidden" aria-hidden="true" />
+          <MobilePriceBar estimate={estimate} />
+        </>
+      )}
 
       {emailOpen && estimate.installRange && (
         <EmailEstimateDialog

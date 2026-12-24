@@ -119,7 +119,7 @@ export function PageHero({
   return (
     <section className={`pt-header overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-ice"}`}>
       <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <div className="animate-slide-left">
+        <div className="animate-text-in">
           <h1 className="font-display text-[2.5rem] leading-[1.1] font-extrabold tracking-tight sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
             {title}
           </h1>

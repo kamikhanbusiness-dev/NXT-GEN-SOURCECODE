@@ -36,15 +36,17 @@ export const DEFAULT_SITE_CONTENT = {
   servicesMenu: {
     promos: [
       { title: 'Need a new air con system?', cta: 'Get an instant quote', href: '/get-a-quote' },
-      { title: 'Annual service due?', cta: 'Book a service', href: '/contact' },
-      { title: 'System not cooling?', cta: 'Book a repair', href: '/contact' },
+      { title: 'Annual service due?', cta: 'Book a service', href: '/contact?enquiry=servicing#enquiry-form' },
+      { title: 'System not cooling?', cta: 'Book a repair', href: '/contact?enquiry=repair#enquiry-form' },
     ],
   },
   areasMenu: {
     facts: [
       { icon: 'mapPin', big: '25', small: 'mile radius', text: 'Covering Nottingham & Nottinghamshire' },
-      { icon: 'clock', big: '48', small: 'hour surveys', text: 'Fast surveys across our service area' },
-      { icon: 'shield', big: '£0', small: 'call-out fees', text: 'Same fixed prices wherever you are' },
+      // One value per fact across the site: no survey lead time here (the FAQ owns that), and £0 means no travel
+      // surcharge on installations (repairs have a diagnostic call-out fee).
+      { icon: 'clock', big: 'Free', small: 'surveys', text: 'Fixed price in writing after the survey' },
+      { icon: 'shield', big: '£0', small: 'travel charge', text: 'Same install prices wherever you are' },
     ],
   },
   footer: {

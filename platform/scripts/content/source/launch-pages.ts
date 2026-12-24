@@ -17,7 +17,7 @@ export const pageSeo: Record<string, SeoPatch> = {
       'Who we are: a Nottingham air conditioning company installing, servicing and repairing systems for homes and businesses. Call 07970 070021.',
   },
   areas: {
-    title: 'NXTGEN Air Conditioning Areas in Nottinghamshire',
+    title: 'Areas We Cover in Notts',
     description:
       'Air conditioning installation, servicing and repairs in Nottingham, Mansfield, Newark, Southwell, Hucknall and nearby Nottinghamshire towns.',
   },
@@ -42,7 +42,7 @@ export const pageSeo: Record<string, SeoPatch> = {
       'Photos from air conditioning jobs by our Nottingham team, with the location and system fitted. See our loft bedroom installation in West Bridgford.',
   },
   services: {
-    title: 'NXTGEN Air Conditioning Services Nottingham',
+    title: 'Aircon Services Nottingham',
     description:
       'Installation, servicing and repairs for home and commercial air conditioning in Nottingham and Nottinghamshire. Compare services and get an estimate.',
   },
@@ -59,17 +59,17 @@ export const serviceSeo: Record<string, SeoPatch> = {
       'Air conditioning for bedrooms, lofts, home offices and conservatories in Nottingham, with cooling and heating from one system. Get an estimate.',
   },
   installation: {
-    title: 'NXTGEN Air Conditioning Installation Nottingham',
+    title: 'Aircon Installation Nottingham',
     description:
       'Wall-mounted, multi-split, ducted and cassette air conditioning installed in Nottingham, sized room by room. Get an instant online estimate.',
   },
   repairs: {
-    title: 'NXTGEN Air Conditioning Repairs Nottingham',
+    title: 'Aircon Repairs Nottingham',
     description:
       'Air conditioning not cooling, leaking or showing a fault code? Repairs for all major brands around Nottingham. Call 07970 070021.',
   },
   servicing: {
-    title: 'NXTGEN Air Conditioning Servicing Nottingham',
+    title: 'Aircon Servicing Nottingham',
     description:
       'Air conditioning servicing in Nottingham: filter and coil cleaning, refrigerant pressure checks and a performance report. Call 07970 070021.',
   },
@@ -78,7 +78,7 @@ export const serviceSeo: Record<string, SeoPatch> = {
 /** Derby and Long Eaton stay noindex until Ian confirms he covers them (Q-14). */
 export const areaSeo: Record<string, SeoPatch> = {
   arnold: {
-    title: 'NXTGEN Air Conditioning Arnold & Mapperley',
+    title: 'Air Conditioning in Arnold',
     description:
       'Bedrooms too hot to sleep in? Single and multi-split air conditioning for homes in Arnold and Mapperley (NG5, NG3). Call 07970 070021.',
   },

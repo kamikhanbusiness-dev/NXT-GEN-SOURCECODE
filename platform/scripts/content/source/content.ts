@@ -164,7 +164,7 @@ export const faqs = [
   },
   {
     q: 'Do I need planning permission?',
-    a: "Most domestic installations fall under permitted development, provided the outdoor unit meets size and noise rules. Listed buildings and conservation areas may need consent — we'll check for you.",
+    a: "Usually not, for a house in England. Air conditioning that heats as well as cools (an air-to-air heat pump) can normally be fitted under permitted development, but only if the outdoor unit meets the MCS 020(a) noise standard and the size and position limits. A system used only for cooling doesn't qualify. Listed buildings need consent, and in a conservation area the outdoor unit can't go on a wall or roof that faces a road. Flats and Wales have different rules. We check your home against these rules at the survey.",
   },
   {
     q: 'Can air conditioning heat my home too?',

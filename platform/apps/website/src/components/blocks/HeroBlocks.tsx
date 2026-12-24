@@ -162,7 +162,7 @@ export async function PageHeroBlock({ block }: { block: PageHeroBlock }) {
         <GridPattern width={56} height={56} className="-z-10 stroke-navy-900/[0.05] [mask-image:radial-gradient(ellipse_60%_70%_at_30%_30%,#000_20%,transparent_100%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-[10%] -z-10 h-80 w-[min(48rem,110vw)] rounded-full bg-(--vibe-glow) opacity-[0.16] blur-3xl" />
       <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <div className="animate-slide-left">
+        <div className="animate-text-in">
           <h1 className="font-display text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance text-navy-900 sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
             <Emphasis text={block.title} />
           </h1>
