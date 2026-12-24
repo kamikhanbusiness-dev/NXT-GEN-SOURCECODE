@@ -60,6 +60,16 @@ const isProfileUrl = (href: string) => {
  * Every optional property is emitted only when Site settings holds a real value, so the markup never
  * shows more than the page does (street hidden for a service-area business, no hours until they're set).
  */
+/**
+ * Other names people type for the brand (Google uses WebSite.alternateName for the site name in results):
+ * the short brand, the domain name, the spoken "next gen", and the legal name if Site settings holds one.
+ */
+function brandAliases(site: { name: string; legalName?: string | null; url: string }) {
+  const domain = new URL(site.url).hostname.replace(/^www\./, "");
+  const names = ["NXTGEN", "NXTGEN Air Con", "Next Gen Air Conditioning", domain, site.legalName ?? ""];
+  return [...new Set(names.filter((n) => n && n !== site.name))];
+}
+
 async function businessJsonLd() {
   const [site, areas] = await Promise.all([getSite(), getAreas()]);
   const { address } = site;
@@ -72,6 +82,7 @@ async function businessJsonLd() {
         "@type": "HVACBusiness",
         "@id": `${site.url}/#business`,
         name: site.name,
+        alternateName: brandAliases(site),
         ...(site.legalName && site.legalName !== site.name ? { legalName: site.legalName } : {}),
         description: site.description,
         url: site.url,
@@ -116,6 +127,7 @@ async function businessJsonLd() {
         "@id": `${site.url}/#website`,
         url: `${site.url}/`,
         name: site.name,
+        alternateName: brandAliases(site),
         inLanguage: "en-GB",
         publisher: { "@id": `${site.url}/#business` },
       },

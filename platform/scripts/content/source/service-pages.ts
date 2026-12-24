@@ -76,6 +76,10 @@ The pipework runs in trunking chosen to suit the wall: white indoors, and black 
         q: 'Do I need planning permission for home air conditioning?',
         a: "Usually not, for a house in England, if the system heats as well as cools and the outdoor unit meets the MCS 020(a) noise standard and the size and position limits. Listed buildings need consent, and in a conservation area the outdoor unit can't go on a wall or roof that faces a road. We check this at the survey.",
       },
+      {
+        q: 'Is air conditioning the same as an air-to-air heat pump?',
+        a: 'Yes. A modern split air conditioner is an air-to-air heat pump: it moves heat out of the room in summer and into it in winter, using electricity. It is not the same as an air-to-water heat pump, which feeds radiators and hot water, and the Boiler Upgrade Scheme grant does not cover air-to-air systems.',
+      },
     ],
   },
 
@@ -170,6 +174,10 @@ We diagnose the fault on the first visit and tell you what's wrong and what the 
       {
         q: 'Can you re-gas my air conditioning?',
         a: 'Yes, once the leak has been found and fixed. Air conditioning is a sealed system, so if it needs refrigerant there is a leak somewhere, and re-gassing without fixing it only wastes the refrigerant.',
+      },
+      {
+        q: 'My air con is showing a fault code. What should I do?',
+        a: 'Write down the code and the brand and model (on a label on the side of the indoor unit), switch the system off and give us those details when you call. The code helps us work out where to start. Don’t keep resetting a system that shows the same code again.',
       },
     ],
   },

@@ -198,7 +198,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
       />
       <DetailHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.name }]}
-        title={service.name}
+        title={/air ?con/i.test(service.name) ? service.name : `Air Conditioning ${service.name}`}
         {...(booking ? { primary: booking, secondary: phone } : {})}
         art={
           image ? (
