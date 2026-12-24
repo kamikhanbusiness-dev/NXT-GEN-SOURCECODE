@@ -54,9 +54,9 @@ function Breakdown({ estimate }: { estimate: Estimate }) {
             ["Total kW", estimate.totalKw.toFixed(1)],
             ["BTU/h", estimate.totalBtu.toLocaleString("en-GB")],
           ].map(([l, v]) => (
-            <div key={l} className="rounded-xl bg-white/5 px-2 py-2.5">
-              <p className="font-display text-base font-bold text-white">{v}</p>
-              <p className="text-[0.7rem] text-slate-400">{l}</p>
+            <div key={l} className="rounded-lg bg-white/[0.04] px-2 py-2.5 ring-1 ring-white/10 ring-inset">
+              <p className="font-display text-base font-semibold text-white tabular-nums">{v}</p>
+              <p className="text-xs text-slate-400">{l}</p>
             </div>
           ))}
         </div>
@@ -74,7 +74,7 @@ function Breakdown({ estimate }: { estimate: Estimate }) {
       )}
 
       {estimate.annualRange && (
-        <p className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-brand-500/15 px-3 py-2.5 text-sm text-brand-100">
+        <p className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-brand-500/10 px-3 py-2.5 text-sm text-brand-100 ring-1 ring-brand-400/20 ring-inset">
           <span className="flex items-center gap-2">
             <Icon name="calendar" className="size-4" /> Maintenance plan
           </span>
@@ -95,9 +95,9 @@ function Breakdown({ estimate }: { estimate: Estimate }) {
 export function PriceSummary({ estimate }: { estimate: Estimate }) {
   const vat = usePricing().pricesIncludeVat;
   return (
-    <aside aria-label="Your live estimate" className="sticky top-28 overflow-hidden rounded-3xl bg-navy-900 text-white shadow-2xl shadow-navy-900/20">
-      <div className="relative bg-gradient-to-br from-brand-600 to-navy-900 p-6">
-        <div className="absolute -top-10 -right-10 size-32 rounded-full bg-white/10" aria-hidden="true" />
+    <aside aria-label="Your live estimate" className="sticky top-28 overflow-hidden rounded-2xl bg-navy-900 text-white shadow-panel ring-1 ring-white/5">
+      <div className="relative isolate overflow-hidden border-b border-white/10 p-6">
+        <div className="absolute -top-20 -right-16 -z-10 size-56 rounded-full bg-(--vibe-glow) opacity-30 blur-3xl" aria-hidden="true" />
         <p className="relative flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-200">
           <span className="size-2 animate-pulse rounded-full bg-emerald-400" /> Live estimate
         </p>
@@ -122,7 +122,7 @@ export function MobilePriceBar({ estimate }: { estimate: Estimate }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
       {open && <button type="button" aria-label="Close estimate details" className="fixed inset-0 bg-navy-950/50" onClick={() => setOpen(false)} />}
-      <div className="relative rounded-t-3xl bg-navy-900 text-white shadow-[0_-10px_40px_rgba(7,20,39,0.35)]">
+      <div className="relative rounded-t-2xl bg-navy-900 text-white shadow-[0_-10px_40px_rgba(7,20,39,0.35)] ring-1 ring-white/10">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

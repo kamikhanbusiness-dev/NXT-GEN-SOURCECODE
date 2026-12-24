@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { getAreas, getSite, getSitemap } from "@/lib/cms/queries";
 import { SiteProvider } from "@/components/site/SiteProvider";
+import { MotionProvider } from "@/components/site/MotionProvider";
+import { ScrollProgress } from "@/components/magicui/scroll-progress";
+import { Spotlight } from "@/components/site/Spotlight";
 import { Header, MobileCtaBar } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { RevealObserver } from "@/components/layout/RevealObserver";
@@ -13,10 +16,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-// Variable fonts: one file each covers every weight. Inter (body) uses its optical-size axis so
-// small text stays crisp; Plus Jakarta Sans (headings) is a sleek geometric display face.
+// Variable fonts: one file each covers every weight. Inter (body) uses its optical-size axis so small text stays
+// crisp; Bricolage Grotesque (headings) uses its optical-size axis so big display type tightens up and small headings
+// stay open. To try another heading face, swap it here: the rest of the site reads --font-display.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], axes: ["opsz"], display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
+const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: ["latin"], axes: ["opsz"], display: "swap" });
 
 /** Bing Webmaster Tools ownership check (the site is also verified there by a DNS CNAME). Public, not a secret. */
 const BING_SITE_VERIFICATION = "D109A2C199B8BB991D669B2AEB2869FB";
@@ -118,7 +122,9 @@ async function businessJsonLd() {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [site, jsonLd] = await Promise.all([getSite(), businessJsonLd()]);
   return (
-    <html lang="en-GB" className={cn(inter.variable, jakarta.variable)}>
+    // suppressHydrationWarning: browser extensions (dark mode, translation, password managers) add classes and
+    // attributes to <html> before React loads. It covers this element's own attributes only, not its children.
+    <html lang="en-GB" className={cn(inter.variable, display.variable)} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -127,10 +133,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <JsonLd data={jsonLd} />
+        <ScrollProgress aria-hidden="true" className="h-[3px] from-brand-400 via-(--vibe-glow) to-accent-600" />
+        <Spotlight />
         <SiteProvider site={site}>
           <Header />
           <main id="main" className="flex-1">
-            {children}
+            <MotionProvider>{children}</MotionProvider>
           </main>
           <Footer />
           <MobileCtaBar />

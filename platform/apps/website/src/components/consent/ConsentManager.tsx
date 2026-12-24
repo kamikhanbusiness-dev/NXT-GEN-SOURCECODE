@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { captureFirstTouch, persistFirstTouch } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
+import { Icon } from "@/components/ui/icon";
 import { onConsentChange, onConsentOpen, readConsentRaw, saveConsent, subscribeConsent } from "@/lib/consent";
 
 /** Deletes Google Analytics cookies (_ga, _ga_*) on this host and its parent domain when consent is withdrawn. */
@@ -76,8 +77,26 @@ export function ConsentManager({ measurementId }: { measurementId?: string | nul
     return () => document.removeEventListener("click", onClick, { capture: true });
   }, [analytics, measurementId]);
 
+  // The choice is asked in a modal <dialog>: the page behind is inert and focus stays in the card until the visitor
+  // picks Accept or Reject (equal weight, so it stays a free choice). Escape is ignored; there is no close button.
+  const showBanner = !!measurementId && (!decided || open);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!showBanner || !d) return;
+    if (!d.open) d.showModal();
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    const block = (e: Event) => e.preventDefault();
+    d.addEventListener("cancel", block);
+    return () => {
+      d.removeEventListener("cancel", block);
+      root.style.overflow = prev;
+    };
+  }, [showBanner]);
+
   if (!measurementId) return null;
-  const showBanner = !decided || open;
 
   return (
     <>
@@ -94,39 +113,38 @@ export function ConsentManager({ measurementId }: { measurementId?: string | nul
       )}
 
       {showBanner && (
-        <div
-          role="dialog"
+        <dialog
+          ref={dialogRef}
           aria-labelledby="consent-title"
           aria-describedby="consent-text"
-          className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-2xl rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-black/10 sm:bottom-5 sm:p-6"
+          className="m-auto w-[calc(100%-2rem)] max-w-[26rem] overflow-hidden rounded-2xl bg-white p-0 text-left shadow-[0_32px_80px_-24px_rgb(10_14_30/0.55)] ring-1 ring-navy-900/10 duration-300 ease-out animate-in fade-in-0 zoom-in-95 backdrop:bg-navy-950/45 backdrop:backdrop-blur-[3px]"
         >
-          <h2 id="consent-title" className="font-display text-xl font-bold text-navy-900">
-            Cookies on this site
-          </h2>
-          <p id="consent-text" className="mt-2 text-base leading-relaxed text-ink/80">
-            We’d like to use Google Analytics cookies to see how people use our website, so we can improve it. They stay off unless you
-            accept. You can change your mind at any time from <strong>Cookie settings</strong> at the bottom of every page.{" "}
-            <Link href="/cookie-policy" className="font-medium text-brand-600 underline underline-offset-4">
-              Cookie policy
-            </Link>
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => saveConsent(true)}
-              className="min-h-12 rounded-full bg-navy-900 px-6 font-bold text-white hover:bg-navy-950 focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none"
-            >
-              Accept analytics
-            </button>
-            <button
-              type="button"
-              onClick={() => saveConsent(false)}
-              className="min-h-12 rounded-full bg-navy-900 px-6 font-bold text-white hover:bg-navy-950 focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none"
-            >
-              Reject analytics
-            </button>
+          <div className="px-6 pt-7 pb-6 sm:px-7">
+            <span className="mx-auto grid size-11 place-items-center rounded-xl bg-navy-900 text-white shadow-xs" aria-hidden="true">
+              <Icon name="cookie" className="size-6" strokeWidth={2} />
+            </span>
+            <h2 id="consent-title" tabIndex={-1} autoFocus className="mt-4 text-center font-display outline-none text-xl font-bold tracking-tight text-navy-900">
+              Cookies on this site
+            </h2>
+            <p id="consent-text" className="mt-3 text-[0.9375rem] leading-relaxed text-ink/75">
+              We’d like to use Google Analytics cookies to see how people use our website, so we can improve it. They stay off unless you
+              accept. You can change your mind at any time from <strong className="font-semibold text-navy-900">Cookie settings</strong> at the
+              bottom of every page.{" "}
+              <Link href="/cookie-policy" className="font-medium text-brand-700 underline decoration-brand-700/30 underline-offset-4 hover:decoration-brand-700">
+                Cookie policy
+              </Link>
+            </p>
+            {/* Equal weight on purpose: UK PECR / ICO guidance needs rejecting to be as easy as accepting. */}
+            <div className="mt-6 grid gap-2.5">
+              <button type="button" onClick={() => saveConsent(true)} className="h-12 w-full rounded-lg bg-navy-900 px-5 text-[0.9375rem] font-semibold text-white shadow-xs transition-colors hover:bg-navy-950 focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none">
+                Accept analytics
+              </button>
+              <button type="button" onClick={() => saveConsent(false)} className="h-12 w-full rounded-lg bg-navy-900 px-5 text-[0.9375rem] font-semibold text-white shadow-xs transition-colors hover:bg-navy-950 focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none">
+                Reject analytics
+              </button>
+            </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
@@ -138,7 +156,7 @@ export function CookieSettingsButton() {
     <button
       type="button"
       onClick={() => import("@/lib/consent").then((m) => m.openConsentSettings())}
-      className="font-medium underline underline-offset-4 hover:text-navy-900/70"
+      className="font-medium underline underline-offset-4 hover:text-white"
     >
       Cookie settings
     </button>

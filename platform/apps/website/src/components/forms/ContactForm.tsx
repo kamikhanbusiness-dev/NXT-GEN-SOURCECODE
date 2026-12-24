@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/primitives";
 import { submitLead } from "@/lib/leads";
-import { Checkbox, Field, Spinner, TextArea, TextInput, inputClass, isEmail, isUkPhone } from "./fields";
+import { Checkbox, Field, Spinner, TextArea, TextInput, isEmail, isUkPhone } from "./fields";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const subjects = ["New installation", "Servicing / maintenance", "Repair / breakdown", "Commercial project", "Something else"];
 const empty = { name: "", email: "", phone: "", subject: "", message: "", consent: false };
@@ -110,12 +111,18 @@ export function ContactForm() {
       </Field>
       <Field label="Enquiry about" required error={errors.subject}>
         {(a) => (
-          <select {...a} value={values.subject} onChange={(e) => set("subject", e.target.value)} className={inputClass(!!errors.subject)}>
-            <option value="">Please choose…</option>
-            {subjects.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <Select value={values.subject} onValueChange={(v) => set("subject", v)}>
+            <SelectTrigger {...a}>
+              <SelectValue placeholder="Please choose…" />
+            </SelectTrigger>
+            <SelectContent>
+              {subjects.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
       </Field>
       <Field label="Message" required error={errors.message} className="sm:col-span-2">

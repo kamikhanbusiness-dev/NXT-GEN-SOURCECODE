@@ -55,3 +55,24 @@ Rough timeline:
 • 3–6 months: climbing higher for searches like "air conditioning Nottingham"
 
 The answers to those questions help us move faster 👍
+
+---
+
+## Email accounts: reply to Ian's request for ian@ and chris@
+
+Hi mate, yes we can do that 👍
+
+*Best option:*
+• You get ian@ and Chris gets chris@, each with your own login
+• You can both open each other's inbox, and sales@, from your own Gmail. No sharing passwords.
+• Google charges about £6–8 a month for each new email account
+
+*Free option:*
+• ian@ and chris@ all go into the sales@ inbox
+• Free, but you'd both use the same login and password
+
+*My recommendation: go with the best option.* It's safer because you each have your own password. You can see who replied to what. And if anyone ever leaves, we just switch off their account and nothing else is affected. We can also set it up so every website enquiry to sales@ goes straight to both of you.
+
+Which one do you want?
+
+To set it up, could you make me an admin on your Google account? That way I don't need your password, and you can remove me afterwards.

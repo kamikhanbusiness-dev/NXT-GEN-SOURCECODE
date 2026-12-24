@@ -105,8 +105,8 @@ function HeaderView({ pathname }: { pathname: string }) {
       <div className="mx-auto max-w-[1440px] px-2 sm:px-4 lg:px-6">
         {/* Red quick-links tab */}
         {topLinks.length > 0 && <div className={`hidden justify-end overflow-hidden transition-all duration-300 lg:flex ${scrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100"}`}>
-          <nav aria-label="Quick links" className="rounded-b-2xl bg-accent-600 px-6 py-1.5 text-white shadow-lg">
-            <ul className="flex items-center divide-x divide-white/50 text-base font-medium uppercase">
+          <nav aria-label="Quick links" className="rounded-b-xl bg-accent-600 px-5 py-1 text-white shadow-soft">
+            <ul className="flex items-center divide-x divide-white/40 text-sm font-semibold">
               {topLinks.map((l) => (
                 <li key={`${l.label}-${l.href}`} className="px-4 first:pl-0 last:pr-0">
                   <Link href={l.href} className="flex items-center gap-1.5 hover:text-white/80">
@@ -129,7 +129,7 @@ function HeaderView({ pathname }: { pathname: string }) {
             <Logo />
           </Link>
 
-          <div className="flex h-[60px] items-center justify-end rounded-full bg-navy-900 pr-2 pl-[214px] shadow-[0_10px_30px_-10px_rgba(7,11,24,0.5)] lg:h-[72px] lg:justify-between lg:pr-6 lg:pl-[270px] xl:pr-8 xl:pl-[290px]">
+          <div className={`flex h-[60px] items-center justify-end rounded-full pr-2 pl-[214px] shadow-[0_10px_30px_-10px_rgba(7,11,24,0.5)] ring-1 transition-[background-color,box-shadow] duration-300 ${scrolled ? "bg-navy-900/80 ring-white/10 backdrop-blur-xl backdrop-saturate-150" : "bg-navy-900 ring-transparent"} lg:h-[72px] lg:justify-between lg:pr-6 lg:pl-[270px] xl:pr-8 xl:pl-[290px]`}>
             <nav aria-label="Main" className="hidden lg:block">
               <ul className="flex items-center">
                 <li onMouseEnter={scheduleClose}>
@@ -154,7 +154,7 @@ function HeaderView({ pathname }: { pathname: string }) {
                         aria-expanded={mega === key}
                         aria-controls={`mega-${idx}`}
                         onClick={() => setMega((m) => (m === key ? null : key))}
-                        className={`flex h-[72px] items-center gap-1 px-2.5 text-[0.95rem] font-medium whitespace-nowrap uppercase transition-colors xl:px-4 xl:text-[0.98rem] ${
+                        className={`flex h-[72px] items-center gap-1 px-2.5 text-[0.95rem] font-medium whitespace-nowrap transition-colors xl:px-4 xl:text-[0.98rem] ${
                           mega === key ? "bg-navy-950 text-brand-400" : pathname === item.href ? "text-brand-400" : "text-white hover:text-brand-400"
                         }`}
                       >
@@ -165,7 +165,7 @@ function HeaderView({ pathname }: { pathname: string }) {
                       <Link
                         href={item.href}
                         aria-current={isActive(item.href) ? "page" : undefined}
-                        className="flex h-[72px] items-center px-2.5 text-[0.95rem] font-medium whitespace-nowrap text-white uppercase transition-colors hover:text-brand-400 aria-[current=page]:text-brand-400 xl:px-4 xl:text-[0.98rem]"
+                        className="flex h-[72px] items-center px-2.5 text-[0.95rem] font-medium whitespace-nowrap text-white transition-colors hover:text-brand-400 aria-[current=page]:text-brand-400 xl:px-4 xl:text-[0.98rem]"
                       >
                         {item.label}
                       </Link>
@@ -260,7 +260,7 @@ function HeaderView({ pathname }: { pathname: string }) {
           </ul>
         </nav>
         <div className="mt-8 grid gap-3">
-          <Link href="/get-a-quote" className="flex min-h-14 flex-col items-center justify-center rounded-full bg-accent-600 text-lg font-bold uppercase">
+          <Link href="/get-a-quote" className="flex min-h-14 flex-col items-center justify-center rounded-full bg-accent-600 text-lg font-bold">
             <span className="flex items-center gap-2">
               Get my price <Icon name="arrowRight" className="size-5" />
             </span>
@@ -277,7 +277,7 @@ function HeaderView({ pathname }: { pathname: string }) {
 
 function MegaTitle({ children }: { children: ReactNode }) {
   return (
-    <p className="relative mb-4 inline-block pr-16 font-display text-3xl font-bold uppercase">
+    <p className="relative mb-4 inline-block pr-16 font-display text-3xl font-bold">
       {children}
       <span className="absolute right-0 -bottom-2 h-0.5 w-40 rounded-full bg-brand-400" />
     </p>
@@ -292,7 +292,7 @@ function AirConMega({ item, services, promos, phoneHref }: { item: MenuItem; ser
         <ul className="mt-4">
           {services.map((s, i) => (
             <li key={s.slug} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 40}ms` }}>
-              <Link href={`/services/${s.slug}`} className="group flex items-center justify-between py-3.5 text-lg font-medium uppercase hover:text-brand-400">
+              <Link href={`/services/${s.slug}`} className="group flex items-center justify-between py-3.5 text-lg font-medium hover:text-brand-400">
                 {shortServiceName(s.name)}
                 <Icon name="arrowRight" className="size-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
@@ -317,7 +317,7 @@ function AreasMega({ item, areas, facts }: { item: MenuItem; areas: NavArea[]; f
         <ul className="mt-4 grid grid-cols-2 gap-x-8">
           {areas.map((a, i) => (
             <li key={a.slug} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 35}ms` }}>
-              <Link href={`/areas/${a.slug}`} className="block py-3 text-base font-medium uppercase hover:text-brand-400">
+              <Link href={`/areas/${a.slug}`} className="block py-3 text-base font-medium hover:text-brand-400">
                 {a.name}
               </Link>
             </li>
@@ -331,11 +331,11 @@ function AreasMega({ item, areas, facts }: { item: MenuItem; areas: NavArea[]; f
               <Icon name={c.icon as IconName} className="size-8" />
             </span>
             <p className="mt-4 font-display text-4xl font-extrabold">{c.big}</p>
-            <p className="font-semibold uppercase text-brand-600">{c.small}</p>
+            <p className="font-semibold text-brand-600">{c.small}</p>
             <p className="mt-2 text-sm text-ink/70">{c.text}</p>
           </div>
         ))}
-        <Link href={item.href} className="col-span-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 py-3.5 font-bold uppercase hover:bg-accent-700">
+        <Link href={item.href} className="col-span-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 py-3.5 font-bold hover:bg-accent-700">
           View all areas <Icon name="arrowRight" className="size-5" />
         </Link>
       </div>
@@ -351,7 +351,7 @@ function LinksMega({ item }: { item: MenuItem }) {
       <ul className="mt-4 grid grid-cols-3 gap-x-8">
         {(item.children ?? []).map((c, i) => (
           <li key={`${c.href}-${i}`} className="animate-[fade-up_0.4s_ease_both] border-b border-white/15" style={{ animationDelay: `${i * 35}ms` }}>
-            <Link href={c.href} className="group flex items-center justify-between py-3.5 text-lg font-medium uppercase hover:text-brand-400">
+            <Link href={c.href} className="group flex items-center justify-between py-3.5 text-lg font-medium hover:text-brand-400">
               {c.label}
               <Icon name="arrowRight" className="size-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
             </Link>
@@ -368,7 +368,7 @@ function MegaCard({ title, cta, href, wide }: { title: string; cta: string; href
       <p className="font-display text-2xl font-bold">{title}</p>
       <Link
         href={href}
-        className="mt-5 inline-flex w-fit items-center rounded-full bg-accent-600 px-8 py-3 font-bold text-white uppercase transition-transform hover:-translate-y-0.5 hover:bg-accent-700"
+        className="mt-5 inline-flex w-fit items-center rounded-full bg-accent-600 px-8 py-3 font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-accent-700"
       >
         {cta}
       </Link>
@@ -379,7 +379,7 @@ function MegaCard({ title, cta, href, wide }: { title: string; cta: string; href
 function MobileLink({ href, children, small }: { href: string; children: ReactNode; small?: boolean }) {
   return (
     <li>
-      <Link href={href} className={`flex items-center justify-between font-medium uppercase ${small ? "min-h-11 pl-4 text-sm text-white/80" : "min-h-14 text-lg"}`}>
+      <Link href={href} className={`flex items-center justify-between font-medium ${small ? "min-h-11 pl-4 text-sm text-white/80" : "min-h-14 text-lg"}`}>
         {children}
         {!small && <Icon name="arrowRight" className="size-5 text-white/40" />}
       </Link>
@@ -392,7 +392,7 @@ function MobileGroup({ title, children }: { title: string; children: ReactNode }
     <li>
       <Accordion type="single" collapsible>
         <AccordionItem value={title} className="border-0">
-          <AccordionTrigger className="min-h-14 items-center py-0 text-lg font-medium text-white uppercase hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-white/60">
+          <AccordionTrigger className="min-h-14 items-center py-0 text-lg font-medium text-white hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-white/60">
             {title}
           </AccordionTrigger>
           <AccordionContent className="pb-3">
@@ -427,7 +427,7 @@ function MobileCtaBarView({ pathname }: { pathname: string }) {
       </a>
       <Link
         href="/get-a-quote"
-        className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-600 font-bold text-white uppercase shadow-lg shadow-accent-600/25 active:bg-accent-700"
+        className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-600 font-bold text-white shadow-cta active:bg-accent-700"
       >
         Get my price <Icon name="arrowRight" className="size-5 transition-transform group-active:translate-x-0.5" />
       </Link>

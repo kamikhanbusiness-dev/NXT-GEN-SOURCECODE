@@ -7,6 +7,43 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Site mood. --vibe-cool and --vibe-warm (0–100%) drift on their own in a slow loop on <html>: brand look → crisp
+ * cool morning → brand look → warm sunset → brand look. Registered as typed properties so the browser animates
+ * them; everything below derives from them, so the sky, light section tints, skyline windows and glows all move
+ * together. With prefers-reduced-motion the loop never runs and the site keeps the normal brand look (both 0%).
+ */
+@property --vibe-cool {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --vibe-warm {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+:root {
+  transition:
+    --vibe-cool 1.6s ease-in-out,
+    --vibe-warm 1.6s ease-in-out;
+  --vibe-sky: color-mix(in oklab, color-mix(in oklab, var(--color-sky), var(--color-hero-cool) var(--vibe-cool)), var(--color-hero-warm) var(--vibe-warm));
+  --vibe-glow: color-mix(in oklab, color-mix(in oklab, #4aa1d8, #7cc4f4 var(--vibe-cool)), #f97316 var(--vibe-warm));
+  --vibe-glass: color-mix(in oklab, color-mix(in oklab, #cfeaf7, #e6f6ff var(--vibe-cool)), #ffd27a calc(var(--vibe-warm) * 0.9));
+  --vibe-far: color-mix(in oklab, color-mix(in oklab, #a7e0e8, #a5cdf0 var(--vibe-cool)), #f3c5a6 var(--vibe-warm));
+}
+@keyframes vibe-cycle {
+  0%, 8% { --vibe-cool: 0%; --vibe-warm: 0%; }
+  24%, 32% { --vibe-cool: 100%; --vibe-warm: 0%; }
+  48%, 56% { --vibe-cool: 0%; --vibe-warm: 0%; }
+  74%, 82% { --vibe-cool: 0%; --vibe-warm: 100%; }
+  100% { --vibe-cool: 0%; --vibe-warm: 0%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { animation: vibe-cycle 60s ease-in-out 2s infinite; }
+}
+
+
+/*
  * Design tokens. Palette follows the NXTGEN logo (red ribbon + blue arrow)
  * in a bold navy / sky-blue / red scheme. Change values here to re-theme.
  */
@@ -30,13 +67,37 @@
   --color-navy-900: #1c2033; /* header bar & headings */
   --color-navy-950: #070b18; /* footer & mega menus */
 
-  --color-sky: #cdf5f5; /* home hero */
-  --color-ice: #e2eff8; /* alternating light sections */
-  --color-mist: #ececef; /* quiz / form backgrounds */
+  /*
+   * Surfaces: three section backgrounds only (white, ice, navy), plus sky for the hero and closing CTA.
+   * mist is kept as an alias of ice so older markup lands on the same calm tint.
+   */
+  --color-sky: #cdf5f5; /* home hero + closing CTA */
+  /* ice tints follow the thermostat mood (see "Thermostat mood" below): neutral at 21°. */
+  --color-ice: color-mix(in oklab, color-mix(in oklab, #f4f8fb, #e3f1fd calc(var(--vibe-cool) * 0.7)), #fff1e4 calc(var(--vibe-warm) * 0.8));
+  --color-ice-200: color-mix(in oklab, color-mix(in oklab, #e2eff8, #cfe5fa calc(var(--vibe-cool) * 0.7)), #fde5d0 calc(var(--vibe-warm) * 0.8));
+  --color-mist: #f4f8fb; /* = ice */
   --color-ink: #2b2f3a;
 
+  /* Hero thermostat: the sky shifts toward these at the cold / warm ends of the dial (21° = sky). */
+  --color-hero-cool: #aed6f6;
+  --color-hero-warm: #ffd9b8;
+
+  /* Rhythm, shape and depth: use these rather than one-off values. */
+  --spacing-section: clamp(4.5rem, 9vw, 7rem); /* py-section: vertical padding of every block */
+  --radius-card: 1.25rem; /* rounded-card: cards, photos, panels */
+  --shadow-soft: 0 1px 2px rgb(28 32 51 / 0.04), 0 8px 24px -12px rgb(28 32 51 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(28 32 51 / 0.05), 0 28px 56px -24px rgb(28 32 51 / 0.32);
+  --shadow-cta: 0 10px 24px -10px rgb(200 54 58 / 0.55); /* red primary button */
+  --shadow-xs: 0 1px 2px rgb(28 32 51 / 0.05);
+  --shadow-panel: 0 1px 2px rgb(28 32 51 / 0.04), 0 16px 48px -20px rgb(28 32 51 / 0.22); /* forms, sheets */
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(28 32 51 / 0.18), 0 8px 18px -8px rgb(200 54 58 / 0.55);
+
+  /* Type scale for body copy (never below 16px). */
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.65;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -46,7 +107,29 @@
   --animate-ticker: ticker 0.5s ease both;
   --animate-slide-left: slide-left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-slide-right: slide-right 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  /* Magic UI: animated-shiny-text, marquee */
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
 
+  @keyframes shiny-text {
+    0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
+    30%, 60% { background-position: calc(100% + var(--shiny-width)) 0; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-100% - var(--gap))); }
+  }
+  @keyframes marquee-vertical {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(-100% - var(--gap))); }
+  }
+
+  --animate-word-in: word-in 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes word-in {
+    from { opacity: 0; transform: translateY(0.3em); filter: blur(10px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(24px); }
     to { opacity: 1; transform: none; }
@@ -75,6 +158,20 @@
   @keyframes slide-right {
     from { opacity: 0; transform: translateX(72px); }
     to { opacity: 1; transform: none; }
+  }
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  @keyframes aurora {
+    0% { transform: translate3d(-12%, -4%, 0) scale(1); }
+    50% { transform: translate3d(8%, 6%, 0) scale(1.15); }
+    100% { transform: translate3d(14%, -6%, 0) scale(0.95); }
+  }
+  @keyframes shine {
+    from { transform: translateX(-120%) skewX(-20deg); }
+    to { transform: translateX(260%) skewX(-20deg); }
+  }
+  @keyframes draw-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
   @keyframes ticker {
     from { opacity: 0; transform: translateY(100%); }
@@ -150,7 +247,7 @@
  ---break---
  */
 @theme inline {
-  --font-heading: var(--font-jakarta);
+  --font-heading: var(--font-display-face);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -218,7 +315,7 @@
   --chart-3: #1c2033;
   --chart-4: #86c5ea;
   --chart-5: #d9474b;
-  --radius: 1rem;
+  --radius: 0.75rem; /* shadcn scale: lg 12px, xl ~17px, 2xl ~22px */
   --sidebar: #f7f8fa;
   --sidebar-foreground: #2b2f3a;
   --sidebar-primary: #c8363a;
@@ -293,7 +390,7 @@
     @apply mt-7 font-display text-xl font-bold text-ink;
   }
   .cms-prose blockquote {
-    @apply border-l-4 border-brand-400 bg-ice py-3 pr-4 pl-5 italic;
+    @apply border-l-4 border-brand-400 bg-ice-200 py-3 pr-4 pl-5 italic;
   }
   .cms-prose img {
     @apply h-auto max-w-full rounded-2xl;
@@ -306,9 +403,96 @@
     @apply border border-black/10 px-3 py-2;
   }
   .cms-prose th {
-    @apply bg-ice font-semibold;
+    @apply bg-ice-200 font-semibold;
   }
   .cms-prose hr {
     @apply my-10 border-black/10;
+  }
+}
+
+/* ---------------------------------------------------------------- Premium layer
+   Spotlight: cards marked data-spotlight get a soft glow and a lit edge that follow the pointer
+   (pointer position comes from components/site/Spotlight.tsx; one listener for the whole page).
+   The glow takes the thermostat mood colour. Touch screens and reduced motion get none. */
+@layer components {
+  [data-spotlight] {
+    --mx: 50%;
+    --my: -300px;
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight]::before,
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 2;
+  }
+  [data-spotlight]::before {
+    background: radial-gradient(480px circle at var(--mx) var(--my), color-mix(in oklab, var(--vibe-glow) 13%, transparent), transparent 45%);
+  }
+  [data-spotlight]::after {
+    padding: 1.5px;
+    background: radial-gradient(300px circle at var(--mx) var(--my), var(--vibe-glow), color-mix(in oklab, var(--color-accent-500) 55%, transparent) 35%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  [data-spotlight="dark"]::before {
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgb(255 255 255 / 0.09), transparent 45%);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-spotlight]:hover::before,
+    [data-spotlight]:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Light sweep across the main red button on hover. */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn-shine:hover::after {
+      animation: shine 0.9s ease;
+    }
+  }
+
+  /* A line that draws itself as it scrolls into view (static where scroll timelines are unsupported). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-draw {
+        transform-origin: left;
+        animation: draw-x linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+    }
+  }
+
+  /* Fine film grain over dark bands: keeps big navy areas from looking flat. */
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }

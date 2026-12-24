@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type Ref } from "react";
-import Link from "next/link";
 import {
   keysOf,
   type AddOn,
@@ -17,10 +16,10 @@ import { useSite } from "@/components/site/SiteProvider";
 import { calculateEstimate, formatRange, fromMetres, toMetres, type LengthUnit } from "@/lib/quote/calc";
 import { Icon, isIconName, type IconName } from "@/components/ui/icon";
 import { contactNeedsEither, splitEmphasis } from "@nxtgen/landing-page-contract";
-import { Button, Stars } from "@/components/ui/primitives";
+import { Button, ButtonLink, Stars } from "@/components/ui/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox as UiCheckbox } from "@/components/ui/checkbox";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Checkbox, Field, Spinner, TextArea, TextInput, isEmail, isUkPhone, isUkPostcode } from "@/components/forms/fields";
 import { submitQuoteRequest } from "@/lib/leads";
 import { OptionCards, Segmented, type Option } from "./OptionCards";
@@ -33,6 +32,11 @@ import { withLegalLinks } from "@/components/forms/legal-links";
 /* Step options, labels, contact fields and messages come from the admin portal (Quote estimator → Quote form). */
 const unitTypeIcons: Record<UnitType, IconName> = { wallSplit: "wind", multiSplit: "snowflake", ducted: "home", cassette: "building" };
 const addOnIcons: Record<AddOn, IconName> = { wifi: "sparkles", condensatePump: "wrench", extendedWarranty: "shield", maintenancePlan: "calendar" };
+
+/** Step 3 questions: shown as a summary of recommended answers, each opened on its own to change it. */
+type OptionKey = "unitType" | "installType" | "pipework" | "outdoorMounting" | "floorLevel" | "electrics" | "addOns";
+/** Pause after a tap so the visitor sees their choice land before the next question slides in. */
+const AUTO_ADVANCE_MS = 320;
 
 // Hero "quick start" links (?size=small|medium|large) → size preset for the first room.
 const heroSizes: Record<string, RoomSize> = { small: "small", medium: "medium", large: "xl" };
@@ -161,6 +165,12 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<{ reference: string; title: string; message: string } | null>(null);
   const [step, setStep] = useState(() => (saved ? Math.min(Math.max(0, saved.step), 3) : 0));
+  // Step 1 asks one question per screen (q = 0..2); step 3 opens one option at a time (edit), else the summary.
+  const [q, setQ] = useState(() => (saved?.step === 0 && saved.buildingType ? 2 : 0));
+  const [qTried, setQTried] = useState(false);
+  const [edit, setEdit] = useState<OptionKey | null>(null);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const autoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [attempted, setAttempted] = useState<boolean[]>([false, false, false, false]);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const [extrasOpen, setExtrasOpen] = useState(false);
@@ -172,6 +182,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   }, []);
   const topRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [propertyType, setPropertyType] = useState<PropertyType>(saved?.propertyType ?? "domestic");
   const [buildingType, setBuildingType] = useState(saved?.buildingType ?? "");
@@ -311,24 +322,77 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   const touch = (k: keyof Contact) => setTouched((t) => (t[k] ? t : { ...t, [k]: true }));
 
   /* ── Navigation ───────────────────────────────────────────────────── */
+  /**
+   * New screen: bring the form up once so the whole card (question + buttons) fits on screen, then stay still —
+   * no jumping on every answer. Focus moves to the new heading for screen readers.
+   */
+  const screenKey = `${step}-${q}-${edit ?? ""}`;
+  const shownScreen = useRef(screenKey);
+  useEffect(() => {
+    // Runs after a new screen is on the page; never on first load, so arriving visitors aren't scrolled.
+    if (shownScreen.current === screenKey) return;
+    shownScreen.current = screenKey;
+    // Focus first: moving focus after starting a smooth scroll cancels the scroll in Chrome.
+    headingRef.current?.focus({ preventScroll: true });
+    const top = topRef.current?.getBoundingClientRect().top ?? 0;
+    const bottom = formRef.current?.getBoundingClientRect().bottom ?? 0;
+    if (top < 0 || (bottom > window.innerHeight && top > 120)) topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [screenKey]);
+
   const goTo = (i: number) => {
+    clearTimeout(autoTimer.current);
+    setDir(i >= step ? 1 : -1);
     setStep(i);
-    requestAnimationFrame(() => {
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      headingRef.current?.focus({ preventScroll: true });
-    });
+    setEdit(null);
+    if (i === 0) setQ(i < step ? 2 : 0);
   };
+  const toQ = (n: number) => {
+    clearTimeout(autoTimer.current);
+    setDir(n >= q ? 1 : -1);
+    setQ(n);
+    setQTried(false);
+  };
+  const openEdit = (k: OptionKey | null) => {
+    clearTimeout(autoTimer.current);
+    setDir(k ? 1 : -1);
+    setEdit(k);
+  };
+
+  const focusInvalid = () => requestAnimationFrame(() => (document.querySelector("[aria-invalid=true]") as HTMLElement | null)?.focus());
 
   const next = (e?: FormEvent) => {
     e?.preventDefault();
+    clearTimeout(autoTimer.current);
+    // Inside step 1: one question at a time.
+    if (step === 0 && q < 2) {
+      if (q === 1 && !buildingType) {
+        setQTried(true);
+        focusInvalid();
+        return;
+      }
+      toQ(q + 1);
+      return;
+    }
+    // Changing one option in step 3: back to the summary.
+    if (step === 2 && edit) {
+      openEdit(null);
+      return;
+    }
     setAttempted((a) => a.map((v, i) => (i === step ? true : v)));
     if (!errors.valid[step]) {
-      requestAnimationFrame(() => (document.querySelector("[aria-invalid=true]") as HTMLElement | null)?.focus());
+      if (step === 0 && errors.s1.buildingType) toQ(1);
+      focusInvalid();
       return;
     }
     if (step < steps.length - 1) goTo(step + 1);
     else submit();
   };
+  const back = () => {
+    if (step === 0 && q > 0) toQ(q - 1);
+    else if (step === 2 && edit) openEdit(null);
+    else goTo(step - 1);
+  };
+
 
   /** The answers every request shares (the API re-validates them and recalculates the price). */
   const quoteBody = () => ({
@@ -405,6 +469,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
       const target = keys.some((k) => ["propertyType", "building", "size"].includes(k)) ? 0 : keys.some((k) => k.startsWith("rooms")) ? 1 : keys.some((k) => k.startsWith("options")) ? 2 : 3;
       setAttempted((a) => a.map((v, i) => (i === target ? true : v)));
       if (target !== step) goTo(target);
+      if (target === 0) setQ(fields.building ? 1 : 2);
       return;
     }
     setReceipt({ reference: result.reference, title: result.title, message: result.message });
@@ -412,6 +477,17 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
     clearSaved();
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth" }));
   }
+
+  // A tap on an answer moves on by itself after a short pause (uses the latest `next`, so validation sees the new answer).
+  const nextRef = useRef(next);
+  useEffect(() => {
+    nextRef.current = next;
+  });
+  useEffect(() => () => clearTimeout(autoTimer.current), []);
+  const autoAdvance = () => {
+    clearTimeout(autoTimer.current);
+    autoTimer.current = setTimeout(() => nextRef.current(), AUTO_ADVANCE_MS);
+  };
 
   /* ── Helpers ──────────────────────────────────────────────────────── */
   const updateRoom = (id: string, patch: Partial<RoomState>) => setRooms((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -441,8 +517,9 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   if (status === "success") {
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-28 animate-fade-up py-4">
-        <Card className="gap-0 rounded-3xl py-0 text-base shadow-2xl shadow-navy-900/10 ring-black/5">
-          <div className="bg-gradient-to-br from-brand-600 to-navy-900 px-6 py-10 text-center text-white sm:px-10">
+        <Card className="gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
+          <div className="relative isolate overflow-hidden bg-navy-900 px-6 py-10 text-center text-white sm:px-10">
+            <div aria-hidden="true" className="absolute -top-24 left-1/2 -z-10 size-80 -translate-x-1/2 rounded-full bg-(--vibe-glow) opacity-30 blur-3xl" />
             <span className="mx-auto grid size-16 place-items-center rounded-full bg-white text-brand-600 shadow-lg">
               <Icon name="check" className="size-8" strokeWidth={3} />
             </span>
@@ -466,7 +543,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 ["calendar", "Free site survey", "We'll visit, confirm the details and give you a fixed, no-obligation price."],
               ].map(([icon, title, text], i) => (
                 <li key={title} className="flex gap-4">
-                  <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-600">
+                  <span className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-white text-navy-900 shadow-xs">
                     <Icon name={icon as IconName} />
                     <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-accent-600 text-[0.65rem] font-bold text-white">{i + 1}</span>
                   </span>
@@ -477,19 +554,19 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 </li>
               ))}
             </ol>
-            <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-8 sm:flex-row sm:flex-wrap">
-              <Link href="/" className="inline-flex min-h-12 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-semibold uppercase tracking-wide text-white hover:bg-navy-800">
+            <div className="mt-8 flex flex-col gap-3 border-t border-border pt-8 sm:flex-row sm:flex-wrap">
+              <ButtonLink href="/" variant="dark">
                 Back to home
-              </Link>
-              <a href={site.phoneHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-brand-600 px-6 text-sm font-semibold uppercase tracking-wide text-brand-700 hover:bg-brand-50">
+              </ButtonLink>
+              <ButtonLink href={site.phoneHref} variant="secondary">
                 <Icon name="phone" className="size-4" /> Can&apos;t wait? Call {site.phone}
-              </a>
+              </ButtonLink>
               {site.whatsapp && (
                 <a
                   href={site.whatsapp}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-emerald-500 px-6 text-sm font-semibold uppercase tracking-wide text-emerald-700 hover:bg-emerald-50"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-[0.9375rem] font-semibold text-emerald-800 shadow-xs ring-1 ring-emerald-600/30 ring-inset transition-colors hover:bg-emerald-50"
                 >
                   <Icon name="chat" className="size-4" /> WhatsApp us
                 </a>
@@ -500,6 +577,27 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
       </div>
     );
   }
+
+  /* ── Screens ──────────────────────────────────────────────────────── */
+  const screenAnim = `animate-in fade-in-0 duration-300 ease-out ${dir > 0 ? "slide-in-from-right-6" : "slide-in-from-left-6"}`;
+  const optionQuestions: Record<OptionKey, { title: string; intro?: string }> = {
+    unitType: { title: "Type of system" },
+    installType: { title: "Is this a new install or a replacement?" },
+    pipework: { title: "How far will the outdoor unit be from the indoor unit?", intro: "The pipe run — up to 5m is included as standard." },
+    outdoorMounting: { title: "Where will the outdoor unit go?" },
+    floorLevel: { title: "Which floor are the rooms on?", intro: "Choose the highest floor." },
+    electrics: { title: "Electrical supply", intro: "Each outdoor unit needs its own circuit from your consumer unit." },
+    addOns: { title: "Optional extras" },
+  };
+  const optionRows: { key: OptionKey; label: string; value: string; icon: IconName }[] = [
+    { key: "unitType", label: "Type of system", value: P.unitTypes[unitType].label, icon: unitTypeIcons[unitType] },
+    { key: "installType", label: "New install or replacement", value: P.installType[installType].label, icon: installType === "new" ? "sparkles" : "wrench" },
+    { key: "pipework", label: "Pipe run", value: P.pipework[pipework].label, icon: "ruler" },
+    { key: "outdoorMounting", label: "Outdoor unit", value: P.outdoorMounting[outdoorMounting].label, icon: "home" },
+    { key: "floorLevel", label: "Highest floor", value: P.floorLevel[floorLevel].label, icon: "building" },
+    { key: "electrics", label: "Electrical supply", value: P.electrics[electrics].label, icon: "gauge" },
+    { key: "addOns", label: "Optional extras", value: addOns.length ? addOns.map((k) => P.addOns[k].label).join(", ") : "None added", icon: "plus" },
+  ];
 
   /* ── Contact step pieces ──────────────────────────────────────────── */
   const callbackField = (
@@ -520,13 +618,23 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   /* ── Wizard ───────────────────────────────────────────────────────── */
   return (
     <div ref={topRef} className="scroll-mt-28">
-      <Progress steps={steps} step={step} valid={errors.valid} onJump={(i) => i < step && goTo(i)} />
+      <Progress steps={steps} step={step} partial={step === 0 ? (q + 1) / 3 : 1} valid={errors.valid} onJump={(i) => i < step && goTo(i)} />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
-        <form onSubmit={next} noValidate className="min-w-0">
-          <Card key={step} className="animate-fade-up gap-0 rounded-3xl p-4 text-base shadow-xl shadow-navy-900/5 ring-black/5 sm:p-8">
+        <form ref={formRef} onSubmit={next} noValidate className="min-w-0">
+          <Card className="gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07] has-data-[slot=card-footer]:pb-0">
+            <CardHeader className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-navy-900/[0.06] bg-slate-50/70 px-5 py-3.5 sm:px-8 [.border-b]:pb-3.5">
+              <Badge variant="outline" className="h-6 border-navy-900/10 bg-white px-2.5 text-xs font-semibold text-navy-900 shadow-xs">
+                Step {step + 1} of {steps.length}
+              </Badge>
+              <span className="text-sm font-medium text-navy-900">{steps[step].title}</span>
+              <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Icon name="clock" className="size-3.5" /> {timeLeft[step] ?? ""}
+              </span>
+            </CardHeader>
+            <CardContent className="px-5 py-7 sm:px-8 sm:py-8">
             {restored && (
-              <p role="status" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-900">
                 <Icon name="checkCircle" className="size-4 shrink-0 text-emerald-600" />
                 <span className="flex-1">Welcome back. We&apos;ve kept your answers so you can carry on where you left off.</span>
                 <button type="button" onClick={startOver} className="font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950">
@@ -534,49 +642,69 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 </button>
               </p>
             )}
-            <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold uppercase tracking-[0.16em] text-accent-600">
-              Step {step + 1} of {steps.length}
-              <span className="font-medium normal-case tracking-normal text-slate-500">· {timeLeft[step] ?? ""}</span>
-            </p>
 
             {step === 0 && (
-              <div className="space-y-10">
-                <StepHeading ref={headingRef} title={<Emphasis text={F.steps.property.heading} />} intro={F.steps.property.intro} />
-                <OptionCards
-                  legend="Is this for a home or a business?"
-                  value={propertyType}
-                  onChange={(v) => {
-                    setPropertyType(v);
-                    setBuildingType("");
-                  }}
-                  options={[
-                    { value: "domestic", label: "My home", hint: "Houses, flats, bungalows", icon: "home" },
-                    { value: "commercial", label: "My business", hint: "Offices, shops, hospitality", icon: "building" },
-                  ]}
+              <div key={`q${q}`} className={screenAnim}>
+                <QuestionHeading
+                  ref={headingRef}
+                  kicker={
+                    <>
+                      <Emphasis text={F.steps.property.heading} /> · {q + 1} of 3
+                    </>
+                  }
+                  title={q === 0 ? "Is this for a home or a business?" : q === 1 ? "What type of property is it?" : propertyType === "domestic" ? "How many bedrooms?" : "Approximate floor area?"}
+                  intro={q === 0 ? F.steps.property.intro : undefined}
                 />
-                <OptionCards
-                  legend="What type of property is it?"
-                  value={buildingType}
-                  onChange={setBuildingType}
-                  options={buildingTypes[propertyType]}
-                  columns={3}
-                  size="sm"
-                  error={shown(0, errors.s1.buildingType)}
-                />
-                <OptionCards
-                  legend={propertyType === "domestic" ? "How many bedrooms?" : "Approximate floor area?"}
-                  value={propertySize}
-                  onChange={setPropertySize}
-                  options={propertySizes[propertyType]}
-                  columns={4}
-                  size="sm"
-                  error={shown(0, errors.s1.propertySize)}
-                />
+                <div className="mt-6">
+                  {q === 0 && (
+                    <OptionCards
+                      legend="Is this for a home or a business?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={propertyType}
+                      onChange={(v) => {
+                        setPropertyType(v);
+                        setBuildingType("");
+                      }}
+                      onPick={autoAdvance}
+                      options={[
+                        { value: "domestic", label: "My home", hint: "Houses, flats, bungalows", icon: "home" },
+                        { value: "commercial", label: "My business", hint: "Offices, shops, hospitality", icon: "building" },
+                      ]}
+                    />
+                  )}
+                  {q === 1 && (
+                    <OptionCards
+                      legend="What type of property is it?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={buildingType}
+                      onChange={setBuildingType}
+                      onPick={autoAdvance}
+                      options={buildingTypes[propertyType]}
+                      columns={2}
+                      error={qTried || attempted[0] ? errors.s1.buildingType : undefined}
+                    />
+                  )}
+                  {q === 2 && (
+                    <OptionCards
+                      legend={propertyType === "domestic" ? "How many bedrooms?" : "Approximate floor area?"}
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={propertySize}
+                      onChange={setPropertySize}
+                      onPick={autoAdvance}
+                      options={propertySizes[propertyType]}
+                      columns={2}
+                      error={shown(0, errors.s1.propertySize)}
+                    />
+                  )}
+                </div>
               </div>
             )}
 
             {step === 1 && (
-              <div className="space-y-6">
+              <div key="rooms" className={`space-y-6 ${screenAnim}`}>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <StepHeading
                     ref={headingRef}
@@ -616,10 +744,10 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                   <button
                     type="button"
                     onClick={() => setRooms((rs) => [...rs, newRoom({ ceilingHeight: unit === "m" ? "2.4" : "7.9" })])}
-                    className="flex min-h-16 w-full items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-brand-300 font-semibold text-brand-700 transition-colors hover:border-brand-500 hover:bg-brand-50"
+                    className="group flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-dashed border-navy-900/20 bg-slate-50/60 text-[0.9375rem] font-medium text-navy-900 transition-colors hover:border-secondary hover:bg-brand-50/60"
                   >
-                    <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-white">
-                      <Icon name="plus" className="size-4" strokeWidth={3} />
+                    <span className="grid size-7 place-items-center rounded-md border border-border bg-white text-navy-900 shadow-xs transition-colors group-hover:border-secondary group-hover:bg-secondary group-hover:text-white">
+                      <Icon name="plus" className="size-4" strokeWidth={2.25} />
                     </span>
                     Add another room
                   </button>
@@ -627,71 +755,122 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                   <p className="text-sm text-slate-500">For more than {F.maxRooms} rooms, please call us on {site.phone}.</p>
                 )}
 
-                <p className="flex gap-2 rounded-2xl bg-brand-50 p-4 text-sm text-brand-900">
+                <p className="flex gap-2.5 rounded-xl border border-brand-200/70 bg-brand-50/60 p-4 text-sm leading-relaxed text-navy-900/85">
                   <Icon name="info" className="size-5 shrink-0 text-brand-600" />
                   No tape measure needed. A rough size is fine, and we&apos;ll measure properly at the free survey.
                 </p>
               </div>
             )}
 
-            {step === 2 && (
-              <div className="space-y-10">
+            {step === 2 && !edit && (
+              <div key="summary" className={screenAnim}>
                 <StepHeading ref={headingRef} title={<Emphasis text={F.steps.options.heading} />} intro={F.steps.options.intro} />
-                <OptionCards
-                  legend="Type of system"
-                  value={unitType}
-                  onChange={setUnitType}
-                  options={keysOf(P.unitTypes).map((k) => ({
-                    value: k,
-                    label: P.unitTypes[k].label,
-                    hint: P.unitTypes[k].description,
-                    icon: unitTypeIcons[k],
-                    badge: k === "wallSplit" ? "Popular" : undefined,
-                  }))}
-                />
-                <OptionCards
-                  legend="Is this a new install or a replacement?"
-                  value={installType}
-                  onChange={setInstallType}
-                  options={keysOf(P.installType).map((k) => ({ value: k, label: P.installType[k].label, hint: P.installType[k].hint, icon: k === "new" ? "sparkles" : "wrench" }))}
-                />
-                <OptionCards
-                  legend="How far will the outdoor unit be from the indoor unit?"
-                  description="The pipe run — up to 5m is included as standard."
-                  value={pipework}
-                  onChange={setPipework}
-                  options={keysOf(P.pipework).map((k) => ({ value: k, label: P.pipework[k].label }))}
-                  columns={3}
-                  size="sm"
-                />
-                <OptionCards
-                  legend="Where will the outdoor unit go?"
-                  value={outdoorMounting}
-                  onChange={setOutdoorMounting}
-                  options={keysOf(P.outdoorMounting).map((k) => ({ value: k, label: P.outdoorMounting[k].label }))}
-                  size="sm"
-                />
-                <OptionCards
-                  legend="Which floor are the rooms on?"
-                  description="Choose the highest floor."
-                  value={floorLevel}
-                  onChange={setFloorLevel}
-                  options={keysOf(P.floorLevel).map((k) => ({ value: k, label: P.floorLevel[k].label }))}
-                  columns={4}
-                  size="sm"
-                />
-                <OptionCards
-                  legend="Electrical supply"
-                  description="Each outdoor unit needs its own circuit from your consumer unit."
-                  value={electrics}
-                  onChange={setElectrics}
-                  options={keysOf(P.electrics).map((k) => ({ value: k, label: P.electrics[k].label }))}
-                  columns={3}
-                  size="sm"
-                />
+                <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                  {optionRows.map((r) => (
+                    <li key={r.key} className={`min-w-0 ${r.key === "addOns" ? "sm:col-span-2" : ""}`}>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(r.key)}
+                        className="group flex h-full w-full items-center gap-3 rounded-xl border border-border bg-white px-3.5 py-2.5 text-left shadow-xs transition-[border-color,background-color] outline-none hover:border-navy-900/20 hover:bg-slate-50/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-white text-navy-900/70 shadow-xs transition-colors group-hover:text-navy-900">
+                          <Icon name={r.icon} className="size-4" strokeWidth={1.8} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs text-slate-600">{r.label}</span>
+                          <span className="block truncate text-[0.9375rem] font-medium text-navy-900">{r.value}</span>
+                          <span className="sr-only">, change</span>
+                        </span>
+                        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-secondary group-hover:text-white">
+                          <Icon name="chevronDown" className="size-4 -rotate-90" />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {step === 2 && edit && (
+              <div key={edit} className={screenAnim}>
+                <QuestionHeading ref={headingRef} kicker={<Emphasis text={F.steps.options.heading} />} title={optionQuestions[edit].title} intro={optionQuestions[edit].intro} />
+                <div className="mt-6">
+                  {edit === "unitType" && (
+                    <OptionCards
+                      legend="Type of system"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={unitType}
+                      onChange={setUnitType}
+                      onPick={autoAdvance}
+                      options={keysOf(P.unitTypes).map((k) => ({
+                        value: k,
+                        label: P.unitTypes[k].label,
+                        hint: P.unitTypes[k].description,
+                        icon: unitTypeIcons[k],
+                        badge: k === "wallSplit" ? "Popular" : undefined,
+                      }))}
+                    />
+                  )}
+                  {edit === "installType" && (
+                    <OptionCards
+                      legend="Is this a new install or a replacement?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={installType}
+                      onChange={setInstallType}
+                      onPick={autoAdvance}
+                      options={keysOf(P.installType).map((k) => ({ value: k, label: P.installType[k].label, hint: P.installType[k].hint, icon: k === "new" ? "sparkles" : "wrench" }))}
+                    />
+                  )}
+                  {edit === "pipework" && (
+                    <OptionCards
+                      legend="How far will the outdoor unit be from the indoor unit?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={pipework}
+                      onChange={setPipework}
+                      onPick={autoAdvance}
+                      options={keysOf(P.pipework).map((k) => ({ value: k, label: P.pipework[k].label }))}
+                    />
+                  )}
+                  {edit === "outdoorMounting" && (
+                    <OptionCards
+                      legend="Where will the outdoor unit go?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={outdoorMounting}
+                      onChange={setOutdoorMounting}
+                      onPick={autoAdvance}
+                      options={keysOf(P.outdoorMounting).map((k) => ({ value: k, label: P.outdoorMounting[k].label }))}
+                    />
+                  )}
+                  {edit === "floorLevel" && (
+                    <OptionCards
+                      legend="Which floor are the rooms on?"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={floorLevel}
+                      onChange={setFloorLevel}
+                      onPick={autoAdvance}
+                      options={keysOf(P.floorLevel).map((k) => ({ value: k, label: P.floorLevel[k].label }))}
+                    />
+                  )}
+                  {edit === "electrics" && (
+                    <OptionCards
+                      legend="Electrical supply"
+                      legendClassName="sr-only"
+                      hotkeys
+                      value={electrics}
+                      onChange={setElectrics}
+                      onPick={autoAdvance}
+                      options={keysOf(P.electrics).map((k) => ({ value: k, label: P.electrics[k].label }))}
+                    />
+                  )}
+                  {edit === "addOns" && (
                 <fieldset>
-                  <legend className="font-display text-lg font-bold text-navy-900">Optional extras</legend>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <legend className="sr-only">Optional extras</legend>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
                     {keysOf(P.addOns).map((k) => {
                       const a = P.addOns[k];
                       const on = addOns.includes(k);
@@ -699,17 +878,17 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                         <label
                           key={k}
                           htmlFor={`addon-${k}`}
-                          className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 bg-white p-4 transition-all has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/40 ${
-                            on ? "border-brand-500 bg-brand-50/60" : "border-border hover:-translate-y-0.5 hover:border-brand-300"
+                          className={`group flex cursor-pointer items-start gap-3.5 rounded-xl border bg-white p-4 shadow-xs transition-[border-color,background-color,box-shadow] duration-200 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${
+                            on ? "border-secondary bg-brand-50/70 shadow-[0_0_0_1px_var(--color-secondary),0_6px_20px_-10px_rgb(31_117_179/0.5)]" : "border-border hover:border-navy-900/20 hover:bg-slate-50/70"
                           }`}
                         >
-                          <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-secondary text-white" : "bg-brand-100 text-brand-600"}`}>
-                            <Icon name={addOnIcons[k]} className="size-5" />
+                          <span className={`grid size-10 shrink-0 place-items-center rounded-lg border transition-colors ${on ? "border-secondary bg-secondary text-white" : "border-border bg-white text-navy-900/70"}`}>
+                            <Icon name={addOnIcons[k]} className="size-5" strokeWidth={1.8} />
                           </span>
                           <span className="flex-1">
-                            <span className="block font-semibold text-navy-900">{a.label}</span>
+                            <span className="block text-[0.9375rem] font-medium text-navy-900">{a.label}</span>
                             <span className="block text-sm text-muted-foreground">{a.hint}</span>
-                            <Badge variant="secondary" className="mt-2 h-6 bg-brand-100 px-2.5 text-sm font-semibold text-brand-800">
+                            <Badge variant="outline" className="mt-2.5 h-6 border-navy-900/10 bg-white px-2 text-xs font-semibold text-navy-900 tabular-nums">
                               +{formatRange(a.price)}
                               {a.unit === "perIndoorUnit" ? " per unit" : a.unit === "perSystem" ? " per system" : a.unit === "annual" ? " per unit / year" : ""}
                             </Badge>
@@ -718,20 +897,23 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                             id={`addon-${k}`}
                             checked={on}
                             onCheckedChange={() => setAddOns((s) => (on ? s.filter((x) => x !== k) : [...s, k]))}
-                            className="mt-1 size-6 rounded-md border-2 border-input data-checked:border-secondary data-checked:bg-secondary [&_svg]:size-4"
+                            className="mt-0.5 size-[1.125rem] rounded-[5px] border-input shadow-xs data-checked:border-secondary data-checked:bg-secondary [&_svg]:size-3.5"
                           />
                         </label>
                       );
                     })}
                   </div>
                 </fieldset>
+                  )}
+                </div>
               </div>
             )}
 
             {step === 3 && (
-              <div className="space-y-8">
+              <div key="details" className={`space-y-8 ${screenAnim}`}>
                 {/* Price first: the visitor sees what they've earned before we ask who they are. */}
-                <section aria-labelledby="estimate-reveal" className="mt-2 animate-fade-up overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-navy-900 p-6 text-white sm:p-8">
+                <section aria-labelledby="estimate-reveal" className="relative isolate animate-fade-up overflow-hidden rounded-2xl bg-navy-900 p-6 text-white ring-1 ring-navy-900 sm:p-8">
+                  <div aria-hidden="true" className="absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-(--vibe-glow) opacity-30 blur-3xl" />
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-200">
                     <Icon name="checkCircle" className="size-4 text-emerald-300" /> Your estimate is ready
                   </p>
@@ -787,7 +969,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
 
                 {/* Optional extras (set to "optional" in the admin portal) stay out of the way until asked for. */}
                 {hasExtras && (
-                  <div className="rounded-2xl border border-slate-200">
+                  <div className="rounded-xl border border-border shadow-xs">
                     <button
                       type="button"
                       onClick={() => setExtrasOpen((o) => !o)}
@@ -817,8 +999,8 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                 )}
 
                 {F.promises.length > 0 && (
-                <div className="rounded-2xl border-2 border-brand-500/30 bg-brand-50/50 p-5">
-                  <p className="flex items-center gap-2 font-display font-bold text-navy-900">
+                <div className="rounded-xl border border-brand-200/70 bg-brand-50/50 p-5">
+                  <p className="flex items-center gap-2 font-display font-semibold text-navy-900">
                     <Icon name="shield" className="size-5 text-brand-600" /> Our promise to you
                   </p>
                   <ul className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-3">
@@ -841,13 +1023,13 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
             )}
 
             {attempted[step] && !errors.valid[step] && (
-              <p role="alert" className="mt-8 flex items-center gap-2 rounded-xl bg-accent-600/10 px-4 py-3 text-sm font-medium text-accent-700">
+              <p role="alert" className="mt-8 flex items-center gap-2 rounded-xl border border-accent-600/20 bg-accent-600/[0.06] px-4 py-3 text-sm font-medium text-accent-700">
                 <Icon name="info" className="size-5 shrink-0" /> Please fix the highlighted fields to continue.
               </p>
             )}
 
             {failure && (
-              <p role="alert" className="mt-8 flex items-center gap-2 rounded-xl bg-accent-600/10 px-4 py-3 text-sm font-medium text-accent-700">
+              <p role="alert" className="mt-8 flex items-center gap-2 rounded-xl border border-accent-600/20 bg-accent-600/[0.06] px-4 py-3 text-sm font-medium text-accent-700">
                 <Icon name="info" className="size-5 shrink-0" /> {failure}
               </p>
             )}
@@ -874,23 +1056,29 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
               </ul>
             )}
 
-            <div className="mt-10 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              {step > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => goTo(step - 1)}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold text-slate-600 hover:bg-slate-100 hover:text-navy-900"
-                >
-                  <Icon name="arrowLeft" className="size-5" /> Back
-                </button>
-              ) : (
-                <span />
+            </CardContent>
+            <CardFooter className="flex flex-col-reverse gap-3 rounded-none border-t border-navy-900/[0.06] bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+              {step > 0 || q > 0 ? (
+                <Button type="button" variant="outline" onClick={back} className="w-full sm:w-auto">
+                  <Icon name="arrowLeft" className="size-4" strokeWidth={2.25} /> Back
+                </Button>
+              ) : canEmail ? null : (
+                <span className="hidden text-sm text-muted-foreground sm:block">Free, no obligation. No details needed to see a price.</span>
               )}
-              <Button type="submit" size="lg" disabled={status === "loading"} icon={status === "loading" ? undefined : "arrowRight"}>
+              {canEmail && !edit && (
+                <button type="button" onClick={() => setEmailOpen(true)} className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-brand-700 underline-offset-4 hover:underline sm:mr-auto sm:ml-4">
+                  <Icon name="mail" className="size-4" /> Email me this estimate
+                </button>
+              )}
+              <Button type="submit" size="lg" disabled={status === "loading"} icon={status === "loading" ? undefined : "arrowRight"} className="w-full sm:w-auto">
                 {status === "loading" ? (
                   <>
                     <Spinner /> Sending…
                   </>
+                ) : step === 0 && q < 2 ? (
+                  "Next"
+                ) : step === 2 && edit ? (
+                  "Done"
                 ) : step === steps.length - 1 ? (
                   "Request my free survey"
                 ) : step === steps.length - 2 ? (
@@ -899,15 +1087,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
                   `Continue to ${steps[step + 1].title.toLowerCase()}`
                 )}
               </Button>
-            </div>
-
-            {canEmail && (
-              <p className="mt-4 text-center sm:text-right">
-                <button type="button" onClick={() => setEmailOpen(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
-                  <Icon name="mail" className="size-4" /> Not ready yet? Email me this estimate
-                </button>
-              </p>
-            )}
+            </CardFooter>
           </Card>
         </form>
 
@@ -957,25 +1137,32 @@ function StepHeading({ title, intro, ref, as: Tag = "h2" }: { title: ReactNode; 
       <Tag
         ref={ref}
         tabIndex={ref ? -1 : undefined}
-        className={`font-bold outline-none [&_em]:text-accent-600 [&_em]:not-italic ${Tag === "h2" ? "mt-2 text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
+        className={`font-display font-bold tracking-[-0.02em] text-balance text-navy-900 outline-none [&_em]:text-accent-600 [&_em]:not-italic ${Tag === "h2" ? "text-[1.625rem] leading-tight sm:text-[2rem]" : "text-xl sm:text-2xl"}`}
       >
         {title}
       </Tag>
-      <p className="mt-2 text-slate-600">{intro}</p>
+      <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground sm:text-base">{intro}</p>
     </div>
   );
 }
 
-function Progress({ steps, step, valid, onJump }: { steps: { title: string }[]; step: number; valid: boolean[]; onJump: (i: number) => void }) {
+/** One-question screen: small context line, the question as the heading, optional helper text. */
+function QuestionHeading({ kicker, title, intro, ref }: { kicker: ReactNode; title: ReactNode; intro?: string; ref?: Ref<HTMLHeadingElement> }) {
+  return (
+    <div>
+      <p className="text-sm font-medium text-muted-foreground [&_em]:text-accent-600 [&_em]:not-italic">{kicker}</p>
+      <h2 ref={ref} tabIndex={-1} className="mt-1.5 font-display text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-balance text-navy-900 outline-none sm:text-[2rem]">
+        {title}
+      </h2>
+      {intro && <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground sm:text-base">{intro}</p>}
+    </div>
+  );
+}
+
+function Progress({ steps, step, partial, valid, onJump }: { steps: { title: string }[]; step: number; partial: number; valid: boolean[]; onJump: (i: number) => void }) {
   return (
     <nav aria-label="Quote progress">
-      <div className="relative h-2 overflow-hidden rounded-full bg-slate-200">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-[width] duration-500 ease-out"
-          style={{ width: `${((step + 1) / steps.length) * 100}%` }}
-        />
-      </div>
-      <ol className="mt-4 grid grid-cols-4 gap-2">
+      <ol className="grid grid-cols-4 gap-2 sm:gap-3">
         {steps.map((s, i) => {
           const done = i < step && valid[i];
           const current = i === step;
@@ -986,16 +1173,22 @@ function Progress({ steps, step, valid, onJump }: { steps: { title: string }[]; 
                 onClick={() => onJump(i)}
                 disabled={i >= step}
                 aria-current={current ? "step" : undefined}
-                className="group flex w-full flex-col items-center gap-1.5 text-center disabled:cursor-default sm:flex-row sm:text-left"
+                className="group flex w-full flex-col gap-2.5 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
               >
-                <span
-                  className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold transition-all ${
-                    done ? "bg-brand-600 text-white group-hover:bg-brand-700" : current ? "bg-accent-600 text-white ring-4 ring-accent-600/20" : "bg-slate-200 text-slate-500"
-                  }`}
-                >
-                  {done ? <Icon name="check" className="size-4" strokeWidth={3} /> : i + 1}
+                <span className="relative h-1 overflow-hidden rounded-full bg-navy-900/10">
+                  <span
+                    className={`absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-500 ease-out ${done ? "w-full bg-secondary" : current ? "bg-accent-600" : "w-0"}`}
+                    style={current ? { width: `${Math.round(partial * 100)}%` } : undefined}
+                  />
                 </span>
-                <span className={`text-xs font-semibold sm:text-sm ${current ? "text-navy-900" : "text-slate-500"}`}>{s.title}</span>
+                <span className={`flex items-center gap-1.5 text-xs font-medium sm:text-sm ${current ? "text-navy-900" : done ? "text-navy-900/80 group-hover:text-navy-900" : "text-muted-foreground"}`}>
+                  {done ? (
+                    <Icon name="checkCircle" className="size-4 shrink-0 text-secondary" />
+                  ) : (
+                    <span className={`hidden font-mono text-xs tabular-nums sm:inline ${current ? "text-accent-600" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                  )}
+                  <span className="truncate">{s.title}</span>
+                </span>
               </button>
             </li>
           );

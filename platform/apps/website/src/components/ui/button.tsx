@@ -3,28 +3,29 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
-// shadcn/ui Button, restyled as NXTGEN's wide uppercase pills with a lift on hover.
+// shadcn/ui Button in NXTGEN's colours: a pill with a crisp inner highlight, semibold sentence-case label and a
+// one-pixel lift. Red is the one main action; secondary (outline) and dark are quieter so a row always has a first choice.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent font-bold tracking-wide whitespace-nowrap uppercase transition-all duration-300 outline-none select-none hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent font-semibold tracking-[-0.011em] whitespace-nowrap transition-[translate,scale,background-color,color,box-shadow] duration-200 outline-none select-none hover:-translate-y-px focus-visible:ring-4 focus-visible:ring-ring/50 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[0_8px_24px_-8px_rgba(200,54,58,0.6)] hover:bg-accent-700",
-        secondary: "bg-secondary text-secondary-foreground shadow-[0_8px_24px_-8px_rgba(31,117,179,0.6)] hover:bg-brand-700",
-        dark: "bg-navy-950 text-white shadow-[0_8px_24px_-8px_rgba(7,11,24,0.6)] hover:bg-navy-800",
-        outline: "border-2 border-secondary bg-transparent text-brand-700 hover:bg-accent",
-        white: "bg-white text-navy-900 shadow-lg hover:bg-accent",
-        ghostLight: "border-2 border-white/50 text-white hover:border-white hover:bg-white/10",
-        ghost: "normal-case hover:translate-y-0 hover:bg-muted",
-        link: "normal-case text-secondary underline-offset-4 hover:translate-y-0 hover:underline",
+        default: "btn-shine bg-gradient-to-b from-accent-600 to-accent-700 text-white shadow-btn hover:from-accent-700 hover:to-accent-700",
+        secondary: "bg-white text-navy-900 shadow-xs ring-1 ring-navy-900/12 ring-inset hover:bg-slate-50 hover:ring-navy-900/20",
+        dark: "bg-navy-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_8px_18px_-10px_rgb(28_32_51/0.7)] hover:bg-navy-800",
+        outline: "bg-transparent text-navy-900 ring-1 ring-navy-900/15 ring-inset hover:bg-navy-900/[0.04]",
+        white: "bg-white text-navy-900 shadow-soft hover:bg-slate-50",
+        ghostLight: "text-white ring-1 ring-white/30 ring-inset hover:bg-white/10 hover:ring-white/60",
+        ghost: "text-navy-900 hover:translate-y-0 hover:bg-navy-900/[0.05]",
+        link: "text-brand-700 underline-offset-4 hover:translate-y-0 hover:underline",
         destructive: "bg-destructive text-white hover:bg-destructive/90",
       },
       size: {
-        default: "min-h-12 px-7 text-base",
-        sm: "min-h-10 px-5 text-sm",
-        lg: "min-h-14 min-w-60 px-8 text-[1.1875rem]",
-        icon: "size-12 p-0",
-        "icon-sm": "size-10 p-0",
+        default: "h-11 px-5 text-[0.9375rem]",
+        sm: "h-9 px-4 text-sm",
+        lg: "h-12 px-6 text-base sm:h-[3.25rem] sm:px-7",
+        icon: "size-11 p-0",
+        "icon-sm": "size-9 p-0",
       },
     },
     defaultVariants: {

@@ -8,13 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox as UiCheckbox } from "@/components/ui/checkbox";
 
 /** Shared sizing for form controls: large tap targets and brand focus ring. */
-const controlClass = "h-12 rounded-xl border-input bg-white px-4 text-base md:text-base focus-visible:ring-4";
-
-/** Class for native <select> elements so they match the shadcn inputs. */
-export const inputClass = (invalid?: boolean) =>
-  `block w-full h-12 rounded-xl border bg-white px-4 text-base text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/50 ${
-    invalid ? "border-destructive ring-3 ring-destructive/20" : "border-input"
-  }`;
+const controlClass = "h-11 rounded-lg border-input bg-white px-3.5 text-base shadow-xs transition-[border-color,box-shadow] placeholder:text-slate-400 hover:border-navy-900/30 md:text-[0.9375rem] focus-visible:ring-[3px]";
 
 type FieldProps = { label: ReactNode; error?: string; hint?: ReactNode; required?: boolean; className?: string };
 
@@ -31,10 +25,10 @@ export function Field({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={`grid content-start gap-2 ${className}`}>
-      <Label htmlFor={id} className="text-sm font-semibold text-navy-900">
+      <Label htmlFor={id} className="text-sm font-medium text-navy-900">
         <span>
           {label}
-          {required && <span className="text-primary"> *</span>}
+          {required && <span className="text-accent-600"> *</span>}
         </span>
       </Label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": describedBy })}
@@ -63,7 +57,7 @@ export function TextInput({ invalid, className = "", ...props }: ComponentProps<
 }
 
 export function TextArea({ className = "", ...props }: ComponentProps<"textarea">) {
-  return <Textarea {...props} className={`min-h-28 rounded-xl border-input bg-white px-4 py-3 text-base md:text-base focus-visible:ring-4 ${className}`} />;
+  return <Textarea {...props} className={`min-h-28 rounded-lg border-input bg-white px-3.5 py-2.5 text-base shadow-xs placeholder:text-slate-400 hover:border-navy-900/30 md:text-[0.9375rem] focus-visible:ring-[3px] ${className}`} />;
 }
 
 /** shadcn <Checkbox> with a clickable label. */
@@ -87,9 +81,9 @@ export function Checkbox({
           checked={checked}
           onCheckedChange={(v) => onCheckedChange(v === true)}
           aria-invalid={!!error}
-          className="mt-0.5 size-5 rounded-md border-2 border-input data-checked:border-secondary data-checked:bg-secondary [&_svg]:size-4"
+          className="mt-0.5 size-[1.125rem] rounded-[5px] border-input shadow-xs data-checked:border-secondary data-checked:bg-secondary [&_svg]:size-3.5"
         />
-        <Label htmlFor={id} className="block cursor-pointer text-sm leading-relaxed font-normal text-foreground">
+        <Label htmlFor={id} className="block cursor-pointer text-sm leading-relaxed font-normal text-ink/80">
           {label}
         </Label>
       </div>
@@ -105,5 +99,5 @@ export const isUkPostcode = (v: string) => /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/
 /** Prototype only: pretend to submit so loading/success states can be demoed. */
 
 export function Spinner() {
-  return <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />;
+  return <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />;
 }

@@ -10,7 +10,8 @@ const BRICK_DARK = "#9c4433";
 const STONE = "#f4ddb0";
 const STONE_DARK = "#e2c48c";
 const SLATE = "#5d6f93";
-const GLASS = "#cfeaf7";
+// Window glass and the far-off blocks follow the thermostat mood (--vibe-glass / --vibe-far in globals.css).
+const GLASS = "var(--vibe-glass, #cfeaf7)";
 const FRAME = "#2c3a5a";
 
 // Far-off city blocks [x, width, height]
@@ -57,7 +58,7 @@ function Terrace({ x, w, h, roof, variant }: { x: number; w: number; h: number; 
           ) : (
             <g key={`${r}-${c}`}>
               <rect x={wx - 3} y={wy - 3} width={colW * 0.5 + 6} height={32} fill={STONE} rx={2} />
-              <rect x={wx} y={wy} width={colW * 0.5} height={26} fill={GLASS} stroke={FRAME} strokeWidth={2} />
+              <rect x={wx} y={wy} width={colW * 0.5} height={26} style={{ fill: GLASS }} stroke={FRAME} strokeWidth={2} />
               <line x1={wx + colW * 0.25} y1={wy} x2={wx + colW * 0.25} y2={wy + 26} stroke={FRAME} strokeWidth={1.5} />
             </g>
           );
@@ -91,8 +92,8 @@ function CivicDome() {
       {/* side windows */}
       {[-180, -150, 136, 166].map((dx) => (
         <g key={dx}>
-          <rect x={cx + dx} y={226} width={18} height={34} fill={GLASS} stroke={FRAME} strokeWidth={2} />
-          <rect x={cx + dx} y={278} width={18} height={34} fill={GLASS} stroke={FRAME} strokeWidth={2} />
+          <rect x={cx + dx} y={226} width={18} height={34} style={{ fill: GLASS }} stroke={FRAME} strokeWidth={2} />
+          <rect x={cx + dx} y={278} width={18} height={34} style={{ fill: GLASS }} stroke={FRAME} strokeWidth={2} />
         </g>
       ))}
       <rect x={cx - 130} y={318} width={260} height={42} fill={STONE_DARK} />
@@ -107,7 +108,7 @@ export function Skyline({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
       {far.map(([x, w, h], i) => (
-        <rect key={i} x={x} y={360 - h - 60} width={w} height={h + 60} fill="#a7e0e8" opacity={0.75} />
+        <rect key={i} x={x} y={360 - h - 60} width={w} height={h + 60} style={{ fill: "var(--vibe-far, #a7e0e8)" }} opacity={0.75} />
       ))}
       {trees.map(([cx, r], i) => (
         <g key={i}>
