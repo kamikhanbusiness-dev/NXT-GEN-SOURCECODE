@@ -24,8 +24,8 @@ export const pageSeo: Record<string, SeoPatch> = {
   blog: {
     title: 'Air Con Advice & Guides',
     description:
-      'Plain-English air conditioning advice for UK homes and businesses from our Nottingham team. First guides coming soon.',
-    noindex: true,
+      'Air conditioning guides from our Nottingham team: cooling a loft conversion, air con not cooling, planning permission and more.',
+    noindex: false,
   },
   contact: {
     description:

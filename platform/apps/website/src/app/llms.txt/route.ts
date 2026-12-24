@@ -1,12 +1,12 @@
-import { getAreas, getProjects, getServices, getSite } from "@/lib/cms/queries";
+import { getAreas, getPosts, getProjects, getServices, getSite } from "@/lib/cms/queries";
 
 /**
  * /llms.txt (llmstxt.org): a plain-Markdown map of the site for AI assistants and agents. Built from the CMS, so it
- * lists exactly what the site publishes: services, indexable town pages, the price guide and real jobs. Optional for
+ * lists exactly what the site publishes: services, indexable town pages, the price guide, published guides and real jobs. Optional for
  * search (Google ignores it); cheap to keep accurate this way.
  */
 export async function GET() {
-  const [site, services, areas, projects] = await Promise.all([getSite(), getServices(), getAreas(), getProjects()]);
+  const [site, services, areas, projects, posts] = await Promise.all([getSite(), getServices(), getAreas(), getProjects(), getPosts(48)]);
   const url = (path: string) => `${site.url}${path}`;
   const lines = [
     `# ${site.name}`,
@@ -32,6 +32,9 @@ export async function GET() {
     `- [All areas](${url("/areas")})`,
     ...areas.filter((a) => !a.noindex).map((a) => `- [${a.name}](${url(`/areas/${a.slug}`)})`),
     "",
+    ...(posts.items.length
+      ? ["## Guides", "", ...posts.items.map((p) => `- [${p.title}](${url(`/blog/${p.slug}`)}): ${p.excerpt}`), ""]
+      : []),
     "## Recent jobs",
     "",
     ...projects.map((p) => `- [${p.title}${p.location ? `, ${p.location}` : ""}](${url(`/our-work/${p.slug}`)})${p.systemDetails ? `: ${p.systemDetails}` : ""}`),
