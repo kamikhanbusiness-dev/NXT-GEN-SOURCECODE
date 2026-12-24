@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import { getProjects, getService, getServices, getSite } from "@/lib/cms/queries";
+import { getPosts, getProjects, getService, getServices, getSite } from "@/lib/cms/queries";
 import type { PublicProject } from "@nxtgen/landing-page-contract";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { buildMetadata } from "@/lib/cms/metadata";
@@ -49,6 +50,14 @@ const enquiryCta: Record<string, { label: string; href: string }> = {
  * home air conditioning show them; commercial shows commercial jobs once there are any; servicing and repairs show
  * none rather than pass installs off as service visits.
  */
+/** Advice posts shown on each service page, by post tag (tags are set on the post in the Hub). */
+const guideTags: Record<string, string[]> = {
+  installation: ["Home air conditioning"],
+  domestic: ["Home air conditioning"],
+  servicing: ["Servicing"],
+  repairs: ["Repairs"],
+};
+
 function relatedWork(slug: string, projects: PublicProject[]) {
   const withPhotos = projects.filter((p) => p.images.length > 0);
   const pick =
@@ -136,9 +145,11 @@ export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
 
 async function ServicePageContent({ params }: { params: PageProps<"/services/[slug]">["params"] }) {
   const { slug } = await params;
-  const [site, service, all, projects] = await Promise.all([getSite(), getService(slug), getServices(), getProjects()]);
+  const [site, service, all, projects, posts] = await Promise.all([getSite(), getService(slug), getServices(), getProjects(), getPosts(48)]);
   if (!service) notFound();
   const work = relatedWork(slug, projects);
+  const wanted = guideTags[slug] ?? [];
+  const guides = posts.items.filter((p) => p.tags.some((t) => wanted.includes(t))).slice(0, 3);
   const summary = all.find((s) => s.slug === slug);
   const from = summary ? formatFrom(summary.fromPriceMinor, summary.currency) : null;
   // The service's own photo from the Hub, else the newest related job's cover (real finished work).
@@ -340,6 +351,30 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
                 See all our work
               </Link>
             </p>
+          </Container>
+        </section>
+      )}
+
+      {guides.length > 0 && (
+        <section className={cn("bg-white py-20 sm:py-24", work.length > 0 && "border-t border-black/5")} aria-labelledby="service-guides">
+          <Container>
+            <SectionHeading title={<span id="service-guides">Guides and advice</span>} />
+            <ul className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-6">
+              {guides.map((g) => (
+                <li key={g.slug} className="w-full md:w-[calc((100%-3rem)/3)]">
+                  <Link
+                    href={`/blog/${g.slug}`}
+                    className="flex h-full flex-col rounded-2xl bg-ice p-6 ring-1 ring-navy-900/5 transition-shadow ring-inset hover:shadow-md"
+                  >
+                    <span className="font-display text-xl leading-snug font-bold text-ink">{g.title}</span>
+                    <span className="mt-3 text-[0.9375rem] leading-relaxed text-ink/75">{g.excerpt}</span>
+                    <span className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700">
+                      Read the guide <Icon name="arrowRight" className="size-4" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Container>
         </section>
       )}

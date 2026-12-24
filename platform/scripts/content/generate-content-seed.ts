@@ -19,6 +19,7 @@ import {
 import { site } from './source/site';
 import { areas } from './source/areas';
 import { brands, faqs, features, posts, processSteps, services } from './source/content';
+import { guides, GUIDES_PUBLISHED_AT } from './source/guides';
 import { areaSeo, legalPages, pageSeo, serviceSeo } from './source/launch-pages';
 import { servicePages } from './source/service-pages';
 
@@ -27,6 +28,7 @@ const ROOT = join(__dirname, '../..');
 const DEFAULT_DESCRIPTION =
   'Air conditioning installation, servicing and repairs for homes and businesses in Nottingham and Nottinghamshire. Get an instant online estimate.';
 const q = (v: unknown) => `$q$${typeof v === 'string' ? v : JSON.stringify(v)}$q$`;
+const pgArray = (vs: readonly string[]) => `array[${vs.map(q).join(', ')}]::text[]`;
 const p = (...paras: string[]) => paras.map((t) => `<p>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('');
 let n = 0;
 const id = (prefix: string) => `${prefix}-${++n}`;
@@ -72,7 +74,7 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
     { label: 'Commercial', href: '/services/commercial', hideOnNarrow: true },
     { label: 'Service Areas', href: '/areas', auto: 'areas' },
     { label: 'Our Work', href: '/our-work' },
-    // "Advice" (/blog) returns with the first published article.
+    // "Advice" (/blog) is in the footer; it can join the header if the header has room.
   ],
   topbar: [
     // "Reviews" (/#reviews) returns once there are real reviews.
@@ -84,6 +86,7 @@ const menus: Record<'header' | 'topbar' | 'footer', MenuItem[]> = {
     { label: 'Privacy Policy', href: '/privacy-policy' },
     { label: 'Cookie Policy', href: '/cookie-policy' },
     { label: 'Price guide', href: '/air-conditioning-cost' },
+    { label: 'Advice', href: '/blog' },
     { label: 'Areas Covered', href: '/areas' },
   ],
 };
@@ -573,14 +576,22 @@ const sql: string[] = [
   '-- statistics: none until there are real figures (the stats band is hidden; add them in the Hub)',
   'delete from public.statistics;',
   '',
-  '-- blog: the original article ideas, as drafts to be written (not published: thin pages hurt SEO)',
-  ...posts.map((post) => {
+  '-- blog: written guides (source/guides.ts) are published; the other article ideas stay drafts to be written',
+  '-- (not published: thin pages hurt SEO).',
+  ...posts.flatMap((post) => {
     const slug = post.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    return `insert into public.posts (slug, title, excerpt, category, status) values (${q(slug)}, ${q(post.title)}, ${q(post.excerpt)}, ${q(post.tag)}, 'draft') on conflict (slug) where deleted_at is null do nothing;`;
+    if (guides.some((g) => g.draftSlug === slug)) return [];
+    return [
+      `insert into public.posts (slug, title, excerpt, category, status) values (${q(slug)}, ${q(post.title)}, ${q(post.excerpt)}, ${q(post.tag)}, 'draft') on conflict (slug) where deleted_at is null do nothing;`,
+    ];
   }),
+  ...guides.map(
+    (g) =>
+      `insert into public.posts (slug, title, excerpt, body, cover_url, cover_alt, category, tags, status, published_at, seo) values (${q(g.slug)}, ${q(g.title)}, ${q(g.excerpt)}, ${q(g.body)}, ${g.cover ? q(g.cover.url) : 'null'}, ${q(g.cover?.alt ?? '')}, ${q(g.category)}, ${pgArray(g.tags)}, 'published', ${q(GUIDES_PUBLISHED_AT)}, ${q(JSON.stringify({ title: g.seoTitle, description: g.seoDescription }))}::jsonb) on conflict (slug) where deleted_at is null do nothing;`,
+  ),
 ];
 // Quote form contact fields. The estimator row comes from its migration without a "form" section, and
 // the app then uses DEFAULT_QUOTE_FORM (already the short contact step). If a form has been saved, set
@@ -593,5 +604,5 @@ sql.push(
 );
 writeFileSync(join(ROOT, 'supabase/seed-content.sql'), `${sql.join('\n')}\n`);
 console.log(
-  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${faqs.length + 3 + Object.values(servicePages).reduce((n, p) => n + p.faqs.length, 0)} FAQs, ${areas.length} areas, ${posts.length} draft posts`,
+  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${faqs.length + 3 + Object.values(servicePages).reduce((n, p) => n + p.faqs.length, 0)} FAQs, ${areas.length} areas, ${posts.length - guides.filter((g) => g.draftSlug).length} draft posts, ${guides.length} published guides`,
 );
