@@ -3,8 +3,11 @@ import type { PublicProject } from "@nxtgen/landing-page-contract";
 import { Icon } from "@/components/ui/icon";
 import { CmsImage } from "@/components/ui/cms-image";
 
-/** A project with its cover photo, linking to /our-work/{slug}. Used under a project page and on area pages. */
-export function ProjectCard({ project: p }: { project: PublicProject }) {
+/**
+ * A project with its cover photo, linking to /our-work/{slug}. Used under a project page and on area and service
+ * pages. `detailed` adds the system fitted and the job's one-line summary (real, page-specific text).
+ */
+export function ProjectCard({ project: p, detailed = false }: { project: PublicProject; detailed?: boolean }) {
   const cover = p.images[0];
   return (
     <Link
@@ -30,6 +33,8 @@ export function ProjectCard({ project: p }: { project: PublicProject }) {
             <Icon name="mapPin" className="size-4" /> {p.location}
           </p>
         )}
+        {detailed && p.systemDetails && <p className="mt-1.5 text-sm font-medium text-brand-700">{p.systemDetails}</p>}
+        {detailed && p.summary && <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/75">{p.summary}</p>}
       </div>
     </Link>
   );

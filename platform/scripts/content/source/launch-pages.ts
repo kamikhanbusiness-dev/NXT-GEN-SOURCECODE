@@ -85,6 +85,8 @@ export const areaSeo: Record<string, SeoPatch> = {
   beeston: {
     description:
       'Air conditioning for home offices, rentals and small businesses in Beeston and Chilwell (NG9): installation, servicing and repairs.',
+    // Noindex until there is a real local job to show (SEO audit 24 Dec 2026: templated, under 20% unique).
+    noindex: true,
   },
   carlton: {
     description:
@@ -111,6 +113,8 @@ export const areaSeo: Record<string, SeoPatch> = {
   mansfield: {
     description:
       'Air conditioning for Mansfield homes, offices and light-industrial units (NG18, NG19): installation, planned servicing and repairs.',
+    // Noindex until there is a real local job to show (SEO audit 24 Dec 2026: templated, under 20% unique).
+    noindex: true,
   },
   newark: {
     description:
@@ -123,6 +127,8 @@ export const areaSeo: Record<string, SeoPatch> = {
   southwell: {
     description:
       'Quiet air conditioning for period and newer homes in Southwell and nearby villages (NG25). Ask us about a survey on 07970 070021.',
+    // Noindex until there is a real local job to show (SEO audit 24 Dec 2026: templated, under 20% unique).
+    noindex: true,
   },
   'west-bridgford': {
     description:

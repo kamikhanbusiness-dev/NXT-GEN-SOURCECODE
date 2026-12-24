@@ -20,6 +20,7 @@ import { site } from './source/site';
 import { areas } from './source/areas';
 import { brands, faqs, features, posts, processSteps, services } from './source/content';
 import { areaSeo, legalPages, pageSeo, serviceSeo } from './source/launch-pages';
+import { servicePages } from './source/service-pages';
 
 const ROOT = join(__dirname, '../..');
 /** Original site.description was ~187 chars (Google truncates ~160): same message, SEO-length. */
@@ -522,7 +523,7 @@ const sql: string[] = [
   '-- services: original copy, icons and illustrations',
   ...services.map(
     (s, i) =>
-      `update public.services set name = ${q(s.title)}, summary = ${q(s.summary)}, description = ${q(s.body)}, benefits = ${q(`{${s.benefits.map((b) => `"${b.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], icon = ${q(s.icon)}, scene = ${q(sceneFor[s.slug] ?? 'remote')}, seo = ${q(serviceSeo[s.slug] ?? {})}::jsonb, sort_order = ${(i + 1) * 10}, is_featured = true where slug = ${q(s.slug)};`,
+      `update public.services set name = ${q(s.title)}, summary = ${q(s.summary)}, description = ${q([s.body, servicePages[s.slug]?.more].filter(Boolean).join('\n\n'))}, benefits = ${q(`{${s.benefits.map((b) => `"${b.replace(/"/g, '\\"')}"`).join(',')}}`)}::text[], icon = ${q(s.icon)}, scene = ${q(sceneFor[s.slug] ?? 'remote')}, seo = ${q(serviceSeo[s.slug] ?? {})}::jsonb, sort_order = ${(i + 1) * 10}, is_featured = true where slug = ${q(s.slug)};`,
   ),
   '',
   '-- testimonials: none until real customer reviews exist (the prototype ones were placeholders)',
@@ -551,6 +552,14 @@ const sql: string[] = [
   ].map(
     ([qq, a], i) =>
       `insert into public.faqs (category_id, question, answer, status, sort_order) select id, ${q(qq)}, ${q(a)}, 'published', ${(i + 1) * 10} from public.faq_categories where slug = 'areas';`,
+  ),
+  // Per-service FAQs (shown on /services/{slug}); their own category keeps them out of the home and areas blocks.
+  `insert into public.faq_categories (name, slug, sort_order) values ('Service questions', 'services', 40) on conflict (slug) where deleted_at is null do nothing;`,
+  ...Object.entries(servicePages).flatMap(([slug, page]) =>
+    page.faqs.map(
+      (f, i) =>
+        `insert into public.faqs (category_id, service_id, question, answer, status, sort_order) select c.id, s.id, ${q(f.q)}, ${q(f.a)}, 'published', ${(i + 1) * 10} from public.faq_categories c, public.services s where c.slug = 'services' and s.slug = ${q(slug)} and s.deleted_at is null;`,
+    ),
   ),
   '',
   '-- service areas (all original areas, with drive time + highlights)',
@@ -584,5 +593,5 @@ sql.push(
 );
 writeFileSync(join(ROOT, 'supabase/seed-content.sql'), `${sql.join('\n')}\n`);
 console.log(
-  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${faqs.length + 3} FAQs, ${areas.length} areas, ${posts.length} draft posts`,
+  `wrote supabase/seed-content.sql: ${Object.keys(pages).length} pages, ${services.length} services, ${faqs.length + 3 + Object.values(servicePages).reduce((n, p) => n + p.faqs.length, 0)} FAQs, ${areas.length} areas, ${posts.length} draft posts`,
 );
