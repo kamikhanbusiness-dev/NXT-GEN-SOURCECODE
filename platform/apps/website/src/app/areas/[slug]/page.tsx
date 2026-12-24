@@ -13,6 +13,8 @@ import { CtaBlock } from "@/components/blocks/ContentBlocks";
 import { FaqSection } from "@/components/blocks/DataBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectCard } from "@/components/projects/ProjectCard";
+import { CmsImage } from "@/components/ui/cms-image";
+import type { PublicProject } from "@nxtgen/landing-page-contract";
 
 /** Local landing page per service area (Content → Service areas): the core of local SEO. */
 export async function generateStaticParams() {
@@ -37,6 +39,27 @@ export async function generateMetadata({ params }: PageProps<"/areas/[slug]">) {
 // No <Suspense> around the content: known slugs (generateStaticParams) prerender with their H1 and copy
 // inside <main>, instead of a skeleton that is swapped for hidden streamed HTML (which also shifted the
 // footer, CLS 0.30). Unknown slugs never get here: proxy.ts answers them with a 404.
+/**
+ * Which town page tells each job's story: the linked (indexable) town with the fewest stories so far, in the order
+ * jobs are listed, so a job shared by Newark and Grantham goes to one and the next shared job to the other.
+ */
+function assignStories(projects: PublicProject[], towns: string[]) {
+  const count = new Map<string, number>();
+  const out = new Map<string, string>();
+  for (const p of projects) {
+    if (!p.description || !p.images.length) continue;
+    const linked = (p.areas ?? []).map((a) => a.slug).filter((t) => towns.includes(t));
+    if (!linked.length) continue;
+    const pick = linked.reduce((best, t) => ((count.get(t) ?? 0) < (count.get(best) ?? 0) ? t : best));
+    out.set(p.slug, pick);
+    count.set(pick, (count.get(pick) ?? 0) + 1);
+  }
+  return out;
+}
+
+const lowerFirst = (t: string) => (/^[A-Z][a-z]/.test(t) && !/^Samsung/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+const listJoin = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
 export default function AreaPage({ params }: PageProps<"/areas/[slug]">) {
   return <AreaPageContent params={params} />;
 }
@@ -49,7 +72,31 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
   const nearby = all.filter((a) => a.slug !== slug && !a.noindex).slice(0, 8);
   // Jobs the owner linked to this area (Our work → Area pages), in display order. Real local proof.
   const localWork = projects.filter((p) => p.images.length > 0 && (p.areas ?? []).some((a) => a.slug === slug)).slice(0, 6);
+  // Up to two jobs are told in full (their write-up is real, page-specific text); the rest stay as cards. A job
+  // linked to several towns is told on one of them only, so neighbouring pages don't repeat the same story.
+  const storyArea = assignStories(projects, all.filter((a) => !a.noindex).map((a) => a.slug));
+  const stories = localWork.filter((p) => storyArea.get(p.slug) === slug).slice(0, 2);
+  const cards = localWork.filter((p) => !stories.includes(p));
   const path = `/areas/${slug}`;
+  // Questions answered from this area's own data, ahead of the shared local FAQs.
+  const ownFaqs: { q: string; a: string }[] = [
+    ...(area.postcodePrefixes.length
+      ? [
+          {
+            q: `Do you cover ${area.postcodePrefixes.join(", ")} postcodes?`,
+            a: `Yes. We install, service and repair air conditioning across ${area.name}, including ${area.postcodePrefixes.join(", ")}, at the same prices as the rest of our area.`,
+          },
+        ]
+      : []),
+    ...(localWork.length
+      ? [
+          {
+            q: `Have you fitted air conditioning near ${area.name}?`,
+            a: `Yes. Recent jobs near ${area.name} include ${listJoin(localWork.slice(0, 3).map((p) => `${lowerFirst(p.title)}${p.location ? ` in ${p.location}` : ""}`))}. Photos of each are on our Our Work page.`,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -160,18 +207,65 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
                 See all our work <Icon name="arrowRight" className="size-5" />
               </Link>
             </div>
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {localWork.map((p, i) => (
+            <div className="mt-10 space-y-8">
+              {stories.map((p) => {
+                const cover = p.images[0];
+                return (
+                  <article key={p.slug} className="grid overflow-hidden rounded-[1.25rem] bg-white shadow-sm ring-1 ring-black/5 md:grid-cols-[1fr_1.2fr]">
+                    <div className="relative aspect-[4/3] bg-navy-900 md:aspect-auto md:min-h-80">
+                      <CmsImage
+                        src={cover.url}
+                        alt={cover.alt || p.title}
+                        fill
+                        sizes="(min-width: 768px) 45vw, 100vw"
+                        className="object-cover"
+                        style={{ objectPosition: `${cover.focalX}% ${cover.focalY}%` }}
+                      />
+                    </div>
+                    <div className="space-y-4 p-7 sm:p-9">
+                      <h3 className="font-display text-2xl font-bold text-navy-900">
+                        <Link href={`/our-work/${p.slug}`} className="hover:text-brand-600">
+                          {p.title}
+                        </Link>
+                      </h3>
+                      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink/70">
+                        {p.location && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Icon name="mapPin" className="size-4" /> {p.location}
+                          </span>
+                        )}
+                        {p.systemDetails && <span className="text-sm font-medium text-brand-700">{p.systemDetails}</span>}
+                      </p>
+                      {p
+                        .description!.split(/\n{2,}/)
+                        .filter(Boolean)
+                        .map((para, i) => (
+                          <p key={i} className="text-lg leading-relaxed text-ink/80">
+                            {para}
+                          </p>
+                        ))}
+                      <Link href={`/our-work/${p.slug}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline">
+                        See the photos <Icon name="arrowRight" className="size-4" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {cards.length > 0 && (
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {cards.map((p, i) => (
                 <li key={p.slug} data-reveal="up" style={revealDelay((i % 3) * 110)}>
                   <ProjectCard project={p} detailed />
                 </li>
               ))}
             </ul>
+            )}
           </Container>
         </section>
       )}
 
-      <FaqSection title="Local *Questions*" intro="Can't find what you're looking for? Our friendly team is happy to help." list={localFaqs} site={site} />
+      <FaqSection title="Local *Questions*" intro="Can't find what you're looking for? Our friendly team is happy to help." list={[...ownFaqs, ...localFaqs]} site={site} />
 
       {nearby.length > 0 && (
         <section className="bg-white pb-20 sm:pb-24">

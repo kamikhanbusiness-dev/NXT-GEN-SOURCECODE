@@ -43,8 +43,8 @@ const normalise = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p).toLo
 /** Routes the website always has, whatever the CMS holds. */
 const BUILT_IN = new Set(["/", "/services", "/areas", "/about", "/contact", "/blog", "/get-a-quote", "/our-work", "/air-conditioning-cost"]);
 /** Files and metadata routes served by Next itself (robots.ts, sitemap.ts, favicon.ico, icon*, opengraph-image.tsx),
- *  and search-engine ownership files in public/ (BingSiteAuth.xml, the IndexNow key file). */
-const NEXT_FILES = /^\/(?:robots\.txt|sitemap\.xml|BingSiteAuth\.xml|29c55a70c7becd947d00658f44496883\.txt|favicon\.ico|icon\d*\.(?:svg|png|ico|jpe?g)|(?:opengraph|twitter)-image(?:[-.][\w.-]*)?|apple-icon[\w.-]*|manifest\.(?:json|webmanifest))$/;
+ *  llms.txt (app/llms.txt/route.ts), and search-engine ownership files in public/ (BingSiteAuth.xml, the IndexNow key file). */
+const NEXT_FILES = /^\/(?:robots\.txt|llms\.txt|sitemap\.xml|BingSiteAuth\.xml|29c55a70c7becd947d00658f44496883\.txt|favicon\.ico|icon\d*\.(?:svg|png|ico|jpe?g)|(?:opengraph|twitter)-image(?:[-.][\w.-]*)?|apple-icon[\w.-]*|manifest\.(?:json|webmanifest))$/;
 /** Detail routes and the API endpoint that knows whether a slug exists (noindex pages included). */
 const DETAIL: Record<string, string> = { services: "/services/", areas: "/areas/", blog: "/posts/", "our-work": "/projects/" };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
