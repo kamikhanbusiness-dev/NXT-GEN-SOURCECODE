@@ -169,7 +169,8 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   const [q, setQ] = useState(() => (saved?.step === 0 && saved.buildingType ? 2 : 0));
   const [qTried, setQTried] = useState(false);
   const [edit, setEdit] = useState<OptionKey | null>(null);
-  const [dir, setDir] = useState<1 | -1>(1);
+  // 0 until the visitor first moves: the first screen paints straight away (no fade), which keeps it fast for LCP.
+  const [dir, setDir] = useState<0 | 1 | -1>(0);
   const autoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [attempted, setAttempted] = useState<boolean[]>([false, false, false, false]);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
@@ -579,7 +580,7 @@ function Wizard({ initialSize, saved, persist }: { initialSize?: string; saved: 
   }
 
   /* ── Screens ──────────────────────────────────────────────────────── */
-  const screenAnim = `animate-in fade-in-0 duration-300 ease-out ${dir > 0 ? "slide-in-from-right-6" : "slide-in-from-left-6"}`;
+  const screenAnim = dir === 0 ? "" : `animate-in fade-in-0 duration-300 ease-out ${dir > 0 ? "slide-in-from-right-6" : "slide-in-from-left-6"}`;
   const optionQuestions: Record<OptionKey, { title: string; intro?: string }> = {
     unitType: { title: "Type of system" },
     installType: { title: "Is this a new install or a replacement?" },
