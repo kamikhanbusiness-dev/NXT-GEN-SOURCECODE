@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getService, getServices, getSite } from "@/lib/cms/queries";
+import { getProjects, getService, getServices, getSite } from "@/lib/cms/queries";
+import type { PublicProject } from "@nxtgen/landing-page-contract";
+import { ProjectCard } from "@/components/projects/ProjectCard";
 import { buildMetadata } from "@/lib/cms/metadata";
 import { formatFrom } from "@/lib/cms/format";
 import { Icon } from "@/components/ui/icon";
@@ -41,6 +44,79 @@ const enquiryCta: Record<string, { label: string; href: string }> = {
   servicing: { label: "Book a service", href: "/contact?enquiry=servicing#enquiry-form" },
 };
 
+/**
+ * Real jobs shown on each service page (newest first). Every job so far is a home installation, so installation and
+ * home air conditioning show them; commercial shows commercial jobs once there are any; servicing and repairs show
+ * none rather than pass installs off as service visits.
+ */
+function relatedWork(slug: string, projects: PublicProject[]) {
+  const withPhotos = projects.filter((p) => p.images.length > 0);
+  const pick =
+    slug === "installation"
+      ? withPhotos
+      : slug === "domestic"
+        ? withPhotos.filter((p) => p.category === "Home" || p.service?.slug === "domestic")
+        : slug === "commercial"
+          ? withPhotos.filter((p) => p.category === "Commercial" || p.service?.slug === "commercial")
+          : [];
+  return [...pick].sort((a, b) => (b.completedOn ?? "").localeCompare(a.completedOn ?? "")).slice(0, 6);
+}
+
+type DescPart = { kind: "h3"; text: string } | { kind: "ul"; items: string[] } | { kind: "p"; text: string };
+
+/**
+ * Service description from the Hub, as plain text: a line starting "### " is a subheading, consecutive lines
+ * starting "- " are a bullet list, and other text forms paragraphs (a blank line starts a new one).
+ */
+function parseDescription(text: string): DescPart[] {
+  const parts: DescPart[] = [];
+  let para: string[] = [];
+  const flush = () => {
+    if (para.length) parts.push({ kind: "p", text: para.join(" ") });
+    para = [];
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) flush();
+    else if (line.startsWith("### ")) {
+      flush();
+      parts.push({ kind: "h3", text: line.slice(4) });
+    } else if (line.startsWith("- ")) {
+      flush();
+      const last = parts.at(-1);
+      if (last?.kind === "ul") last.items.push(line.slice(2));
+      else parts.push({ kind: "ul", items: [line.slice(2)] });
+    } else para.push(line);
+  }
+  flush();
+  return parts;
+}
+
+function DescriptionBody({ text }: { text: string }) {
+  return (
+    <>
+      {parseDescription(text).map((part, i) =>
+        part.kind === "h3" ? (
+          <h3 key={i} className="pt-4 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-[1.75rem]">
+            {part.text}
+          </h3>
+        ) : part.kind === "ul" ? (
+          <ul key={i} className="space-y-2.5">
+            {part.items.map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <Icon name="check" className="mt-1.5 size-4 shrink-0 text-secondary" strokeWidth={3} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{part.text}</p>
+        ),
+      )}
+    </>
+  );
+}
+
 const unitLabel: Record<string, string> = {
   fixed: "",
   from: "from",
@@ -60,11 +136,15 @@ export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
 
 async function ServicePageContent({ params }: { params: PageProps<"/services/[slug]">["params"] }) {
   const { slug } = await params;
-  const [site, service, all] = await Promise.all([getSite(), getService(slug), getServices()]);
+  const [site, service, all, projects] = await Promise.all([getSite(), getService(slug), getServices(), getProjects()]);
   if (!service) notFound();
+  const work = relatedWork(slug, projects);
   const summary = all.find((s) => s.slug === slug);
   const from = summary ? formatFrom(summary.fromPriceMinor, summary.currency) : null;
-  const image = service.media.find((m) => m.kind === "image");
+  // The service's own photo from the Hub, else the newest related job's cover (real finished work).
+  const own = service.media.find((m) => m.kind === "image");
+  const jobCover = work[0]?.images[0];
+  const image = own ?? (jobCover ? { url: jobCover.url, alt: jobCover.alt || work[0].title } : undefined);
   const path = `/services/${slug}`;
   const booking = enquiryCta[slug];
   const phone = { label: `Call ${site.phone}`, href: site.phoneHref };
@@ -77,14 +157,28 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
     serviceType: service.name,
     url: `${site.url}${path}`,
     provider: { "@id": `${site.url}/#business` },
-    areaServed: service.areas.map((a) => ({ "@type": "City", name: a.name })),
+    ...(image ? { image: image.url } : {}),
+    areaServed: [
+      ...(site.address.region ? [{ "@type": "AdministrativeArea", name: site.address.region }] : []),
+      ...service.areas.map((a) => ({ "@type": "Place", name: a.name })),
+    ],
     ...(service.pricing.length
       ? {
+          // "From £1,600" with a top of the range is a price range, not a fixed price.
           offers: service.pricing.map((p) => ({
             "@type": "Offer",
             name: p.name,
             priceCurrency: p.currency,
-            price: (p.amountMinor / 100).toFixed(2),
+            ...(p.unit === "fixed" && !p.maxAmountMinor
+              ? { price: (p.amountMinor / 100).toFixed(2) }
+              : {
+                  priceSpecification: {
+                    "@type": "PriceSpecification",
+                    priceCurrency: p.currency,
+                    minPrice: (p.amountMinor / 100).toFixed(2),
+                    ...(p.maxAmountMinor ? { maxPrice: (p.maxAmountMinor / 100).toFixed(2) } : {}),
+                  },
+                }),
           })),
         }
       : {}),
@@ -136,9 +230,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
             <h2 className="font-display text-[2.25rem] leading-[1.12] font-extrabold tracking-tight text-ink sm:text-5xl">
               About our {service.name.toLowerCase()}
             </h2>
-            {(service.description || service.summary).split(/\n{2,}/).map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
+            <DescriptionBody text={service.description || service.summary} />
           </div>
           {service.benefits.length > 0 && (
             <Card data-reveal="right" className="h-fit gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
@@ -166,6 +258,11 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
         <section className="bg-ice py-20 sm:py-28">
           <Container>
             <SectionHeading title={<>Prices</>} intro="Fixed, transparent pricing. Your engineer confirms the final price at a free survey." />
+            <p className="mt-4 text-center">
+              <Link href="/air-conditioning-cost" className="font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4 hover:decoration-brand-700">
+                What changes the price? Read our price guide
+              </Link>
+            </p>
             <ul className="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {service.pricing.map((p, i) => (
                 <li key={p.tierCode} data-reveal="pop" style={revealDelay((i % 3) * 110)}>
@@ -224,8 +321,31 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
         </section>
       )}
 
+      {work.length > 0 && (
+        <section className="bg-white py-20 sm:py-24" aria-labelledby="service-work">
+          <Container>
+            <SectionHeading
+              title={<span id="service-work">Recent {service.name.toLowerCase()} jobs</span>}
+              intro="Real jobs, photographed when they were finished, with where they are and what was fitted."
+            />
+            <ul className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {work.map((p, i) => (
+                <li key={p.slug} data-reveal="up" style={revealDelay((i % 3) * 110)}>
+                  <ProjectCard project={p} detailed />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-10 text-center">
+              <Link href="/our-work" className="font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4 hover:decoration-brand-700">
+                See all our work
+              </Link>
+            </p>
+          </Container>
+        </section>
+      )}
+
       {service.areas.length > 0 && (
-        <section className="bg-white py-20 sm:py-24">
+        <section className="bg-ice py-20 sm:py-24">
           <Container>
             <SectionHeading title={<>Where we offer {service.name.toLowerCase()}</>} />
             <ul className="mt-10 flex flex-wrap justify-center gap-3">
