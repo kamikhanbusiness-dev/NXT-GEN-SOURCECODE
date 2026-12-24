@@ -20,7 +20,8 @@ export type SceneName = "remote" | "angled" | "outdoor" | "service" | "van" | "o
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <figure className="group relative overflow-hidden rounded-[1.25rem] bg-white shadow-[0_24px_60px_-20px_rgba(28,32,51,0.45)] ring-1 ring-black/5">
+    <figure className="group relative rounded-[2rem] bg-white/80 p-2 shadow-lift ring-1 ring-navy-900/8">
+      <div className="overflow-hidden rounded-[1.5rem]">
       <svg viewBox="0 0 600 640" className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]" role="img" aria-label={label}>
         <defs>
           <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1">
@@ -51,6 +52,7 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
         </defs>
         {children}
       </svg>
+    </div>
     </figure>
   );
 }

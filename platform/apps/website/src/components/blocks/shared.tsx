@@ -49,14 +49,15 @@ export function BlockArt({ media, priority }: { media: BlockMedia; priority?: bo
   }
   if (media.kind === "map") {
     return (
-      <div className="overflow-hidden rounded-[1.25rem] shadow-[0_24px_60px_-20px_rgba(28,32,51,0.45)]">
-        <div className="aspect-[4/3]">
+      <div className="rounded-[2rem] bg-white/80 p-2 shadow-lift ring-1 ring-navy-900/8">
+        <div className="aspect-[4/3] overflow-hidden rounded-[1.5rem]">
           <CoverageMap />
         </div>
       </div>
     );
   }
   return (
+    <div className="rounded-[2rem] bg-white/80 p-2 shadow-lift ring-1 ring-navy-900/8">
     <Image
       src={media.url}
       alt={media.alt}
@@ -64,8 +65,9 @@ export function BlockArt({ media, priority }: { media: BlockMedia; priority?: bo
       height={media.height ?? 900}
       priority={priority}
       sizes="(min-width: 1024px) 45vw, 100vw"
-      className="h-auto w-full rounded-[1.25rem] object-cover shadow-[0_24px_60px_-20px_rgba(28,32,51,0.45)]"
+      className="h-auto w-full rounded-[1.5rem] object-cover"
     />
+    </div>
   );
 }
 

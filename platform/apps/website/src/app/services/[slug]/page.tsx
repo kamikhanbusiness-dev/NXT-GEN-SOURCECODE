@@ -3,9 +3,9 @@ import { getService, getServices, getSite } from "@/lib/cms/queries";
 import { buildMetadata } from "@/lib/cms/metadata";
 import { formatFrom } from "@/lib/cms/format";
 import { Icon } from "@/components/ui/icon";
-import { Container, SectionHeading, revealDelay } from "@/components/ui/primitives";
+import { ButtonLink, Container, SectionHeading, revealDelay } from "@/components/ui/primitives";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Scene, type SceneName } from "@/components/illustrations/Scenes";
 import { DetailHero, breadcrumbJsonLd } from "@/components/blocks/DetailHero";
 import { CtaBlock } from "@/components/blocks/ContentBlocks";
@@ -112,8 +112,8 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
       >
         <p>{service.summary}</p>
         {from && (
-          <p className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2 text-base font-bold text-white">
-            Prices from <span className="text-brand-300">{from}</span>
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink/75 shadow-xs ring-1 ring-navy-900/10">
+            Prices from <span className="font-semibold text-navy-900 tabular-nums">{from}</span>
           </p>
         )}
       </DetailHero>
@@ -129,15 +129,17 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
             ))}
           </div>
           {service.benefits.length > 0 && (
-            <Card data-reveal="right" className="h-fit gap-0 rounded-2xl bg-ice p-8 text-base ring-0">
-              <CardTitle>
-                <h2 className="font-display text-2xl font-bold">Why choose us</h2>
-              </CardTitle>
-              <ul className="mt-6 space-y-4">
+            <Card data-reveal="right" className="h-fit gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
+              <CardHeader className="border-b border-navy-900/[0.06] bg-slate-50/70 px-6 py-4 [.border-b]:pb-4">
+                <CardTitle>
+                  <h2 className="font-display text-lg font-semibold text-navy-900">Why choose us</h2>
+                </CardTitle>
+              </CardHeader>
+              <ul className="space-y-3.5 px-6 py-6">
                 {service.benefits.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-lg">
-                    <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-accent-600 text-white">
-                      <Icon name="check" className="size-3.5" strokeWidth={3} />
+                  <li key={b} className="flex items-start gap-3 text-base text-ink/85">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md bg-secondary text-white">
+                      <Icon name="check" className="size-3" strokeWidth={3} />
                     </span>
                     {b}
                   </li>
@@ -155,29 +157,48 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
             <ul className="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {service.pricing.map((p, i) => (
                 <li key={p.tierCode} data-reveal="pop" style={revealDelay((i % 3) * 110)}>
-                  <Card className={`h-full gap-0 rounded-2xl p-8 text-base ring-0 ${p.isDefault ? "ring-2 ring-brand-400" : ""}`}>
-                    <CardHeader className="gap-2 px-0">
-                      {p.isDefault && <Badge className="w-fit">Most popular</Badge>}
-                      <CardTitle>
-                        <h3 className="font-display text-2xl font-bold">{p.name}</h3>
-                      </CardTitle>
-                      {p.description && <CardDescription className="text-base">{p.description}</CardDescription>}
+                  <Card
+                    data-spotlight
+                    className={`h-full gap-0 rounded-2xl py-0 text-base ${p.isDefault ? "shadow-panel ring-2 ring-secondary" : "shadow-xs ring-navy-900/[0.08]"}`}
+                  >
+                    <CardHeader className="gap-1.5 px-6 pt-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <CardTitle>
+                          <h3 className="font-display text-lg font-semibold text-navy-900">{p.name}</h3>
+                        </CardTitle>
+                        {p.isDefault && (
+                          <Badge variant="outline" className="h-6 shrink-0 border-secondary/25 bg-brand-50 px-2 text-xs font-semibold text-brand-700">
+                            Most popular
+                          </Badge>
+                        )}
+                      </div>
+                      {p.description && <CardDescription className="text-[0.9375rem]">{p.description}</CardDescription>}
                     </CardHeader>
-                    <p className="mt-4 font-display text-4xl font-extrabold text-navy-900">
-                      {p.unit === "from" && <span className="mr-1 text-lg font-semibold text-ink/70">from</span>}
-                      {formatFrom(p.amountMinor, p.currency)}
-                      {p.maxAmountMinor && <> – {formatFrom(p.maxAmountMinor, p.currency)}</>}
-                      {unitLabel[p.unit] && p.unit !== "from" && <span className="ml-1 text-lg font-semibold text-ink/70">{unitLabel[p.unit]}</span>}
-                    </p>
-                    {p.features.length > 0 && (
-                      <ul className="mt-6 space-y-2">
-                        {p.features.map((f) => (
-                          <li key={f} className="flex items-center gap-2">
-                            <Icon name="check" className="size-5 text-brand-500" strokeWidth={3} /> {f}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <CardContent className="flex-1 px-6 pt-5 pb-6">
+                      <p className="flex flex-wrap items-baseline gap-x-1.5 font-display text-navy-900 tabular-nums">
+                        {p.unit === "from" && <span className="text-sm font-medium text-muted-foreground">from</span>}
+                        <span className="text-[2rem] leading-none font-bold tracking-[-0.03em]">
+                          {formatFrom(p.amountMinor, p.currency)}
+                          {p.maxAmountMinor && <span className="text-navy-900/40"> – </span>}
+                          {p.maxAmountMinor && formatFrom(p.maxAmountMinor, p.currency)}
+                        </span>
+                        {unitLabel[p.unit] && p.unit !== "from" && <span className="text-sm font-medium text-muted-foreground">{unitLabel[p.unit]}</span>}
+                      </p>
+                      {p.features.length > 0 && (
+                        <ul className="mt-6 space-y-2.5 border-t border-navy-900/[0.06] pt-5 text-[0.9375rem] text-ink/85">
+                          {p.features.map((f) => (
+                            <li key={f} className="flex items-center gap-2.5">
+                              <Icon name="check" className="size-4 text-secondary" strokeWidth={2.75} /> {f}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </CardContent>
+                    <CardFooter className="rounded-none border-t border-navy-900/[0.06] bg-slate-50/70 px-6 py-4">
+                      <ButtonLink href="/get-a-quote" variant={p.isDefault ? "primary" : "secondary"} icon="arrowRight" className="w-full">
+                        Get my exact price
+                      </ButtonLink>
+                    </CardFooter>
                   </Card>
                 </li>
               ))}
@@ -195,9 +216,9 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
                 <li key={a.slug}>
                   <a
                     href={`/areas/${a.slug}`}
-                    className="flex min-h-11 items-center gap-2 rounded-full bg-ice px-5 text-base font-medium text-navy-900 ring-1 ring-black/5 transition-all hover:-translate-y-0.5 hover:bg-brand-400 hover:text-white"
+                    className="flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[0.9375rem] font-medium text-navy-900 shadow-xs ring-1 ring-navy-900/10 transition-colors ring-inset hover:bg-slate-50 hover:ring-navy-900/20"
                   >
-                    <Icon name="mapPin" className="size-4" /> {a.name}
+                    <Icon name="mapPin" className="size-4 text-accent-600" /> {a.name}
                   </a>
                 </li>
               ))}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui/primitives";
+import { GridPattern } from "@/components/magicui/grid-pattern";
 
 /** Hero for generated detail pages (service, area, post): breadcrumb trail, H1, intro, art. */
 export function DetailHero({
@@ -18,10 +19,12 @@ export function DetailHero({
   actions?: boolean;
 }) {
   return (
-    <section className={`pt-header overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-ice"}`}>
+    <section className={`pt-header relative isolate overflow-hidden pb-16 sm:pb-24 ${tone === "ice" ? "bg-ice" : "bg-ice"}`}>
+        <GridPattern width={56} height={56} className="-z-10 stroke-navy-900/[0.05] [mask-image:radial-gradient(ellipse_60%_70%_at_30%_30%,#000_20%,transparent_100%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-[10%] -z-10 h-80 w-[min(48rem,110vw)] rounded-full bg-(--vibe-glow) opacity-[0.16] blur-3xl" />
       <Container className={art ? "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : "max-w-3xl"}>
         <div className="min-w-0 animate-slide-left">
-          <nav aria-label="Breadcrumb" className="mb-6 text-base text-ink/70">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink/70">
             <ol className="flex flex-wrap items-center gap-2">
               {crumbs.map((c, i) => (
                 <li key={c.label} className="flex items-center gap-2">
@@ -39,10 +42,10 @@ export function DetailHero({
               ))}
             </ol>
           </nav>
-          <h1 className="font-display text-[clamp(2rem,10.5vw,2.5rem)] leading-[1.1] font-extrabold tracking-tight sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
+          <h1 className="font-display text-[clamp(2rem,10.5vw,2.5rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance text-navy-900 sm:text-6xl [&_em]:text-accent-600 [&_em]:not-italic">
             {title}
           </h1>
-          {children && <div className="mt-7 space-y-5 text-lg leading-relaxed text-ink/85 sm:text-xl">{children}</div>}
+          {children && <div className="mt-6 space-y-5 text-lg leading-relaxed text-ink/75 sm:text-xl">{children}</div>}
           {actions && (
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <ButtonLink href="/get-a-quote" size="lg">

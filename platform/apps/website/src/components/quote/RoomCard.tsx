@@ -5,7 +5,8 @@ import { keysOf, type InsulationLevel, type RoomType, type SunExposure, type Uni
 import { fromMetres, roomLoadWatts, sizeUnits, type LengthUnit } from "@/lib/quote/calc";
 import { usePricing } from "./PricingProvider";
 import { Icon } from "@/components/ui/icon";
-import { Field, TextInput, inputClass } from "@/components/forms/fields";
+import { Field, TextInput } from "@/components/forms/fields";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OptionCards, Segmented } from "./OptionCards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -93,17 +94,17 @@ export function RoomCard({
   const useEstimate = () => onChange(room.size ? { measured: false, ...presetDims(room.size, unit) } : { measured: false, length: "", width: "" });
 
   return (
-    <Card role="group" aria-label={title} className="animate-fade-up gap-0 rounded-3xl py-0 text-base shadow-sm ring-black/10">
-      <CardHeader className="flex items-center gap-3 rounded-none border-b bg-muted px-5 py-3 [.border-b]:pb-3">
-        <span className="grid size-8 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">{index + 1}</span>
+    <Card role="group" aria-label={title} className="animate-fade-up gap-0 rounded-xl py-0 text-base shadow-xs ring-navy-900/[0.08]">
+      <CardHeader className="flex items-center gap-3 rounded-none border-b border-navy-900/[0.06] bg-slate-50/70 px-4 py-2.5 sm:px-5 [.border-b]:pb-2.5">
+        <span className="grid size-7 place-items-center rounded-md bg-navy-900 text-xs font-semibold text-white tabular-nums">{index + 1}</span>
         <CardTitle className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-base font-bold text-navy-900">{title}</h3>
+          <h3 className="truncate font-display text-[0.9375rem] font-semibold text-navy-900">{title}</h3>
         </CardTitle>
         {canRemove && (
           <button
             type="button"
             onClick={onRemove}
-            className="flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-slate-500 transition-colors hover:bg-accent-600/10 hover:text-accent-700"
+            className="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-slate-500 transition-colors hover:bg-accent-600/[0.08] hover:text-accent-700"
           >
             <Icon name="trash" className="size-4" /> Remove
           </button>
@@ -113,13 +114,18 @@ export function RoomCard({
       <CardContent className="grid gap-5 p-5 sm:p-6">
         <Field label="Room type">
           {(a) => (
-            <select {...a} value={room.type} onChange={(e) => onChange({ type: e.target.value as RoomType })} className={inputClass()}>
-              {keysOf(P.roomTypes).map((k) => (
-                <option key={k} value={k}>
-                  {P.roomTypes[k].label}
-                </option>
-              ))}
-            </select>
+            <Select value={room.type} onValueChange={(v) => onChange({ type: v as RoomType })}>
+              <SelectTrigger {...a}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {keysOf(P.roomTypes).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {P.roomTypes[k].label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         </Field>
 
@@ -177,7 +183,7 @@ export function RoomCard({
           </div>
         )}
 
-        <div className="rounded-2xl border border-slate-200">
+        <div className="rounded-xl border border-border">
           <button
             type="button"
             onClick={() => setTuneOpen((o) => !o)}
@@ -186,8 +192,8 @@ export function RoomCard({
             className="flex w-full items-center gap-3 px-4 py-3 text-left"
           >
             <span className="flex-1">
-              <span className="block text-sm font-semibold text-navy-900">Fine-tune this room <span className="font-normal text-slate-500">(optional)</span></span>
-              {!tuneOpen && <span className="block text-xs text-slate-500">{tuneSummary}</span>}
+              <span className="block text-sm font-semibold text-navy-900">Fine-tune this room <span className="font-normal text-slate-600">(optional)</span></span>
+              {!tuneOpen && <span className="block text-xs text-slate-600">{tuneSummary}</span>}
             </span>
             <Icon name="chevronDown" className={`size-5 text-slate-500 transition-transform ${tuneOpen ? "rotate-180" : ""}`} />
           </button>
@@ -209,8 +215,8 @@ export function RoomCard({
                 options={keysOf(P.cooling.sunExposure).map((k) => ({ value: k, label: P.cooling.sunExposure[k].label, title: P.cooling.sunExposure[k].hint }))}
               />
               <fieldset>
-                <legend className="mb-1.5 text-sm font-semibold text-navy-900">People</legend>
-                <div className="flex items-center rounded-xl bg-slate-100 p-1">
+                <legend className="mb-1.5 text-sm font-medium text-navy-900">People</legend>
+                <div className="flex items-center rounded-lg bg-slate-100 p-1 ring-1 ring-navy-900/[0.04] ring-inset">
                   <button
                     type="button"
                     aria-label="Fewer people"
@@ -241,7 +247,7 @@ export function RoomCard({
         {/* Live per-room result */}
         <div
           aria-live="polite"
-          className={`grid grid-cols-3 gap-px overflow-hidden rounded-2xl transition-colors ${load ? "bg-brand-200" : "bg-slate-200"}`}
+          className={`grid grid-cols-3 gap-px overflow-hidden rounded-xl border transition-colors ${load ? "border-brand-200 bg-brand-200" : "border-border bg-border"}`}
         >
           {[
             { icon: "ruler" as const, label: "Floor area", value: load ? `${load.areaM2.toFixed(1)} m²` : "—" },
@@ -254,11 +260,11 @@ export function RoomCard({
             { icon: "snowflake" as const, label: "Suggested unit", value: units.length ? units.map((u) => `${u.toFixed(1)}kW`).join(" + ") : "—" },
           ].map((s) => (
             <div key={s.label} className={`px-3 py-3 sm:px-4 ${load ? "bg-brand-50" : "bg-slate-50"}`}>
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                 <Icon name={s.icon} className="size-3.5" /> {s.label}
               </span>
-              <span className="mt-1 block font-display text-base font-bold text-navy-900 sm:text-lg">{s.value}</span>
-              {s.sub && <span className="block text-xs text-slate-500">{s.sub}</span>}
+              <span className="mt-1 block font-display text-base font-semibold text-navy-900 tabular-nums sm:text-lg">{s.value}</span>
+              {s.sub && <span className="block text-xs text-slate-600">{s.sub}</span>}
             </div>
           ))}
         </div>

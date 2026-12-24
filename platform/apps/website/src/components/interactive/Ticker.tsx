@@ -13,9 +13,9 @@ export function Ticker({ messages }: { messages: string[] }) {
   }, [messages.length]);
 
   return (
-    <div className="overflow-hidden bg-accent-600 text-white" aria-live="off">
-      <p key={i} className="flex h-14 animate-ticker items-center justify-center gap-3 text-lg font-medium sm:text-xl">
-        <Icon name="check" className="size-6 text-brand-300" strokeWidth={3} />
+    <div className="overflow-hidden border-y border-white/5 bg-navy-900 text-white" aria-live="off">
+      <p key={i} className="flex h-11 animate-ticker items-center justify-center gap-2.5 text-[0.9375rem] font-medium tracking-[-0.005em] text-white/90">
+        <span className="grid size-5 place-items-center rounded-full bg-brand-400/15 ring-1 ring-brand-400/30"><Icon name="check" className="size-3 text-brand-300" strokeWidth={3} /></span>
         {messages[i]}
       </p>
     </div>

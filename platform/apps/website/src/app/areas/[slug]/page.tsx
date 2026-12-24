@@ -109,8 +109,8 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
           <Container>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {summary.highlights.map((h, i) => (
-                <li key={h} data-reveal="pop" style={revealDelay(i * 90)} className="flex items-center gap-3 rounded-2xl bg-ice p-5 text-lg font-medium">
-                  <Icon name="check" className="size-6 text-brand-500" strokeWidth={3} /> {h}
+                <li key={h} data-reveal="pop" style={revealDelay(i * 90)} className="flex items-center gap-3 rounded-xl bg-white p-4 text-base font-medium text-navy-900 shadow-xs ring-1 ring-navy-900/[0.08]">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md bg-secondary text-white"><Icon name="check" className="size-3.5" strokeWidth={3} /></span> {h}
                 </li>
               ))}
             </ul>

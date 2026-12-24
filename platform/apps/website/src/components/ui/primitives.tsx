@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
 import { Button as UiButton } from "./button";
+import { BlurFade } from "@/components/magicui/blur-fade";
 
 export function Container({ className = "", children }: { className?: string; children: ReactNode }) {
   return <div className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10 ${className}`}>{children}</div>;
@@ -21,7 +22,7 @@ const toShadcn = ({ variant = "primary", size = "md" }: ButtonStyle) => ({
 });
 
 function ButtonIcon({ name }: { name?: IconName }) {
-  return name ? <Icon name={name} className="size-5 transition-transform group-hover/button:translate-x-1" /> : null;
+  return name ? <Icon name={name} className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5" strokeWidth={2.25} /> : null;
 }
 
 /** Pill button rendered as a link (Next <Link> for internal routes, <a> for tel:/mailto:). */
@@ -70,17 +71,19 @@ export function SectionHeading({
   as?: "h1" | "h2";
 }) {
   return (
-    <div data-reveal="up" className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
-      {eyebrow && <p className={`mb-3 font-display text-base font-semibold sm:text-lg ${light ? "text-brand-100" : "text-navy-800"}`}>{eyebrow}</p>}
+    <BlurFade inView direction="up" offset={10} className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
+      {eyebrow && (
+        <p className={`mb-4 text-sm font-semibold tracking-[0.12em] uppercase ${light ? "text-brand-300" : "text-accent-700"}`}>{eyebrow}</p>
+      )}
       <Tag
-        className={`font-display text-[2rem] leading-[1.15] font-extrabold tracking-tight sm:text-[2.75rem] [&_em]:not-italic ${
-          light ? "text-white [&_em]:text-navy-900" : "[&_em]:text-accent-600"
+        className={`font-display text-[2.15rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl [&_em]:not-italic ${
+          light ? "text-white [&_em]:text-brand-300" : "[&_em]:text-accent-600"
         }`}
       >
         {title}
       </Tag>
-      {intro && <p className={`mt-5 text-lg leading-relaxed ${light ? "text-white/90" : "text-ink/80"}`}>{intro}</p>}
-    </div>
+      {intro && <p className={`mt-5 text-lg leading-relaxed sm:text-xl ${light ? "text-white/80" : "text-ink/70"}`}>{intro}</p>}
+    </BlurFade>
   );
 }
 

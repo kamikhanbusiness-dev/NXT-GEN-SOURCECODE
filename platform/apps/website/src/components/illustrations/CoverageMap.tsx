@@ -29,7 +29,7 @@ const roads = [
 
 export function CoverageMap() {
   return (
-    <div className="relative min-h-64 bg-[#eef3e8]">
+    <div className="relative h-full min-h-64 bg-[#eef3e8]">
       <svg viewBox="0 0 800 380" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of our Nottinghamshire service area">
         {/* parks & water */}
         <ellipse cx="560" cy="250" rx="90" ry="40" fill="#d5e8c7" />

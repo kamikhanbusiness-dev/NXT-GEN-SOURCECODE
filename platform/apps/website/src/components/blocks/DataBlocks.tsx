@@ -13,6 +13,7 @@ import { CountUp } from "@/components/interactive/CountUp";
 import { ReviewSlider } from "@/components/interactive/ReviewSlider";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { Emphasis, fillRating } from "./shared";
 import { CmsImage } from "@/components/ui/cms-image";
 
@@ -52,18 +53,14 @@ export async function ServicesBlock({ block }: { block: B<"services"> }) {
           {services.map((s, i) => {
             const from = formatFrom(s.fromPriceMinor, s.currency);
             return (
-              <li
-                key={s.slug}
-                data-reveal="up"
-                style={revealDelay((i % 3) * 120)}
-                className="w-full sm:w-[calc(50%-0.875rem)] lg:w-[calc((100%-3.5rem)/3)]"
-              >
+              <li key={s.slug} className="w-full sm:w-[calc(50%-0.875rem)] lg:w-[calc((100%-3.5rem)/3)]">
+                <BlurFade inView direction="up" offset={14} delay={(i % 3) * 0.08} className="h-full">
                 <Link
                   href={`/services/${s.slug}`}
                   className="group block h-full rounded-card focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
                 >
-                  <Card className="h-full gap-0 rounded-card bg-white p-7 text-base shadow-soft ring-1 ring-navy-900/6 transition-[translate,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:shadow-lift group-hover:ring-brand-400/60 has-data-[slot=card-footer]:pb-7 sm:p-8 sm:has-data-[slot=card-footer]:pb-8">
-                    <span className="grid size-14 place-items-center rounded-2xl bg-ice-200 text-accent-600 transition-colors duration-200 group-hover:bg-accent-600 group-hover:text-white">
+                  <Card data-spotlight className="h-full gap-0 rounded-card bg-white p-7 text-base shadow-soft ring-1 ring-navy-900/6 transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift has-data-[slot=card-footer]:pb-7 sm:p-8 sm:has-data-[slot=card-footer]:pb-8">
+                    <span className="grid size-14 place-items-center rounded-2xl bg-ice-200 text-accent-600 ring-1 ring-navy-900/5 transition-[background-color,color,rotate,scale] duration-300 group-hover:scale-105 group-hover:rotate-[-4deg] group-hover:bg-accent-600 group-hover:text-white">
                       <Icon name={serviceIcon(s.icon)} className="size-7" strokeWidth={1.6} />
                     </span>
                     <CardHeader className="mt-6 gap-2.5 px-0">
@@ -80,12 +77,16 @@ export async function ServicesBlock({ block }: { block: B<"services"> }) {
                       ) : (
                         <span />
                       )}
-                      <span className="flex items-center gap-1 font-bold text-accent-700">
-                        More <Icon name="arrowRight" className="size-5 transition-transform group-hover:translate-x-1" />
+                      <span className="flex items-center gap-2 font-bold text-accent-700">
+                        More
+                        <span className="grid size-9 place-items-center rounded-full bg-accent-600/10 transition-colors duration-300 group-hover:bg-accent-600 group-hover:text-white">
+                          <Icon name="arrowRight" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                        </span>
                       </span>
                     </CardFooter>
                   </Card>
                 </Link>
+                </BlurFade>
               </li>
             );
           })}
@@ -108,14 +109,14 @@ export async function ServiceDetailsBlock({ block }: { block: B<"service_details
             <Container className={`grid items-center gap-12 lg:gap-16 ${reverse ? "lg:grid-cols-[1fr_1.35fr]" : "lg:grid-cols-[1.35fr_1fr]"}`}>
               <div data-reveal={reverse ? "right" : "left"} className={reverse ? "lg:order-2" : ""}>
                 <h2 className="font-display text-[2.25rem] leading-[1.12] font-extrabold tracking-tight sm:text-5xl">{s.name}</h2>
-                <div className="mt-7 space-y-6 text-lg leading-relaxed text-ink/85 sm:text-xl">
+                <div className="mt-6 space-y-6 text-lg leading-relaxed text-ink/75">
                   <p>{s.description || s.summary}</p>
                   {s.benefits.length > 0 && (
                     <ul className="grid gap-3 sm:grid-cols-2">
                       {s.benefits.map((b) => (
-                        <li key={b} className="flex items-start gap-3 text-lg">
-                          <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-accent-600 text-white">
-                            <Icon name="check" className="size-3.5" strokeWidth={3} />
+                        <li key={b} className="flex items-start gap-3 text-base text-ink/85">
+                          <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-md bg-secondary text-white">
+                            <Icon name="check" className="size-3" strokeWidth={3} />
                           </span>
                           {b}
                         </li>
@@ -123,13 +124,13 @@ export async function ServiceDetailsBlock({ block }: { block: B<"service_details
                     </ul>
                   )}
                   {from && (
-                    <p className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-2 text-base font-bold text-white">
-                      Prices from <span className="text-brand-300">{from}</span>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink/75 shadow-xs ring-1 ring-navy-900/10">
+                      Prices from <span className="font-semibold text-navy-900 tabular-nums">{from}</span>
                     </p>
                   )}
                 </div>
-                <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-                  <ButtonLink href="/get-a-quote" size="lg">
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                  <ButtonLink href="/get-a-quote" size="lg" icon="arrowRight">
                     Get a quote
                   </ButtonLink>
                   <ButtonLink href={`/services/${s.slug}`} variant="secondary" size="lg">
@@ -191,7 +192,7 @@ export function FaqSection({
 }) {
   if (list.length === 0) return null;
   return (
-    <section id={id} className="bg-white py-section">
+    <section id={id} className="bg-ice py-section">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -202,31 +203,32 @@ export function FaqSection({
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <div>
           <SectionHeading align="left" title={<Emphasis text={title} />} intro={intro || undefined} />
-          <div data-reveal="up" className="mt-8 flex flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
             <ButtonLink href="/get-a-quote">Get a quote</ButtonLink>
             <ButtonLink href={site.phoneHref} variant="secondary">
               Call {site.phone}
             </ButtonLink>
           </div>
         </div>
-        <Accordion type="single" collapsible defaultValue="faq-0" className="gap-4">
+        <BlurFade inView direction="up" offset={12} delay={0.1}>
+        <Accordion type="single" collapsible defaultValue="faq-0" className="gap-3">
           {list.map((f, i) => (
             <AccordionItem
               key={f.q}
               value={`faq-${i}`}
-              data-reveal="up"
-              style={revealDelay(i * 70)}
-              className="rounded-2xl bg-muted px-6 transition-colors not-last:border-b-0 data-[state=open]:bg-ice"
+              data-spotlight
+              className="rounded-2xl bg-white px-6 ring-1 ring-navy-900/6 transition-shadow not-last:border-b-0 data-[state=open]:shadow-soft"
             >
-              <AccordionTrigger className="items-center gap-4 py-5 font-display text-lg font-bold text-navy-900 hover:no-underline **:data-[slot=accordion-trigger-icon]:size-6 **:data-[slot=accordion-trigger-icon]:text-primary">
+              <AccordionTrigger className="items-center gap-4 py-5 font-display text-lg font-bold text-navy-900 hover:no-underline **:data-[slot=accordion-trigger-icon]:size-6 **:data-[slot=accordion-trigger-icon]:text-accent-600">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent forceMount className="pb-6 text-lg leading-relaxed text-foreground/85">
+              <AccordionContent forceMount className="pb-6 text-lg leading-relaxed text-ink/75">
                 {f.a}
               </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
+        </BlurFade>
       </Container>
     </section>
   );
@@ -248,36 +250,36 @@ export async function AreasBlock({ block }: { block: B<"areas"> }) {
                 href={`/areas/${a.slug}`}
                 className="block h-full rounded-2xl focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none"
               >
-                <Card className="h-full gap-0 rounded-2xl bg-muted p-8 text-base ring-0 transition-all duration-300 group-target:ring-4 group-target:ring-primary group-hover:-translate-y-1.5 group-hover:bg-white group-hover:shadow-xl group-hover:ring-2 group-hover:ring-brand-400">
+                <Card data-spotlight className="h-full gap-0 rounded-2xl bg-white p-7 text-base shadow-xs ring-navy-900/[0.08] transition-[translate,box-shadow] duration-300 group-target:ring-2 group-target:ring-secondary group-hover:-translate-y-1 group-hover:shadow-lift">
                   <div className="flex items-center gap-4">
-                    <span className="grid size-14 shrink-0 place-items-center rounded-full bg-accent-600 text-white transition-transform group-hover:scale-110">
-                      <Icon name="mapPin" className="size-7" />
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white text-accent-600 shadow-xs transition-colors duration-300 group-hover:border-accent-600 group-hover:bg-accent-600 group-hover:text-white">
+                      <Icon name="mapPin" className="size-5" />
                     </span>
                     <div>
                       <CardTitle>
-                        <h2 className="font-display text-2xl font-bold">{a.name}</h2>
+                        <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-navy-900">{a.name}</h2>
                       </CardTitle>
                       {a.driveTime && (
-                        <p className="flex items-center gap-1.5 text-ink/70">
-                          <Icon name="clock" className="size-4" /> {a.driveTime}
+                        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                          <Icon name="clock" className="size-3.5" /> {a.driveTime}
                         </p>
                       )}
                     </div>
                   </div>
-                  <p className="mt-5 flex-1 text-lg leading-relaxed text-ink/85">{a.intro}</p>
+                  <p className="mt-5 flex-1 text-[0.9375rem] leading-relaxed text-ink/75">{a.intro}</p>
                   {a.highlights.length > 0 && (
                     <ul className="mt-5 space-y-2">
                       {a.highlights.map((h) => (
-                        <li key={h} className="flex items-center gap-2 font-medium">
-                          <Icon name="check" className="size-5 text-brand-500" strokeWidth={3} /> {h}
+                        <li key={h} className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-navy-900">
+                          <Icon name="check" className="size-4 text-secondary" strokeWidth={2.75} /> {h}
                         </li>
                       ))}
                     </ul>
                   )}
                   {a.postcodePrefixes.length > 0 && (
-                    <div className="mt-6 flex flex-wrap gap-2 border-t border-black/10 pt-5">
+                    <div className="mt-6 flex flex-wrap gap-1.5 border-t border-navy-900/[0.06] pt-5">
                       {a.postcodePrefixes.map((p) => (
-                        <Badge key={p} className="h-7 bg-navy-900 px-3 text-sm font-bold text-white">
+                        <Badge key={p} variant="outline" className="h-6 border-navy-900/10 bg-slate-50 px-2 font-mono text-xs font-semibold text-navy-900">
                           {p}
                         </Badge>
                       ))}
@@ -310,20 +312,20 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
           {cards.map((c, i) => {
             const body = (
               <>
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-accent-600 text-white transition-transform group-hover:scale-110">
-                  <Icon name={c.icon} className="size-6" />
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white text-accent-600 shadow-xs transition-colors duration-300 group-hover:border-accent-600 group-hover:bg-accent-600 group-hover:text-white">
+                  <Icon name={c.icon} className="size-5" />
                 </span>
                 <span>
-                  <span className="block font-display font-bold text-navy-900">{c.label}</span>
-                  <span className="block text-ink/80">{c.value}</span>
+                  <span className="block text-sm text-muted-foreground">{c.label}</span>
+                  <span className="block font-semibold text-navy-900">{c.value}</span>
                 </span>
               </>
             );
-            const cls = "group flex items-center gap-5 rounded-2xl bg-ice p-5 transition-all";
+            const cls = "group flex items-center gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-navy-900/[0.08] transition-[translate,box-shadow]";
             return (
               <li key={c.label} data-reveal="left" style={revealDelay(i * 90)}>
                 {c.href ? (
-                  <a href={c.href} className={`${cls} hover:-translate-y-0.5 hover:bg-ice hover:shadow-md`}>
+                  <a href={c.href} data-spotlight className={`${cls} hover:-translate-y-0.5 hover:shadow-soft`}>
                     {body}
                   </a>
                 ) : (
@@ -335,16 +337,16 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
         </ul>
 
         {block.showForm && (
-          <Card data-reveal="right" className="gap-0 rounded-[1.5rem] bg-mist p-6 text-base ring-0 sm:p-10">
-            <CardHeader className="gap-2 px-0">
+          <Card data-reveal="right" className="gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
+            <CardHeader className="gap-1.5 border-b border-navy-900/[0.06] bg-slate-50/70 px-6 py-5 sm:px-8 [.border-b]:pb-5">
               <CardTitle>
-                <h2 className="font-display text-3xl font-extrabold">
+                <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-navy-900">
                   <Emphasis text={block.title} />
                 </h2>
               </CardTitle>
               {block.intro && <CardDescription className="text-base">{block.intro}</CardDescription>}
             </CardHeader>
-            <CardContent className="px-0">
+            <CardContent className="px-6 py-6 sm:px-8 sm:py-7">
               <ContactForm />
             </CardContent>
           </Card>
