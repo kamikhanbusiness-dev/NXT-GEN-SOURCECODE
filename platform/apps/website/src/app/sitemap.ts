@@ -7,8 +7,10 @@ import { getSite, getSitemap } from "@/lib/cms/queries";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [site, entries] = await Promise.all([getSite(), getSitemap()]);
-  return entries.map((e) => ({
-    url: `${site.url}${e.path === "/" ? "" : e.path}`,
-    lastModified: e.lastModified,
-  }));
+  // Code-built pages the CMS sitemap doesn't know about.
+  const built = ["/air-conditioning-cost"].filter((path) => !entries.some((e) => e.path === path));
+  return [
+    ...entries.map((e) => ({ url: `${site.url}${e.path === "/" ? "" : e.path}`, lastModified: e.lastModified })),
+    ...built.map((path) => ({ url: `${site.url}${path}` })),
+  ];
 }

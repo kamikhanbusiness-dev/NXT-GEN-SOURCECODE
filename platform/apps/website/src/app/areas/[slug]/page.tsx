@@ -62,7 +62,8 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
             serviceType: "Air conditioning installation, servicing and repair",
             url: `${site.url}${path}`,
             provider: { "@id": `${site.url}/#business` },
-            areaServed: { "@type": "City", name: area.name, ...(area.postcodePrefixes.length ? { postalCode: area.postcodePrefixes.join(", ") } : {}) },
+            // Place, not City (several towns aren't cities; postalCode isn't a City property).
+            areaServed: { "@type": "Place", name: area.name },
           },
           breadcrumbJsonLd(site.url, [
             { name: "Home", path: "/" },
@@ -162,7 +163,7 @@ async function AreaPageContent({ params }: { params: PageProps<"/areas/[slug]">[
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {localWork.map((p, i) => (
                 <li key={p.slug} data-reveal="up" style={revealDelay((i % 3) * 110)}>
-                  <ProjectCard project={p} />
+                  <ProjectCard project={p} detailed />
                 </li>
               ))}
             </ul>
