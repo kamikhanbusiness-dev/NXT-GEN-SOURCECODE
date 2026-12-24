@@ -25,7 +25,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "group/select flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-white px-3.5 text-left text-base whitespace-nowrap text-navy-900 shadow-xs transition-[border-color,box-shadow] outline-none hover:border-navy-900/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[placeholder]:text-slate-400 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/40 md:text-[0.9375rem] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
+        "group/select flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-white px-3.5 text-left text-base whitespace-nowrap text-navy-900 shadow-xs transition-[border-color,box-shadow] outline-none hover:border-navy-900/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[placeholder]:text-slate-500 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/40 md:text-[0.9375rem] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
         className
       )}
       {...props}
