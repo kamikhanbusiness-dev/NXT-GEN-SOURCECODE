@@ -178,9 +178,10 @@ function HeaderView({ pathname }: { pathname: string }) {
 
             <a href={site.phoneHref} aria-label={`Call us today on ${site.phone}`} className="group hidden items-center gap-3 text-white lg:flex" onMouseEnter={scheduleClose}>
               <Icon name="phone" className="size-8 text-brand-400 transition-transform group-hover:rotate-12" strokeWidth={1.5} />
-              <span className="hidden leading-tight whitespace-nowrap min-[1440px]:block">
-                <span className="block text-sm font-medium">Call Us Today</span>
-                <span className="block text-xl font-bold tracking-wide">{site.phone}</span>
+              {/* The number from laptop width (1280), the label only once there is room for it (1440). */}
+              <span className="hidden leading-tight whitespace-nowrap xl:block">
+                <span className="hidden text-sm font-medium min-[1440px]:block">Call Us Today</span>
+                <span className="block text-lg font-bold tracking-wide min-[1440px]:text-xl">{site.phone}</span>
               </span>
             </a>
 

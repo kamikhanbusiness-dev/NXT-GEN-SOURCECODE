@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import { getAreas, getSite, getSitemap } from "@/lib/cms/queries";
+import { getAreas, getSite } from "@/lib/cms/queries";
 import { SiteProvider } from "@/components/site/SiteProvider";
 import { MotionProvider } from "@/components/site/MotionProvider";
 import { ScrollProgress } from "@/components/magicui/scroll-progress";
@@ -11,7 +11,8 @@ import { Footer } from "@/components/layout/Footer";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ChatWidget } from "@/components/interactive/ChatWidget";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
-import { ConsentManager } from "@/components/consent/ConsentManager";
+import { MoodCycle } from "@/components/site/MoodCycle";
+import { CONSENT_HIDE_SCRIPT, ConsentManager } from "@/components/consent/ConsentManager";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -60,10 +61,8 @@ const isProfileUrl = (href: string) => {
  * shows more than the page does (street hidden for a service-area business, no hours until they're set).
  */
 async function businessJsonLd() {
-  const [site, areas, sitemap] = await Promise.all([getSite(), getAreas(), getSitemap()]);
+  const [site, areas] = await Promise.all([getSite(), getAreas()]);
   const { address } = site;
-  // Only towns whose page is indexable (in the sitemap): a noindex town isn't confirmed coverage yet.
-  const listed = new Set(sitemap.map((e) => e.path));
   const logo = site.logoUrl || `${site.url}/brand/logo-stacked.jpg`;
   const sameAs = Object.values(site.social ?? {}).filter((v): v is string => !!v && isProfileUrl(v));
   return {
@@ -90,7 +89,12 @@ async function businessJsonLd() {
           addressCountry: address.country || "GB",
         },
         ...(site.geo ? { geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude } } : {}),
-        areaServed: areas.filter((a) => listed.has(`/areas/${a.slug}`)).map((a) => ({ "@type": "Place", name: a.name })),
+        // Every active town is confirmed coverage (Ian, 23 Dec 2026), indexable page or not: a page can stay noindex
+        // until it has a local job without hiding the coverage. Plus the county as a whole.
+        areaServed: [
+          ...(address.region ? [{ "@type": "AdministrativeArea", name: address.region }] : []),
+          ...areas.map((a) => ({ "@type": "Place", name: a.name })),
+        ],
         ...(site.openingHoursSpec.length
           ? {
               openingHoursSpecification: site.openingHoursSpec.map((o) => ({
@@ -125,6 +129,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: browser extensions (dark mode, translation, password managers) add classes and
     // attributes to <html> before React loads. It covers this element's own attributes only, not its children.
     <html lang="en-GB" className={cn(inter.variable, display.variable)} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: hide the prerendered cookie card if the visitor has already chosen. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_HIDE_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -135,6 +143,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={jsonLd} />
         <ScrollProgress aria-hidden="true" className="h-[3px] from-brand-400 via-(--vibe-glow) to-accent-600" />
         <Spotlight />
+        <MoodCycle />
         <SiteProvider site={site}>
           <Header />
           <main id="main" className="flex-1">

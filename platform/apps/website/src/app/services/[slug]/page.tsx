@@ -32,6 +32,15 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   });
 }
 
+/**
+ * Repairs and servicing are booked through an enquiry, not the installation estimator (the wizard only
+ * prices new systems). Every other service keeps the instant quote.
+ */
+const enquiryCta: Record<string, { label: string; href: string }> = {
+  repairs: { label: "Book a repair", href: "/contact?enquiry=repair#enquiry-form" },
+  servicing: { label: "Book a service", href: "/contact?enquiry=servicing#enquiry-form" },
+};
+
 const unitLabel: Record<string, string> = {
   fixed: "",
   from: "from",
@@ -57,6 +66,8 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
   const from = summary ? formatFrom(summary.fromPriceMinor, summary.currency) : null;
   const image = service.media.find((m) => m.kind === "image");
   const path = `/services/${slug}`;
+  const booking = enquiryCta[slug];
+  const phone = { label: `Call ${site.phone}`, href: site.phoneHref };
 
   const serviceLd = {
     "@context": "https://schema.org",
@@ -94,6 +105,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
       <DetailHero
         crumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.name }]}
         title={service.name}
+        {...(booking ? { primary: booking, secondary: phone } : {})}
         art={
           image ? (
             <CmsImage
@@ -195,8 +207,13 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
                       )}
                     </CardContent>
                     <CardFooter className="rounded-none border-t border-navy-900/[0.06] bg-slate-50/70 px-6 py-4">
-                      <ButtonLink href="/get-a-quote" variant={p.isDefault ? "primary" : "secondary"} icon="arrowRight" className="w-full">
-                        Get my exact price
+                      <ButtonLink
+                        href={booking?.href ?? "/get-a-quote"}
+                        variant={p.isDefault ? "primary" : "secondary"}
+                        icon="arrowRight"
+                        className="w-full"
+                      >
+                        {booking?.label ?? "Get my exact price"}
                       </ButtonLink>
                     </CardFooter>
                   </Card>
@@ -238,7 +255,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
           title: `Ready to book *${service.name.toLowerCase()}*?`,
           text: site.content.serviceCta.text,
           ctas: [
-            { label: "Get a quote", href: "/get-a-quote", variant: "primary" },
+            { label: booking?.label ?? "Get a quote", href: booking?.href ?? "/get-a-quote", variant: "primary" },
             { label: "{phone}", href: "{phoneHref}", variant: "dark" },
           ],
         }}

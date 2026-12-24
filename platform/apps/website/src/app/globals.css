@@ -7,10 +7,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Site mood. --vibe-cool and --vibe-warm (0–100%) drift on their own in a slow loop on <html>: brand look → crisp
- * cool morning → brand look → warm sunset → brand look. Registered as typed properties so the browser animates
- * them; everything below derives from them, so the sky, light section tints, skyline windows and glows all move
- * together. With prefers-reduced-motion the loop never runs and the site keeps the normal brand look (both 0%).
+ * Site mood. --vibe-cool and --vibe-warm (0–100%) step through a slow loop on <html>: brand look → crisp cool
+ * morning → brand look → warm sunset → brand look. MoodCycle (components/site/MoodCycle.tsx) moves <html
+ * data-mood> along every 15 s and the change eases over 4 s. Everything below derives from these two values, so
+ * the sky, light section tints, skyline windows and glows all move together.
+ * Not a never-ending keyframe loop: an animated inherited property on :root restyles the whole page every frame,
+ * which slowed taps on phones (INP). Now the page restyles only while a step eases, never while the tab is hidden,
+ * and MoodCycle holds a step back while the visitor is tapping or scrolling.
+ * With prefers-reduced-motion MoodCycle never runs and the site keeps the normal brand look (both 0%).
  */
 @property --vibe-cool {
   syntax: "<percentage>";
@@ -24,22 +28,18 @@
 }
 :root {
   transition:
-    --vibe-cool 1.6s ease-in-out,
-    --vibe-warm 1.6s ease-in-out;
+    --vibe-cool 4s ease-in-out,
+    --vibe-warm 4s ease-in-out;
   --vibe-sky: color-mix(in oklab, color-mix(in oklab, var(--color-sky), var(--color-hero-cool) var(--vibe-cool)), var(--color-hero-warm) var(--vibe-warm));
   --vibe-glow: color-mix(in oklab, color-mix(in oklab, #4aa1d8, #7cc4f4 var(--vibe-cool)), #f97316 var(--vibe-warm));
   --vibe-glass: color-mix(in oklab, color-mix(in oklab, #cfeaf7, #e6f6ff var(--vibe-cool)), #ffd27a calc(var(--vibe-warm) * 0.9));
   --vibe-far: color-mix(in oklab, color-mix(in oklab, #a7e0e8, #a5cdf0 var(--vibe-cool)), #f3c5a6 var(--vibe-warm));
 }
-@keyframes vibe-cycle {
-  0%, 8% { --vibe-cool: 0%; --vibe-warm: 0%; }
-  24%, 32% { --vibe-cool: 100%; --vibe-warm: 0%; }
-  48%, 56% { --vibe-cool: 0%; --vibe-warm: 0%; }
-  74%, 82% { --vibe-cool: 0%; --vibe-warm: 100%; }
-  100% { --vibe-cool: 0%; --vibe-warm: 0%; }
+:root[data-mood="cool"] {
+  --vibe-cool: 100%;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :root { animation: vibe-cycle 60s ease-in-out 2s infinite; }
+:root[data-mood="warm"] {
+  --vibe-warm: 100%;
 }
 
 
@@ -106,6 +106,9 @@
   --animate-pop-in: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-ticker: ticker 0.5s ease both;
   --animate-slide-left: slide-left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Above-the-fold text: a short slide with no fade, so it paints at once (LCP). */
+  --animate-text-in: text-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-text-up: text-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-slide-right: slide-right 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
   /* Magic UI: animated-shiny-text, marquee */
   --animate-shiny-text: shiny-text 8s infinite;
@@ -126,9 +129,10 @@
   }
 
   --animate-word-in: word-in 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Hero headline words: no opacity in the motion, so the H1 is painted (and counted for LCP) on the first frame. */
   @keyframes word-in {
-    from { opacity: 0; transform: translateY(0.3em); filter: blur(10px); }
-    to { opacity: 1; transform: none; filter: blur(0); }
+    from { transform: translateY(0.3em); filter: blur(6px); }
+    to { transform: none; filter: blur(0); }
   }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(24px); }
@@ -150,6 +154,14 @@
   @keyframes pop-in {
     from { opacity: 0; transform: scale(0.85) translateY(12px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes text-in {
+    from { transform: translateX(-28px); }
+    to { transform: none; }
+  }
+  @keyframes text-up {
+    from { transform: translateY(14px); }
+    to { transform: none; }
   }
   @keyframes slide-left {
     from { opacity: 0; transform: translateX(-72px); }
@@ -495,4 +507,9 @@
     opacity: 0.07;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+}
+
+/* Prerendered cookie card (ConsentManager): hidden before first paint once a choice is stored. */
+html.consent-set .consent-ssr {
+  display: none;
 }

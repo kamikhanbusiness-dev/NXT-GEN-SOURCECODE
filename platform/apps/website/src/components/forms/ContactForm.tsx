@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/primitives";
@@ -9,6 +9,13 @@ import { Checkbox, Field, Spinner, TextArea, TextInput, isEmail, isUkPhone } fro
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const subjects = ["New installation", "Servicing / maintenance", "Repair / breakdown", "Commercial project", "Something else"];
+/** `/contact?enquiry=repair` preselects the subject (linked from the repairs and servicing pages). */
+const enquiryParam: Record<string, string> = {
+  installation: subjects[0],
+  servicing: subjects[1],
+  repair: subjects[2],
+  commercial: subjects[3],
+};
 const empty = { name: "", email: "", phone: "", subject: "", message: "", consent: false };
 type Values = typeof empty;
 
@@ -23,8 +30,14 @@ function validate(v: Values) {
   return e;
 }
 
+const noSubscribe = () => () => {};
+const readEnquiry = () => enquiryParam[new URLSearchParams(window.location.search).get("enquiry") ?? ""] ?? "";
+
 export function ContactForm() {
-  const [values, setValues] = useState(empty);
+  const [state, setValues] = useState(empty);
+  // From the URL on the client, "" while prerendering (so /contact stays static). The visitor's own pick wins.
+  const preset = useSyncExternalStore(noSubscribe, readEnquiry, () => "");
+  const values = state.subject ? state : { ...state, subject: preset };
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const [failure, setFailure] = useState<string | null>(null);

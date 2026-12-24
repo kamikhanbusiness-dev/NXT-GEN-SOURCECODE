@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { captureFirstTouch, persistFirstTouch } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
 import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
 import { onConsentChange, onConsentOpen, readConsentRaw, saveConsent, subscribeConsent } from "@/lib/consent";
 
 /** Deletes Google Analytics cookies (_ga, _ga_*) on this host and its parent domain when consent is withdrawn. */
@@ -32,9 +33,13 @@ const safeParse = (raw: string) => {
  */
 export function ConsentManager({ measurementId }: { measurementId?: string | null }) {
   // The stored choice; "ssr" while prerendering, so the banner never flashes in server HTML.
+  // The card is in the server HTML (so it paints with the page instead of after hydration, which made it the
+  // slowest-painting element on mobile). CONSENT_HIDE_SCRIPT in the layout hides it before first paint for
+  // visitors who have already chosen; once React runs it becomes a real modal, or goes away.
   const raw = useSyncExternalStore(subscribeConsent, readConsentRaw, () => "ssr");
-  const choice = raw && raw !== "ssr" ? safeParse(raw) : null;
-  const decided = raw === "ssr" ? true : choice !== null;
+  const prerendered = raw === "ssr";
+  const choice = raw && !prerendered ? safeParse(raw) : null;
+  const decided = prerendered ? false : choice !== null;
   const analytics = choice?.analytics === true;
   const [open, setOpen] = useState(false);
 
@@ -83,18 +88,29 @@ export function ConsentManager({ measurementId }: { measurementId?: string | nul
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialogRef.current;
-    if (!showBanner || !d) return;
+    if (!showBanner || prerendered || !d) return;
+    // The prerendered card is a non-modal open <dialog>: swap it for the modal one in the same task (no flash).
+    if (d.open && !d.matches(":modal")) d.close();
     if (!d.open) d.showModal();
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = "hidden";
     const block = (e: Event) => e.preventDefault();
+    // Chrome lets a second Escape close the dialog anyway (cancel can only be blocked once without a user
+    // gesture). No choice made yet, so put it straight back.
+    let active = true;
+    const reopen = () => {
+      if (active && d.isConnected && !d.open) d.showModal();
+    };
     d.addEventListener("cancel", block);
+    d.addEventListener("close", reopen);
     return () => {
+      active = false;
       d.removeEventListener("cancel", block);
+      d.removeEventListener("close", reopen);
       root.style.overflow = prev;
     };
-  }, [showBanner]);
+  }, [showBanner, prerendered]);
 
   if (!measurementId) return null;
 
@@ -112,12 +128,20 @@ export function ConsentManager({ measurementId }: { measurementId?: string | nul
         </>
       )}
 
+      {showBanner && prerendered && (
+        <div aria-hidden="true" className="consent-ssr fixed inset-0 z-[90] bg-navy-950/45 backdrop-blur-[3px]" />
+      )}
       {showBanner && (
         <dialog
           ref={dialogRef}
+          open={prerendered || undefined}
           aria-labelledby="consent-title"
           aria-describedby="consent-text"
-          className="m-auto w-[calc(100%-2rem)] max-w-[26rem] overflow-hidden rounded-2xl bg-white p-0 text-left shadow-[0_32px_80px_-24px_rgb(10_14_30/0.55)] ring-1 ring-navy-900/10 duration-300 ease-out animate-in fade-in-0 zoom-in-95 backdrop:bg-navy-950/45 backdrop:backdrop-blur-[3px]"
+          className={cn(
+            "m-auto w-[calc(100%-2rem)] max-w-[26rem] overflow-hidden rounded-2xl bg-white p-0 text-left shadow-[0_32px_80px_-24px_rgb(10_14_30/0.55)] ring-1 ring-navy-900/10 backdrop:bg-navy-950/45 backdrop:backdrop-blur-[3px]",
+            // No fade on the prerendered card: an opacity-0 start would hold back its first paint (LCP).
+            prerendered ? "consent-ssr fixed inset-0 z-[91]" : "duration-300 ease-out animate-in fade-in-0 zoom-in-95",
+          )}
         >
           <div className="px-6 pt-7 pb-6 sm:px-7">
             <span className="mx-auto grid size-11 place-items-center rounded-xl bg-navy-900 text-white shadow-xs" aria-hidden="true">
@@ -149,6 +173,13 @@ export function ConsentManager({ measurementId }: { measurementId?: string | nul
     </>
   );
 }
+
+/**
+ * Inline in <head>: hides the prerendered consent card before first paint when a choice is already stored.
+ * Keep the key in step with lib/consent.ts.
+ */
+export const CONSENT_HIDE_SCRIPT =
+  "try{localStorage.getItem('nxtgen_consent')&&document.documentElement.classList.add('consent-set')}catch(e){}";
 
 /** Footer link that reopens the banner (shown only when analytics is configured). */
 export function CookieSettingsButton() {

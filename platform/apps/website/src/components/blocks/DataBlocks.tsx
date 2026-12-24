@@ -337,7 +337,7 @@ export function ContactBlock({ block, site }: { block: B<"contact">; site: SiteV
         </ul>
 
         {block.showForm && (
-          <Card data-reveal="right" className="gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
+          <Card id="enquiry-form" data-reveal="right" className="scroll-mt-28 gap-0 rounded-2xl py-0 text-base shadow-panel ring-navy-900/[0.07]">
             <CardHeader className="gap-1.5 border-b border-navy-900/[0.06] bg-slate-50/70 px-6 py-5 sm:px-8 [.border-b]:pb-5">
               <CardTitle>
                 <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-navy-900">
