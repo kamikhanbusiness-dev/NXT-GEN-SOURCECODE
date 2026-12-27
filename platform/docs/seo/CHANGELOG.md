@@ -3,7 +3,7 @@
 Every SEO change to nxtgenairconltd.com, newest first: what changed and why. Results and analytics numbers are kept
 privately (this repository is public). Maintained by the `seo-expert` agent (`.claude/agents/seo-expert.md`).
 
-## 2026-12-27: Page metadata in `<head>` for Googlebot (PR #TBD)
+## 2026-12-27: Page metadata in `<head>` for Googlebot (PR #50)
 
 - Googlebot now gets each page's title, description, robots tag and canonical inside `<head>` (Next.js
   `htmlLimitedBots`: Next's own list plus Googlebot). Pages rendered on demand, such as a guide published after the
