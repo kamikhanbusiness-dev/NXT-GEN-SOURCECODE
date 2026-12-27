@@ -3,6 +3,15 @@
 Every SEO change to nxtgenairconltd.com, newest first: what changed and why. Results and analytics numbers are kept
 privately (this repository is public). Maintained by the `seo-expert` agent (`.claude/agents/seo-expert.md`).
 
+## 2026-12-27: Page metadata in `<head>` for Googlebot (PR #TBD)
+
+- Googlebot now gets each page's title, description, robots tag and canonical inside `<head>` (Next.js
+  `htmlLimitedBots`: Next's own list plus Googlebot). Pages rendered on demand, such as a guide published after the
+  last deploy, used to stream that metadata into `<body>` for Googlebot.
+- Why: Google ignores a canonical outside `<head>`; URL Inspection showed "no user-declared canonical" for the three
+  guides. Visitors are unaffected; Googlebot gets a fresh render instead of the cached page, as Bingbot already did.
+- Review date: 2027-01-24.
+
 ## 2026-12-27: SEO agent set up
 
 - Added the `seo-expert` agent with a daily check, a weekly measure → plan → implement → report cycle and a monthly

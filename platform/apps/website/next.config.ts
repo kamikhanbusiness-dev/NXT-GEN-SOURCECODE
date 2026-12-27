@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 /** Uploaded CMS images are served from Supabase Storage (NEXT_PUBLIC_MEDIA_URL, e.g. https://<ref>.supabase.co). */
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_URL) : null;
@@ -26,6 +27,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: process.env.DEV_ALLOWED_ORIGINS?.split(",").map((h) => h.trim()).filter(Boolean),
   // The admin portal lists the illustration library from this manifest (public, read-only data).
   poweredByHeader: false,
+  // Next streams page metadata (<title>, description, robots, canonical) after </head> for any user agent not on its
+  // HTML-limited list, and Googlebot is not on it. Google ignores a canonical outside <head>, so on-demand pages
+  // (e.g. a guide published after the last build) showed "no user-declared canonical". Next's own list plus Googlebot
+  // (built from the source so upgrades keep Next's list); matched case-insensitively. Trade-off: these bots get a
+  // fresh render instead of the cached page (slightly slower for them, no change for visitors). See DR-001.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),
   async headers() {
     return [
       {
