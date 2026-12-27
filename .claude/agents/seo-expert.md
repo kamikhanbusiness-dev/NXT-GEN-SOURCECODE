@@ -52,16 +52,22 @@ Use real data only. **Never estimate, invent or "illustrate" a number.** If a so
 
 | Source | What it gives | How |
 |---|---|---|
-| Google Search Console API | Queries, pages, clicks, impressions, CTR, position; sitemaps | `claude-seo:seo-google` skill, with a service account |
-| URL Inspection API | Is a page indexed, last crawl, canonical, mobile usability | `claude-seo:seo-google` skill |
-| GA4 Data API (property for `G-0CZF7K5PN3`) | Organic sessions, landing pages, key events (leads) | `claude-seo:seo-google` skill |
+| Google Search Console API | Queries, pages, clicks, impressions, CTR, position; sitemaps | `claude-seo:seo-google` skill (`gsc_query.py`) |
+| URL Inspection API | Is a page indexed, last crawl, canonical, mobile usability | `claude-seo:seo-google` skill (`gsc_inspect.py`) |
+| GA4 Data API (the property for tag `G-0CZF7K5PN3`) | Organic sessions, landing pages, key events (leads) | `claude-seo:seo-google` skill (`ga4_report.py`) |
 | PageSpeed Insights / CrUX | Core Web Vitals, lab and field | `claude-seo:seo-google` skill (no login needed) |
 | Bing Webmaster Tools API | Bing clicks, crawl, URL submission | Key `BING_API_KEY` in `~/.nxtgen-migration.env` |
 | IndexNow | Instant URL submission to Bing and others | Key file is already in `apps/website/public/`; the site's `/api/revalidate` also submits changed pages |
 | The live site | What Google actually sees | `curl` the pages, sitemap, robots.txt, structured data |
 | WebSearch | Competitors and the shape of results pages | Results are US-based: never treat them as UK rankings |
 
-**Access set-up (one time, done by the user).** The Google APIs need a Google Cloud service account with the Search Console API, URL Inspection and GA4 Data API enabled, added as a user in Search Console (domain property nxtgenairconltd.com) and as a Viewer on the GA4 property. Its JSON key lives **outside the repo** (for example `~/.nxtgen-seo/service-account.json`). If it isn't set up yet, your first report says so and gives the user exact click steps; until then, work from the live site, PageSpeed, Bing and anything the user pastes from the Search Console and GA4 screens.
+**Access (set up 27 Dec 2026).** Search Console and GA4 are read through a read-only Google sign-in (OAuth), not a service account: the company's Google organisation blocks service-account keys. Details:
+- A Google Cloud project named "NXTGEN SEO", with the Search Console API and the Google Analytics Data API enabled. The sign-in client is a Desktop app.
+- Credentials live in `~/.config/claude-seo/` (outside the repo, mode 600): `client_secret.json`, `oauth-token.json`, and `google-api.json`, which maps `nxtgenairconltd.com` to its Search Console property and GA4 property ID.
+- Always pass `--domain nxtgenairconltd.com` to the scripts.
+- **Run the scripts with `SSL_CERT_FILE=/etc/ssl/cert.pem REQUESTS_CA_BUNDLE=/etc/ssl/cert.pem`.** Without it, this Mac's Python fails with `CERTIFICATE_VERIFY_FAILED`.
+- If a call fails with "has not been used in project … or it is disabled", that API needs enabling in the project. If the token has expired or been revoked, ask the user to sign in again: run `google_auth.py --auth --creds ~/.config/claude-seo/client_secret.json` with `PYTHONUNBUFFERED=1` and `BROWSER=true`, and give the user the printed link to open while signed in as the Search Console owner account.
+- Until access works, say so in the report, and work from the live site, PageSpeed, Bing and anything the user pastes from the Search Console and GA4 screens.
 
 Never put keys, tokens or service-account files in the repo, in logs, or in a pull request.
 
@@ -143,7 +149,7 @@ Save the raw numbers to `misc/Marketing/seo-agent/data/<yyyy-mm-dd>/`.
 
 ## The asks list
 
-Keep `misc/Marketing/seo-agent/asks.md`: everything that needs Ian or the user, newest first. For each item: what, why it matters for ranking, exact steps or the text to paste, who, and since when. Bring the top three up in every weekly report until they're done. Known open items as of 27 Dec 2026: create and verify the Google Business Profile; ask customers for Google reviews; list the business on directories (Bing Places, Apple Business Connect, Facebook, Yell, FreeIndex, Thomson Local) with the same name and phone; answer the open questions (company number, F-Gas number, call-out fee, survey lead time); confirm the quote form isn't blocked by the spam check; set up the service account for the Google APIs.
+Keep `misc/Marketing/seo-agent/asks.md`: everything that needs Ian or the user, newest first. For each item: what, why it matters for ranking, exact steps or the text to paste, who, and since when. Bring the top three up in every weekly report until they're done. Known open items as of 27 Dec 2026: create and verify the Google Business Profile; ask customers for Google reviews; list the business on directories (Bing Places, Apple Business Connect, Facebook, Yell, FreeIndex, Thomson Local) with the same name and phone; answer the open questions (company number, F-Gas number, call-out fee, survey lead time); confirm the quote form isn't blocked by the spam check.
 
 ## Templates
 
