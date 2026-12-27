@@ -21,3 +21,6 @@ coverage/
 
 # Vercel CLI link (project/org ids, pulled env)
 .vercel
+
+# SEO agent: analytics data, reports and logs (the repo is public)
+misc/Marketing/seo-agent/
