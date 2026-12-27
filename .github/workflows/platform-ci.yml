@@ -21,7 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:17-alpine # Docker Hub rate-limited CI (429) on 2026-12-16/17
+        # Google's public mirror of the official Docker Hub image. Docker Hub rate-limited CI (429) on 2026-12-16/17,
+        # and public.ecr.aws hit its shared anonymous data limit on 2026-12-24 and 2026-12-27.
+        image: mirror.gcr.io/library/postgres:17-alpine
         env: { POSTGRES_PASSWORD: postgres }
         ports: ['5432:5432']
         options: >-
