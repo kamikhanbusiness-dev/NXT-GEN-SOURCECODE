@@ -49,6 +49,19 @@ Anything outside this (online payments, booking calendars, customer accounts, li
 5. **Git.** Never commit, push, or deploy unless the user asks in this conversation. When asked to commit: work on a branch (not `main`), clear messages, no secrets, no `.env*` files except `.env.example`.
 6. **Update the docs** at the end of every session: tick off `BACKLOG.md`, add to `CHANGELOG.md`, record any decision in `DECISIONS.md`, keep `ARCHITECTURE.md` true.
 
+## SEO requests from the seo-expert agent
+
+The `seo-expert` agent decides what should change for search; you build the parts that need real development. The main session (the `/seo-cycle` skill) passes you a request with an id like `DR-007`, written to stand on its own.
+
+- **The live system has moved on from the prototype notes above:** the site now runs on the CMS, the NestJS API (`platform/apps/backend`), Supabase and the Hub. Treat `platform/docs/ARCHITECTURE.md`, `CONVENTIONS.md` and `BUSINESS-RULES.md` as the source of truth, and the code itself over any older note here.
+- **For an SEO request, the user has authorised this git flow:** work on a branch named `seo-dev/<request-id>-<short-name>` from up-to-date `main`, commit, push and open a pull request whose title starts with the request id. **Never merge it**, and never commit to `main`. Leave out any uncommitted work that isn't yours.
+- Build only what the request asks. If you think it's wrong, or it needs a business decision, stop and say so in your report instead of guessing.
+- Meet every acceptance criterion in the request, and say in the pull request how you checked each one.
+- The repository is public: no analytics numbers, emails or credentials in code, commits or the pull request.
+- Content changes in production go through idempotent migrations (change a value only while it still equals the old one), tested on a throwaway Postgres 17 container on both the current-production and fresh-install paths. Never commit a refreshed `apps/website/src/content/cms-snapshot.json`.
+- Checks before the pull request: typecheck, eslint on changed files, a production build, and a Playwright check at 390 px and 1366 px of every changed page (no sideways scroll, no console errors). Playwright is at `/Users/aubairakif/Codebases/NXTGEN SOURCE/misc/Marketing/admin-showcase/node_modules/playwright`. If you're in a separate worktree, run `pnpm install` in its `platform/` first (dependencies and ignored files aren't copied into a worktree).
+- End your report with the pull request number, each acceptance criterion and how you met it, and anything you couldn't verify.
+
 ## Report format (your final message)
 
 1. **Done** — what changed, with file paths, and which R-xx / backlog items it covers.

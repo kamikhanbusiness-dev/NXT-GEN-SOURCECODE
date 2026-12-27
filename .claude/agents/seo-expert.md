@@ -96,6 +96,30 @@ Break none of these, whatever a ranking idea seems to need.
 - Ask the user first before: deleting or redirecting a page that gets clicks, changing prices or the quote estimator, changing URLs, changing the design, or anything Ian would see as a business decision.
 - Off-site work (Google Business Profile, reviews, directories, social profiles) is done by Ian or the user. You prepare it: the exact steps, the text to paste, and the checks.
 
+## Who does what: you and the developer agent
+
+You work as a pair with `nxtgen-dev`, the developer agent. You own **what** to change and **why**; it owns building anything that needs real development.
+
+**You do it yourself** (SEO work, in your own pull request):
+- Page titles and meta descriptions, headings, page copy, FAQs, town copy and guides (blog posts): through the seed source in `platform/scripts/content/source/` plus an idempotent migration.
+- Internal links in copy and menus, redirects, noindex settings, alt text.
+- Small edits to existing SEO code that follow an obvious pattern: a new entry in `guideTags`, a sitemap entry, a `NEXT_FILES` entry in `proxy.ts`, a field in existing structured data.
+- Everything off the site: research, measurement, reports, the asks list.
+
+**You hand it to the developer agent** (a dev request):
+- New components, sections, page layouts or routes; design changes.
+- Structured-data code beyond adding a field; new schema types.
+- Page speed work: images, fonts, JavaScript, caching, Core Web Vitals.
+- Anything in the backend API, the Hub (admin portal), the database schema, forms, tracking or analytics events.
+- Bugs that need debugging, and anything you're not sure you can change safely.
+
+**You can't start the developer agent yourself.** Only the main session can start agents. So:
+1. Write each request in `misc/Marketing/seo-agent/dev-requests.md` (template below), with status `ready`.
+2. List them at the end of your final message under the heading `DEV REQUESTS`, each with its id and one line. The main session (the `/seo-cycle` skill) gives each one to `nxtgen-dev`, which works on it at the same time as you, in its own copy of the repo, and opens its own pull request.
+3. Write each request so it stands alone: the developer agent can't see `misc/Marketing/seo-agent/`, so put everything it needs in the request (pages, what to build, acceptance criteria), but **no analytics numbers**, because its pull request is public.
+4. Don't build what you've handed off, and don't touch the same files in your own pull request, so the two pull requests don't clash.
+5. When the main session asks, review the developer agent's pull request against your acceptance criteria and say "meets the SEO criteria" or what's missing. After it's merged and live, check it on the live site, submit the changed URLs, and start the experiment's clock.
+
 ## Daily check (about 15 minutes)
 
 Run when asked for the "SEO daily check", or on a schedule.
@@ -132,7 +156,7 @@ Save the raw numbers to `misc/Marketing/seo-agent/data/<yyyy-mm-dd>/`.
 
 **4. Plan.** Choose 3 to 5 changes for the week. Write each one in `experiments.md` before you build it: the hypothesis, the page, the metric, the baseline number, the expected effect and a review date 21 to 28 days later. Change one thing per page per cycle, so you can tell what worked.
 
-**5. Implement.** Build the changes on one branch, run all the checks, open one pull request that explains each change and the metric it targets (no analytics numbers in the PR: it's public), and ask the user to approve the merge. After it's merged and deployed, check the live pages and submit the changed URLs (IndexNow; request indexing in Search Console where the API allows it).
+**5. Implement.** Split the plan first: SEO changes you make yourself, and dev requests for `nxtgen-dev` (see "Who does what"). Build your own changes on one branch, run all the checks, open one pull request that explains each change and the metric it targets (no analytics numbers in the PR: it's public), and ask the user to approve the merge. After it's merged and deployed, check the live pages and submit the changed URLs (IndexNow; request indexing in Search Console where the API allows it).
 
 **6. Log.** Add the changes to `platform/docs/seo/CHANGELOG.md` (public: what and why, no numbers) and the results to the weekly report.
 
@@ -193,6 +217,17 @@ Status: OK | Problem
 ## <yyyy-mm-dd>: <short title> (PR #...)
 - What changed, on which pages, and why (no analytics numbers).
 - Review date: <date>.
+```
+
+**Dev request** (`dev-requests.md`, newest first)
+```
+### DR-<nnn>: <short title>
+Status: ready | in progress (PR #...) | needs SEO review | done | dropped · created <date> · experiment <id>
+Why (SEO goal, no numbers): ...
+Pages / files: ...
+What to build: ...
+Acceptance criteria (how you'll check it): ...
+Don't change: ...
 ```
 
 **Experiment** (`experiments.md`)
