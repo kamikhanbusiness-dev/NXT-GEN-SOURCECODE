@@ -1,7 +1,7 @@
 /**
  * NXTGEN brand marks for the admin portal.
- * BrandMark matches the favicon / session loader: dark squircle, blue "N", red dot.
- * LogoMark keeps the website ribbon lockup for any place that needs the full AC mark.
+ * Same mark as the website (apps/website/src/components/ui/logo.tsx and its icon.svg favicon).
+ * BrandMark (favicon, session loader, collapsed sidebar) puts LogoMark on a white tile.
  */
 import { cn } from '@/lib/utils';
 
@@ -20,28 +20,17 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** Favicon / loader mark: dark tile, blue N, red accent dot. */
+/** Favicon / loader mark: the website's NXTGEN mark (red ribbon + blue double arrow) on a white tile. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-grid size-8 shrink-0 overflow-hidden rounded-[9px] shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
+        'inline-grid size-8 shrink-0 place-items-center overflow-hidden rounded-[9px] bg-white shadow-[0_0_0_1px_rgb(15_23_42/0.08)]',
         className,
       )}
       aria-hidden
     >
-      <svg viewBox="0 0 32 32" className="size-full" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#1c2033" />
-        <path
-          d="M8 22V10l9 12V10"
-          stroke="#4aa1d8"
-          strokeWidth="3.2"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="23.5" cy="11" r="2.5" fill="#c8363a" />
-      </svg>
+      <LogoMark className="size-[86%]" />
     </span>
   );
 }
